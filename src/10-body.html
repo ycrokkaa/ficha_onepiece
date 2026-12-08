@@ -1,11 +1,11 @@
 </head>
 <body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
 <header>
-  <svg class="waves" aria-hidden="true"><defs><pattern id="sg" width="40" height="20" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="8"/><circle cx="0" cy="10" r="18"/><circle cx="40" cy="10" r="18"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#sg)"/></svg>
   <div class="top">
     <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="2" style="fill:var(--hdink)"/><rect x="15" y="8" width="18" height="32" fill="none" style="stroke:var(--hdacc)" stroke-width="2"/><circle cx="24" cy="18" r="5" style="fill:var(--hdacc)"/><path d="M24 26v10M19 31h10" style="stroke:var(--hd)" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <span class="kanji" aria-hidden="true">呪術</span><div><h1>Feiticeiros <span class="amp">&</span> Maldições</h1><p>Ficha automatizada · Livro de Regras v2.5.2</p></div>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" style="stroke:var(--hdacc)" stroke-width="3"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--hdink)" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M24 7 28 24 24 41 20 24Z" style="fill:var(--hdink)"/><path d="M24 7 28 24H20Z" style="fill:var(--red)"/><path d="M7 24 24 20 41 24 24 28Z" style="fill:var(--hdink)" opacity=".55"/><circle cx="24" cy="24" r="3" style="fill:var(--hdacc)"/></svg>
+      <div><h1>Ficha <span class="amp">OP</span> RPG</h1><p>Ficha automatizada · Livro do Jogador 2.1</p></div>
     </div>
     <div class="chars">
       <select id="charSel" aria-label="Personagem"></select>
@@ -17,35 +17,34 @@
       <span id="acct" class="hidden"></span>
     </div>
   </div>
-  <nav id="nav">
-    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#habilidades">Habilidades</a><a href="#tecnica">Técnica amaldiçoada</a><a href="#marcial" hidden>Estilo marcial</a><a href="#invocacoes">Invocações</a><a href="#registro">Registro e inventário</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
+  <nav id="nav" aria-label="Seções">
+    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
   </nav>
 </header>
-<main id="main"><p class="muted">Carregando o livro…</p></main>
+<main id="main" tabindex="-1"><p class="muted">Carregando os livros…</p></main>
 
-<dialog id="dlgConv"></dialog>
 <dialog id="dlgLogin">
   <h2>Entre para salvar suas fichas</h2>
   <p>Com a conta Google, suas fichas ficam guardadas no banco e aparecem em qualquer aparelho em que você entrar.</p>
   <div class="row" style="margin-top:14px"><button class="pri" id="bIn2">Entrar com Google</button><button class="ghost" id="bSem">Usar sem conta</button></div>
   <p class="note" style="margin-top:10px">Sem conta, a ficha fica só neste navegador. Você pode entrar depois: o que já estiver aqui vai junto para a conta.</p>
 </dialog>
+<dialog id="dlgConv"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlgIO">
   <h2>Exportar ou importar</h2>
-  <p class="note">A ficha já salva sozinha a cada mudança. Use isto para guardar uma cópia, mandar a ficha para o mestre ou levar para outro aparelho.</p>
+  <p class="note">A ficha já salva sozinha a cada mudança. Use isto para guardar uma cópia, mandar a ficha para o Narrador ou levar para outro aparelho.</p>
   <div class="row" style="margin-bottom:10px">
     <button id="bCopy">Copiar ficha (texto)</button>
     <button id="bDown">Baixar arquivo .json</button>
     <label style="flex:1 1 200px">Importar arquivo .json<input type="file" id="fImp" accept=".json,application/json"></label>
   </div>
-  <label>Importar planilha .xlsx (Modelo de Ficha F&amp;M 2.5) <b>na ficha aberta</b><input type="file" id="fXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
-  <p class="note" style="margin-top:4px">Sobrescreve a ficha aberta com os dados da planilha: atributos, perícias, TR, habilidades, feitiços, inventário, treinamentos e invocações. Dá para desfazer logo depois.</p>
+  <label>Importar planilha .xlsx (Ficha Editável OP RPG 2.0 By Lucco) <b>na ficha aberta</b><input type="file" id="fXlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+  <p class="note" style="margin-top:4px">Preenche a ficha aberta com o que a planilha tiver: atributos, perícias, salvaguardas, estilo, espécie, inventário, técnicas e treinamentos. Listas vazias na planilha não apagam nada. Dá para desfazer logo depois.</p>
   <label>Ou cole o texto de uma ficha<textarea id="tImp" placeholder="{ ... }"></textarea></label>
   <div class="row" style="margin-top:10px;justify-content:space-between">
     <button class="ghost" id="bDel">Excluir esta ficha</button>
     <span class="row"><button class="ghost" id="bClose">Fechar</button><button class="pri" id="bImp">Importar texto</button></span>
   </div>
-  <p id="ioMsg" class="note"></p>
+  <p id="ioMsg" class="note" role="status"></p>
 </dialog>
-
