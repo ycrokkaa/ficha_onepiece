@@ -71,3 +71,25 @@ as $$
 $$;
 revoke all on function public.campanha_info(uuid) from public, anon;
 grant execute on function public.campanha_info(uuid) to authenticated;
+
+-- ============ OWLBEAR RODEO (barras de PV e PP no token) ============
+-- A ficha grava um resumo (PV/PP já calculados) e, se o jogador pedir, um código secreto aleatório.
+-- A extensão do Owlbear lê SÓ o resumo, e SÓ de quem tem o código. Não precisa de login no Owlbear.
+-- Trocar o código no site corta o acesso do código antigo.
+
+alter table public.fichas add column if not exists resumo jsonb;
+alter table public.fichas add column if not exists obr_codigo uuid;
+create unique index if not exists fichas_obr_codigo_idx on public.fichas (obr_codigo) where obr_codigo is not null;
+
+create or replace function public.ficha_barras(codigos uuid[])
+returns table (codigo uuid, nome text, resumo jsonb, updated bigint)
+language sql stable security definer set search_path = ''
+as $$
+  select f.obr_codigo, f.nome, f.resumo, f.updated
+  from public.fichas f
+  where cardinality(codigos) <= 60
+    and f.obr_codigo = any (codigos)
+    and not f.apagada;
+$$;
+revoke all on function public.ficha_barras(uuid[]) from public;
+grant execute on function public.ficha_barras(uuid[]) to anon, authenticated;

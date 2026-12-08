@@ -1,0 +1,17 @@
+{
+  "name": "Ficha OP RPG",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "Liga cada token à ficha do OP RPG e mostra barras de PV e PP que se atualizam sozinhas.",
+  "icon": "/obr/icone.svg",
+  "author": "Ficha OP RPG",
+  "homepage_url": "https://fichaonepiece.netlify.app/",
+  "background_url": "/obr/fundo.html",
+  "action": {
+    "title": "Ficha OP RPG",
+    "icon": "/obr/icone.svg",
+    "popover": "/obr/painel.html",
+    "width": 380,
+    "height": 580
+  }
+}

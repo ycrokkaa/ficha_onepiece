@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/obr/obr.css">
+<title>Ligar à ficha</title></head>
+<body>
+<header class="cab"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#0a4f8c" stroke="#f2c230" stroke-width="3"/><path d="M24 7 28 24 24 41 20 24Z" fill="#fff"/><path d="M24 7 28 24H20Z" fill="#c62828"/><circle cx="24" cy="24" r="3" fill="#2b1d0e"/></svg><div><h1>Ligar à <b>ficha</b></h1><small id="tok">token</small></div></header>
+<main>
+  <form id="f" autocomplete="off">
+    <label for="cod">Código da ficha</label>
+    <input id="cod" class="cod" placeholder="cole aqui o código do site" spellcheck="false" required>
+    <p class="nota">No site da ficha: seção <b>Owlbear Rodeo</b>, logo abaixo de PV e PP › <b>Copiar</b>.</p>
+    <div id="prev"></div>
+    <label>Quem vê as barras</label>
+    <div class="op" role="radiogroup"><label><input type="radio" name="quem" value="todos" checked>Toda a sala</label><label><input type="radio" name="quem" value="mestre">Mestre e eu</label></div>
+    <label>Quem vê os números</label>
+    <div class="op" role="radiogroup"><label><input type="radio" name="numeros" value="todos" checked>Toda a sala</label><label><input type="radio" name="numeros" value="mestre">Mestre e eu</label></div>
+    <div class="fila"><button type="button" id="sair">Desligar</button><button class="pri" id="ok" disabled>Ligar</button></div>
+  </form>
+</main>
+<script src="/config.js"></script><script src="/vendor/obr-sdk.js"></script><script src="/obr/comum.js"></script><script src="/obr/ligar.js"></script>
+</body></html>

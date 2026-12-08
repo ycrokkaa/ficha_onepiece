@@ -116,6 +116,7 @@ function vFicha() {
       <div class="row" style="gap:6px;margin-top:6px">${Object.entries(C.dvs).map(([d, n]) => `<button class="sm" data-act="gastaDV" data-d="${d}" title="Rola 1d${d} + mod. CON e cura">Gastar d${d} <small>(${n})</small></button>`).join('')}</div>
       <label style="margin-top:6px">Gastos${inp('dvGastos', 'number', 'min="0" data-r')}</label></div>
   </section>
+  ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
     <div class="cgrid">${DATA.condicoes.map(c => { const on = S.conds.includes(c.nome); return `<label class="tog chk ${on ? 'on' : ''}" title="${esc(c.texto)}"><input type="checkbox" data-act="cond" data-n="${esc(c.nome)}" ${on ? 'checked' : ''}> ${esc(c.nome)}</label>`; }).join('')}</div>

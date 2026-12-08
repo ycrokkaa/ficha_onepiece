@@ -3,7 +3,12 @@ let saveT = null;
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
 function saveLocal(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
 function queueSave() { S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
-let RB = null, SB = null;
+let RB = null, SB = null, OBR_COLS = null; // OBR_COLS: o banco tem as colunas do Owlbear? (null = ainda não sei)
+// o que a extensão do Owlbear Rodeo lê: só números, já calculados pela ficha
+function resumoObr(f) {
+  let r = null; try { r = f === S ? {s: S, c: calc(S)} : calcOf(f); } catch (e) {} if (!r) return null; const {s, c} = r;
+  return {pv: c.pvAtual, pvMax: c.pvMax, pvTemp: num(s.pv.temp), neg: Math.max(0, num(s.pv.dano) - c.pvMax), pp: c.ppAtual, ppMax: c.ppMax, ppTemp: num(s.pp.temp), exaustao: num(s.exaustao)};
+}
 const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim());
 const ERRO_SQL = 'o banco ainda não tem as tabelas: rode o arquivo supabase.sql no SQL Editor do Supabase';
 const faltaTabela = m => /does not exist|could not find|PGRST205|PGRST202|42P01|42883|schema cache/i.test(m);
@@ -13,7 +18,12 @@ function supaBackend(sb, uid) {
     nome: 'sua conta Google',
     save: async f => {
       const row = {user_id: uid, id: f.id, nome: f.nome || '', dados: f, updated: f.updated || Date.now(), apagada: false, campanha_id: isUuid(f.campId) ? f.campId : null};
+      if (OBR_COLS !== false) { row.resumo = resumoObr(f); row.obr_codigo = isUuid(f.obrCodigo) ? f.obrCodigo : null; }
       let r = await T().upsert(row);
+      // banco sem as colunas do Owlbear (supabase.sql antigo): salva sem elas e avisa uma vez
+      if (r.error && OBR_COLS !== false && /resumo|obr_codigo|PGRST204/i.test(String(r.error.message || r.error.code))) { OBR_COLS = false; delete row.resumo; delete row.obr_codigo; r = await T().upsert(row); }
+      else if (r.error && r.error.code === '23505' && row.obr_codigo) { f.obrCodigo = ''; row.obr_codigo = null; r = await T().upsert(row); toast('Esta ficha tinha o código do Owlbear de outra (cópia). Crie um código novo para ela.'); }
+      else if (!r.error && OBR_COLS !== false) OBR_COLS = true;
       if (r.error && r.error.code === '23503') { row.campanha_id = null; r = await T().upsert(row); toast('A campanha desta ficha não existe mais.'); }
       ok(r);
     },
@@ -76,7 +86,7 @@ async function onSession(ses) {
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
-    await syncRemote();
+    await syncRemote(); keepScroll(render);
     await handleInvite();
     if (route() === 'campanhas') enterCamp();
   } else {

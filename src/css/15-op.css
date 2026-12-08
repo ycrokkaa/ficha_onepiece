@@ -55,3 +55,11 @@ ul.joga{padding-left:18px}ul.joga li{margin:4px 0}
 .cartaz-wrap{display:flex;justify-content:center;align-items:flex-start;background:#1c1712;border-color:#000}
 canvas.cartaz{width:100%;max-width:520px;height:auto;box-shadow:0 18px 40px #000a;margin:14px}
 label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--paper);font-weight:600}label.filebtn:focus-within{outline:3px solid var(--red)}
+/* painel do Owlbear Rodeo */
+.obrbox summary{cursor:pointer;display:flex;align-items:center;gap:8px;font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--ink)}
+.obrbox summary small{font:600 13px/1.2 var(--body),system-ui,sans-serif;color:var(--mute);letter-spacing:0}
+.obrbox .obrico{display:inline-flex}
+.obrcod{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px}
+.obrcod code{flex:1 1 280px;font:700 14px/1.2 ui-monospace,Menlo,Consolas,monospace;background:var(--field);border:2px dashed var(--line);border-radius:8px;padding:8px 10px;user-select:all;word-break:break-all}
+.obrpassos{margin:8px 0 6px 20px;padding:0;line-height:1.5}.obrpassos li{margin:2px 0}
+.obrman{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}

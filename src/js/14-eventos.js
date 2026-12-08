@@ -177,7 +177,7 @@ main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
 $('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); queueSave(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
-$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
+$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
 $('#bClose').addEventListener('click', () => dlg.close());

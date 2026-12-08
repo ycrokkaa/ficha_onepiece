@@ -391,6 +391,14 @@ ul.joga{padding-left:18px}ul.joga li{margin:4px 0}
 .cartaz-wrap{display:flex;justify-content:center;align-items:flex-start;background:#1c1712;border-color:#000}
 canvas.cartaz{width:100%;max-width:520px;height:auto;box-shadow:0 18px 40px #000a;margin:14px}
 label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--paper);font-weight:600}label.filebtn:focus-within{outline:3px solid var(--red)}
+/* painel do Owlbear Rodeo */
+.obrbox summary{cursor:pointer;display:flex;align-items:center;gap:8px;font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--ink)}
+.obrbox summary small{font:600 13px/1.2 var(--body),system-ui,sans-serif;color:var(--mute);letter-spacing:0}
+.obrbox .obrico{display:inline-flex}
+.obrcod{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px}
+.obrcod code{flex:1 1 280px;font:700 14px/1.2 ui-monospace,Menlo,Consolas,monospace;background:var(--field);border:2px dashed var(--line);border-radius:8px;padding:8px 10px;user-select:all;word-break:break-all}
+.obrpassos{margin:8px 0 6px 20px;padding:0;line-height:1.5}.obrpassos li{margin:2px 0}
+.obrman{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
 /* ===== TEMAS PORTADOS (cada tema só troca variáveis) ===== */
 [data-tema=washi]{--bg:light-dark(#f3efe6,#0e0f12);--paper:light-dark(#fffdf8,#181a1f);--ink:light-dark(#141414,#ece8df);--mute:light-dark(#655f55,#a29c91);--line:light-dark(#d8d0c0,#30333a);--red:light-dark(#b3202a,#ff5a63);--redbg:light-dark(#f8e1e2,#3b1519);--ind:light-dark(#23395b,#8fb0e0);--field:light-dark(#fff,#111317)}
 .tcard[data-tema=washi]{color-scheme:light}
@@ -1007,7 +1015,12 @@ let saveT = null;
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
 function saveLocal(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
 function queueSave() { S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
-let RB = null, SB = null;
+let RB = null, SB = null, OBR_COLS = null; // OBR_COLS: o banco tem as colunas do Owlbear? (null = ainda não sei)
+// o que a extensão do Owlbear Rodeo lê: só números, já calculados pela ficha
+function resumoObr(f) {
+  let r = null; try { r = f === S ? {s: S, c: calc(S)} : calcOf(f); } catch (e) {} if (!r) return null; const {s, c} = r;
+  return {pv: c.pvAtual, pvMax: c.pvMax, pvTemp: num(s.pv.temp), neg: Math.max(0, num(s.pv.dano) - c.pvMax), pp: c.ppAtual, ppMax: c.ppMax, ppTemp: num(s.pp.temp), exaustao: num(s.exaustao)};
+}
 const isUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim());
 const ERRO_SQL = 'o banco ainda não tem as tabelas: rode o arquivo supabase.sql no SQL Editor do Supabase';
 const faltaTabela = m => /does not exist|could not find|PGRST205|PGRST202|42P01|42883|schema cache/i.test(m);
@@ -1017,7 +1030,12 @@ function supaBackend(sb, uid) {
     nome: 'sua conta Google',
     save: async f => {
       const row = {user_id: uid, id: f.id, nome: f.nome || '', dados: f, updated: f.updated || Date.now(), apagada: false, campanha_id: isUuid(f.campId) ? f.campId : null};
+      if (OBR_COLS !== false) { row.resumo = resumoObr(f); row.obr_codigo = isUuid(f.obrCodigo) ? f.obrCodigo : null; }
       let r = await T().upsert(row);
+      // banco sem as colunas do Owlbear (supabase.sql antigo): salva sem elas e avisa uma vez
+      if (r.error && OBR_COLS !== false && /resumo|obr_codigo|PGRST204/i.test(String(r.error.message || r.error.code))) { OBR_COLS = false; delete row.resumo; delete row.obr_codigo; r = await T().upsert(row); }
+      else if (r.error && r.error.code === '23505' && row.obr_codigo) { f.obrCodigo = ''; row.obr_codigo = null; r = await T().upsert(row); toast('Esta ficha tinha o código do Owlbear de outra (cópia). Crie um código novo para ela.'); }
+      else if (!r.error && OBR_COLS !== false) OBR_COLS = true;
       if (r.error && r.error.code === '23503') { row.campanha_id = null; r = await T().upsert(row); toast('A campanha desta ficha não existe mais.'); }
       ok(r);
     },
@@ -1080,7 +1098,7 @@ async function onSession(ses) {
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
-    await syncRemote();
+    await syncRemote(); keepScroll(render);
     await handleInvite();
     if (route() === 'campanhas') enterCamp();
   } else {
@@ -1231,6 +1249,7 @@ function vFicha() {
       <div class="row" style="gap:6px;margin-top:6px">${Object.entries(C.dvs).map(([d, n]) => `<button class="sm" data-act="gastaDV" data-d="${d}" title="Rola 1d${d} + mod. CON e cura">Gastar d${d} <small>(${n})</small></button>`).join('')}</div>
       <label style="margin-top:6px">Gastos${inp('dvGastos', 'number', 'min="0" data-r')}</label></div>
   </section>
+  ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
     <div class="cgrid">${DATA.condicoes.map(c => { const on = S.conds.includes(c.nome); return `<label class="tog chk ${on ? 'on' : ''}" title="${esc(c.texto)}"><input type="checkbox" data-act="cond" data-n="${esc(c.nome)}" ${on ? 'checked' : ''}> ${esc(c.nome)}</label>`; }).join('')}</div>
@@ -2138,7 +2157,7 @@ main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
 $('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); queueSave(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
-$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
+$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
 $('#bClose').addEventListener('click', () => dlg.close());
@@ -2379,6 +2398,40 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'hbFile' && t.files[0]) { lerHomebrew(t.files[0], ($('#hbPag') || {}).value); t.value = ''; }
   else if (t.dataset && t.dataset.hbk !== undefined) { HBI.itens[+t.dataset.hbk].ok = t.checked; const b = document.querySelector('[data-act=hbImp]'); if (b) b.textContent = `Importar ${HBI.itens.filter(x => x.ok).length} Técnica(s)`; }
+});
+/* ================= OWLBEAR RODEO: código que liga a ficha a um token ================= */
+const OBR_MANIFEST = location.origin + '/obr/manifest.json';
+function obrPainel() {
+  const cod = isUuid(S.obrCodigo) ? S.obrCodigo : '';
+  let corpo;
+  if (!supaOn()) corpo = '<p class="note">Este site está sem banco de dados configurado, então o Owlbear não tem de onde ler a ficha.</p>';
+  else if (!RB) corpo = '<p class="note">Entre com Google primeiro. A extensão lê a ficha salva na sua conta, não a deste navegador.</p>';
+  else if (!cod) corpo = `<p class="note">Crie um código secreto para esta ficha. Quem tiver o código vê só os números de PV e PP, nada mais.</p>
+    <button class="sm pri" data-obr="gerar">Criar código do Owlbear</button>`;
+  else corpo = `<div class="obrcod"><code id="obrCod">${esc(cod)}</code><button class="sm pri" data-obr="copiar">Copiar</button><button class="sm ghost" data-obr="trocar">Trocar código</button></div>
+    <ol class="obrpassos">
+      <li>No Owlbear Rodeo, instale a extensão com este link (uma vez só): <code class="obrman">${esc(OBR_MANIFEST)}</code> <button class="sm ghost" data-obr="manifest">Copiar link</button></li>
+      <li>Ligue a extensão na sala (o dono da sala faz isso).</li>
+      <li>Clique com o botão direito no seu token › <b>Ligar à ficha</b> › cole o código.</li>
+    </ol>
+    <p class="note">PV e PP aparecem no token para todos da sala e mudam sozinhos alguns segundos depois de você mexer aqui. Trocar o código desliga os tokens que usavam o antigo.</p>`;
+  const aviso = OBR_COLS === false ? '<p class="warn">O banco ainda não tem as colunas do Owlbear: rode o arquivo <b>supabase.sql</b> de novo no SQL Editor do Supabase.</p>' : '';
+  return `<section class="p c12 obrbox"><details${cod && !aviso ? '' : ' open'}><summary><span class="obrico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#0a4f8c" stroke="#f2c230" stroke-width="2"/><rect x="6" y="8" width="12" height="3" rx="1.5" fill="#e65a2b"/><rect x="6" y="13" width="9" height="3" rx="1.5" fill="#1d8fd6"/></svg></span>Owlbear Rodeo <small>barras de PV e PP no seu token</small></summary>${aviso}${corpo}</details></section>`;
+}
+let obrTrocaArmada = 0;
+const novoUuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-obr]'); if (!b) return;
+  const a = b.dataset.obr;
+  const copia = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (err) { toast('Não deu para copiar direto: selecione o texto e use Ctrl+C.'); } };
+  if (a === 'copiar') return copia(S.obrCodigo, 'Código copiado. Cole no Owlbear: botão direito no token › Ligar à ficha.');
+  if (a === 'manifest') return copia(OBR_MANIFEST, 'Link da extensão copiado.');
+  if (a === 'trocar' && Date.now() - obrTrocaArmada > 4000) { obrTrocaArmada = Date.now(); b.textContent = 'Toque de novo para trocar'; return; }
+  if (a === 'gerar' || a === 'trocar') {
+    S.obrCodigo = novoUuid(); obrTrocaArmada = 0;
+    queueSave(); await saveNow(); keepScroll(render);
+    toast(a === 'gerar' ? 'Código criado. Agora copie e cole no Owlbear.' : 'Código trocado. Os tokens ligados ao código antigo param de atualizar.');
+  }
 });
 /* ================= PARTIDA ================= */
 async function start() {

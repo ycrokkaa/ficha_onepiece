@@ -53,3 +53,14 @@ Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console
 ## Cartaz de procurado
 
 A aba **Cartaz** desenha o cartaz num `<canvas>`: papel envelhecido, letreiro, volutas e o símbolo de Belly são feitos pelo próprio código, com a fonte Playfair Display (licença OFL). Nenhuma imagem ou fonte oficial está no repositório. O jogador pode subir uma imagem de papel própria como fundo; ela fica só na ficha dele.
+
+## Extensão do Owlbear Rodeo (barras de PV e PP no token)
+
+Fica em `obr/` e é servida pelo próprio Netlify. Manifest: **https://fichaonepiece.netlify.app/obr/manifest.json**.
+
+- **Como liga:** na ficha, seção *Owlbear Rodeo* › *Criar código*. No Owlbear, botão direito no token › *Ligar à ficha* › colar o código.
+- **Sem login no Owlbear:** dentro do Owlbear o site roda num iframe de outro domínio, e os navegadores separam o armazenamento desse iframe (o login do site não aparece lá). Por isso a extensão não usa conta: usa um código aleatório por ficha. A função `ficha_barras` do `supabase.sql` devolve só nome e PV/PP de quem tem o código. *Trocar código* corta o antigo.
+- **Quem vê:** o vínculo fica no metadata do token, que o Owlbear sincroniza para a sala toda. Cada pessoa lê os números e desenha as barras localmente. Dá para deixar barras ou números só para o mestre e o dono.
+- **Só leitura:** o Owlbear não escreve PV na ficha. A ficha é a fonte única; escrever pelos dois lados daria conflito (a última gravação apagaria a outra).
+- **Precisa** rodar o `supabase.sql` de novo (colunas `resumo` e `obr_codigo` e a função). Antes disso o site salva normalmente e avisa na seção do Owlbear.
+- `vendor/obr-sdk.js` é o `@owlbear-rodeo/sdk` 3.1.0 empacotado (licença em `vendor/obr-sdk-LICENSE.txt`). `_headers` libera CORS para `/obr/*`.

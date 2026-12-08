@@ -1,0 +1,4 @@
+/obr/*
+  Access-Control-Allow-Origin: *
+/vendor/obr-sdk.js
+  Access-Control-Allow-Origin: *
