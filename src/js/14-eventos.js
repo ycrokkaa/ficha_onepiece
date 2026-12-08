@@ -40,6 +40,7 @@ main.addEventListener('change', e => {
   }
   if (t.dataset.p && /^classes\.\d+\.est$/.test(t.dataset.p)) { S.classes.forEach(c => { if (!atrsPrimarios(c.est).includes(c.prim)) c.prim = atrsPrimarios(c.est)[0]; }); if (!atrsCD(S.classes[0].est).includes(S.cdAtr)) S.cdAtr = ''; if (!((EST[S.classes[0].est] || {}).hbInata || []).includes(S.hbInata)) S.hbInata = ''; queueSave(); keepScroll(render); return; }
   if (t.dataset.esc !== undefined) { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); if (t.dataset.rc !== undefined || t.dataset.esc === 'rodada') keepScroll(render); return; }
+  if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value); escSave(); keepScroll(render); return; }
   if (t.id === 'campSel') { ESC.camp = t.value; escSave(); CAMP_FICHAS = []; campMsg = ''; render(); return; }
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
@@ -143,9 +144,13 @@ async function campAct(a, b, i) {
   else if (a === 'escReset') { ESC.rodada = 1; ESC.lista = ESC.lista.filter(x => x.pj).map(x => ({...x, o: ''})); }
   else if (a === 'escAdd') ESC.lista.push({n: 'Inimigo', v: 0, o: '', pv: ''});
   else if (a === 'escDel') ESC.lista.splice(i, 1);
-  else if (a === 'escAddPj') { const n = b.dataset.n; if (!ESC.lista.find(x => x.n === n)) ESC.lista.push({n, v: +b.dataset.v || 0, o: '', pj: true}); }
+  else if (a === 'escAddPj') { const n = b.dataset.n; if (!ESC.lista.find(x => x.n === n)) ESC.lista.push({n, v: +b.dataset.v || 0, o: '', pj: true, cr: b.dataset.cr}); }
   else if (a === 'escGrupo') { if (+b.dataset.d > 0) ESC.grupo.push(1); else if (ESC.grupo.length > 1) ESC.grupo.pop(); }
   else if (a === 'escInimAdd') ESC.inim.push({nd: '1', n: 1});
+  else if (a === 'escAba') ESC.aba = b.dataset.v;
+  else if (a === 'escInimNovo') { inimigos().push({id: uid(), n: '', pv: 10, cr: 10, o: ''}); setTimeout(() => { const x = document.querySelectorAll('[data-esc$=".n"]'); if (x.length) x[x.length - 1].focus(); }, 0); }
+  else if (a === 'escInimApaga') { armDel(b, 'Confirmar', () => { inimigos().splice(i, 1); escSave(); keepScroll(render); }); return; }
+  else if (a === 'escInimIni') { poeInimigo(b.dataset.id); ESC.aba = 'escudo'; }
   else if (a === 'escInimDel') ESC.inim.splice(i, 1);
   else if (a === 'campNova') {
     const nome = ($('#campNome').value || '').trim() || 'Minha campanha';
