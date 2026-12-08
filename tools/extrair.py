@@ -414,6 +414,14 @@ from ext_base import itens_b, itens_w, achar
 LT = open(f'{D}/lj-layout.txt', encoding='utf-8').read().split('\f')
 GT = open(f'{D}/gn-layout.txt', encoding='utf-8').read().split('\f')
 DATA['avanco'] = {'p': 13, 'linhas': avanco(LT)}
+def epicos(T, p=116):
+    out = []
+    for l in T[p - 1].split('\n'):
+        m = re.match(r'^\s*([\d\.]{7,})\s+(\d{2})\s+(\d+)\s+(.+?)\s*$', l)
+        if m:
+            out.append({'xp': int(m.group(1).replace('.', '')), 'nivel': int(m.group(2)), 'pp': int(m.group(3)), 'carac': m.group(4)})
+    return out
+DATA['epicos'] = {'p': 116, 'linhas': epicos(LT)}
 DATA['ataqueDesarmado'] = {'p': 38, 'fonte': 'Corpo de Guerreiro', 'faixas': faixas_dado(LT, 38, 'ATAQUE DESARMADO')}
 
 def secs(P, p1, p2, **kw):
