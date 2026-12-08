@@ -46,7 +46,7 @@
   document.addEventListener('click', async e => {
     const ver = e.target.closest('[data-ver]'), ed = e.target.closest('[data-edit]');
     if (ver) { const b = await OBR.scene.items.getItemBounds([ver.dataset.ver]).catch(() => null); if (b) OBR.viewport.animateToBounds(b); OBR.player.select([ver.dataset.ver]); }
-    if (ed) OBR.popover.open({id: 'app.netlify.fichaonepiece/ligar', url: '/obr/ligar.html?item=' + encodeURIComponent(ed.dataset.edit), width: 340, height: 500, anchorReference: 'POSITION', anchorPosition: {left: 420, top: 80}});
+    if (ed) OBR.popover.open({id: 'app.netlify.fichaonepiece/ligar', url: '/obr/ligar.html?item=' + encodeURIComponent(ed.dataset.edit), width: 340, height: 600, anchorReference: 'POSITION', anchorPosition: {left: 420, top: 80}});
   });
 
   OBR.onReady(async () => {

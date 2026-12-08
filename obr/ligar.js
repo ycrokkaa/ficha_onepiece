@@ -31,6 +31,7 @@
     if (v) {
       $('#cod').value = v.codigo || '';
       for (const k of ['quem', 'numeros']) { const r = document.querySelector(`input[name=${k}][value="${v[k] === 'mestre' ? 'mestre' : 'todos'}"]`); if (r) r.checked = true; }
+      const rl = document.querySelector(`input[name=layout][value="${v.layout === 'lados' ? 'lados' : 'dentro'}"]`); if (rl) rl.checked = true;
       $('#ok').textContent = 'Salvar';
       previa();
     } else $('#sair').textContent = 'Cancelar';
@@ -38,10 +39,10 @@
 
     $('#f').addEventListener('submit', async e => {
       e.preventDefault(); if (!achada) return;
-      const quem = document.querySelector('input[name=quem]:checked').value, numeros = document.querySelector('input[name=numeros]:checked').value;
+      const quem = document.querySelector('input[name=quem]:checked').value, numeros = document.querySelector('input[name=numeros]:checked').value, layout = document.querySelector('input[name=layout]:checked').value;
       try {
         const dono = OBR.player.id || await OBR.player.getId();
-        await OBR.scene.items.updateItems([itemId], ds => { for (const d of ds) d.metadata[KEY] = {codigo: achada.codigo, nome: achada.nome, dono, quem, numeros}; });
+        await OBR.scene.items.updateItems([itemId], ds => { for (const d of ds) d.metadata[KEY] = {codigo: achada.codigo, nome: achada.nome, dono, quem, numeros, layout}; });
         OBR.broadcast.sendMessage('app.netlify.fichaonepiece/atualizar', 1, {destination: 'ALL'}).catch(() => {});
         OBR.notification.show(`Ficha de ${achada.nome || 'personagem'} ligada ao token.`, 'SUCCESS');
         OBR.popover.close('app.netlify.fichaonepiece/ligar');

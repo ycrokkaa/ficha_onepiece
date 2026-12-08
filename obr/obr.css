@@ -72,3 +72,4 @@ code{font:700 12px ui-monospace,Menlo,Consolas,monospace;background:#fffaf0;bord
 .pulsa{animation:pulsa 1.2s ease-in-out infinite}@keyframes pulsa{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.bar>u{transition:none}.pulsa{animation:none}.pj,.pj:nth-child(even){transform:none}}
 .pj .ini{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font:400 20px/1 var(--display);letter-spacing:.04em;color:#fff7e0;background:radial-gradient(circle at 35% 30%,#1d8fd6,#0a4f8c 70%);border:2px solid var(--palha);box-shadow:0 0 0 2px var(--tinta)}
+.op.estilos label{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 7px}

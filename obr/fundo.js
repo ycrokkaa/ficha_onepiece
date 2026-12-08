@@ -89,6 +89,27 @@
       out.push(texto(token, x, yPP, W, H, sem ? 'sem ficha' : '…', H * .72, 'CENTER', z++, vis));
       return out;
     }
+    if (v.layout === 'lados') { // barras verticais finas dos dois lados: PV à esquerda, PP à direita, enchendo de baixo para cima
+      const L = Math.max(b.w * .07, dpi * .04), A = b.h * .76, y0 = b.y + b.h * .14, p2 = L * .14, folga = b.w * .02;
+      const vertical = (xb, atual, max, temp, base, luz, txt) => {
+        const vazio = max <= 0, ratio = vazio ? 0 : Math.max(0, Math.min(1, atual / max)), caido = !vazio && atual <= 0;
+        out.push(forma(token, xb - p2, y0 - p2, L + p2 * 2, A + p2 * 2, (L + p2 * 2) / 2, COR.tinta, .92, null, 0, z++, vis));
+        out.push(forma(token, xb, y0, L, A, L / 2, caido ? COR.caido : COR.papel, 1, COR.borda, Math.max(1, L * .06), z++, vis));
+        const fh = ratio > 0 ? Math.max(L * .5, A * ratio) : 0;
+        if (temp > 0 && max > 0) { // escudo / temporários: segmento palha logo acima do preenchimento
+          const th = Math.min(A - Math.max(0, fh - L / 2), Math.max(L * .5, A * Math.min(1, temp / max)) + (fh ? L / 2 : 0));
+          out.push(forma(token, xb, y0 + A - Math.max(0, fh - L / 2) - th, L, th, L / 2, COR.palha, 1, null, 0, z++, vis));
+        }
+        if (fh) {
+          out.push(forma(token, xb, y0 + A - fh, L, fh, L / 2, base, 1, null, 0, z++, vis));
+          out.push(forma(token, xb + L * .12, y0 + A - fh + L * .15, L * .34, Math.max(0, fh - L * .3), L * .17, luz, .75, null, 0, z++, vis)); // brilho
+        }
+        if (mostraNum) { const tw = L * 6, th = L * 1.3; out.push(texto(token, xb + L / 2 - tw / 2, y0 + A + p2 + L * .15, tw, th, txt, L * 1.05, 'CENTER', z++, vis)); }
+      };
+      vertical(b.x - folga - L, N.pv, N.pvMax, N.pvTemp, COR.pv, COR.pvLuz, N.pv <= 0 && N.neg > 0 ? `−${N.neg}` : String(N.pv));
+      vertical(b.x + b.w + folga, N.pp, N.ppMax, N.ppTemp, COR.pp, COR.ppLuz, String(N.pp));
+      return out;
+    }
     const pvTxt = N.pv <= 0 && N.neg > 0 ? `0/${N.pvMax} (−${N.neg})` : `${N.pv}/${N.pvMax}${N.pvTemp ? ' +' + N.pvTemp : ''}`;
     barra(yPV, N.pv, N.pvMax, N.pvTemp, COR.pv, COR.pvLuz, 'PV', pvTxt, larg.pv);
     barra(yPP, N.pp, N.ppMax, N.ppTemp, COR.pp, COR.ppLuz, 'PP', `${N.pp}/${N.ppMax}${N.ppTemp ? ' +' + N.ppTemp : ''}`, larg.pp);
@@ -154,7 +175,7 @@
     const icone = location.origin + '/obr/icone-ligar.svg';
     const abre = (ctx, elementId) => {
       const it = ctx.items[0]; if (!it) return;
-      OBR.popover.open({id: 'app.netlify.fichaonepiece/ligar', url: '/obr/ligar.html?item=' + encodeURIComponent(it.id), width: 340, height: 500, anchorElementId: elementId});
+      OBR.popover.open({id: 'app.netlify.fichaonepiece/ligar', url: '/obr/ligar.html?item=' + encodeURIComponent(it.id), width: 340, height: 600, anchorElementId: elementId});
     };
     OBR.contextMenu.create({
       id: 'app.netlify.fichaonepiece/menu',
