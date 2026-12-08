@@ -1,4 +1,8 @@
+# Extensão do Owlbear Rodeo: CORS para o Owlbear ler o manifest.
+# O CSP sem 'unsafe-inline' em script-src bloqueia o selo "Powered by Netlify" que o Netlify injeta
+# (ele cobria o botão Ligar no popover). As páginas de /obr/ não têm script inline.
 /obr/*
   Access-Control-Allow-Origin: *
+  Content-Security-Policy: script-src 'self'
 /vendor/obr-sdk.js
   Access-Control-Allow-Origin: *
