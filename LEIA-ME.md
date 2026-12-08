@@ -1,0 +1,51 @@
+# Ficha OP RPG
+
+Ficha automatizada para o **OP RPG – Livro do Jogador 2.1**, com campanhas e escudo do Narrador.
+Site: https://fichaonepiece.netlify.app/
+
+## Como o site é montado
+
+- `src/` tem o HTML, o CSS e o JavaScript separados. `sh build.sh` junta tudo em `index.html`. O Netlify só serve os arquivos, sem build.
+- `data.js` (e `data.json` de reserva) vêm de `tools/extrair.py`, que lê os PDFs. Cada item guarda a página do livro. Não edite à mão: rode o script de novo.
+- `config.js` tem a URL do Supabase e a chave **publicável**. Ela é pública por natureza; quem protege os dados é o RLS do `supabase.sql`. A chave secreta e a `service_role` **nunca** entram no repositório.
+- Sem `config.js` preenchido, o site funciona só com o navegador (localStorage).
+- Bibliotecas de terceiros, com as licenças ao lado: `supabase.js` (MIT) e `vendor/pdf*.js` (Apache 2.0).
+
+## Passo a passo do Supabase (uma vez)
+
+1. Abra https://supabase.com/dashboard/project/rnxccuhxcwifknumlrop/sql/new
+2. Cole todo o conteúdo de `supabase.sql` e clique em **Run**. Pode rodar de novo sem problema: o arquivo apaga e recria as regras.
+3. Em **Authentication › URL Configuration** (https://supabase.com/dashboard/project/rnxccuhxcwifknumlrop/auth/url-configuration):
+   - Site URL: `https://fichaonepiece.netlify.app`
+   - Redirect URLs: `https://fichaonepiece.netlify.app/**`
+4. O provedor Google já está ligado. O redirect URI no Google Cloud é o do Supabase: `https://rnxccuhxcwifknumlrop.supabase.co/auth/v1/callback`.
+
+Se o site mostrar “o banco ainda não tem as tabelas”, o passo 2 não foi feito.
+
+## O que o RLS garante (testado num Postgres 16 local)
+
+- Cada pessoa lê, cria, edita e apaga só as próprias fichas. Não dá para gravar ficha em nome de outra conta.
+- O Narrador **lê** as fichas ligadas à campanha dele, mas não edita nem apaga.
+- Quem não é dono nem Narrador não vê nada. Visitante sem login não tem acesso a nenhuma tabela nem à função.
+- Quem tem o link de convite descobre só o nome da campanha (`campanha_info`).
+
+## Regras que o livro não fecha (e o que o site faz)
+
+Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor que a mesa digitar, e avisa.
+
+1. **PV por nível:** o livro manda rolar o dado de vida (p37). A “média” (metade do dado + 1) é regra de mesa e fica como opção. Enquanto um nível não tem rolagem anotada, a ficha usa a média e mostra um aviso.
+2. **Dificuldade Inefável (p38):** o texto dá o bônus na CD por faixa de nível; a ficha usa o maior entre metade da proficiência e +2 (6º nível) / +3 (9º nível). Confira com o Narrador.
+3. **Corpo de Guerreiro (p38):** a CR soma o atributo primário (mínimo +1) e a CON limitada à metade do nível (+1 no 1º). A planilha do Lucco não limita a CON; aqui vale o livro. Com armadura, não se aplica.
+4. **Multiestilo:** as salvaguardas vêm só do 1º Estilo (p113).
+5. **Máximo de PP de uma Técnica criada (p192–195):** a ficha compara o máximo do grau com os PP **investidos** (dados + efeitos + forma), antes das reduções de custo. O livro não diz se as reduções contam; é a leitura mais conservadora.
+6. **Aptidão para Haki (+2 PA, p232):** o livro dá os pontos “ao despertar” o Haki escolhido. A ficha soma quando o Haki desperta (8º nível ou Despertar Prematuro).
+7. **Animal Vinculado (p135):** o texto diz que o ataque usa “o atributo primário (à escolha do jogador)” e o dano “1d4 + o modificador do atributo principal do adestrador”. A ficha usa FOR ou DES **do animal**, à escolha; troque nas notas se a mesa ler diferente.
+8. **Ataque desarmado (p290):** 1 + mod. de FOR; com Corpo de Guerreiro, o dado da tabela da p38. Armas Marciais usam esse dado (p251).
+9. **Heavy Point (p221):** PV fixos pela tabela Físico Animalesco, iguais aos da planilha.
+10. **Coisas fora do Livro do Jogador 2.1** que aparecem na planilha (Black Leg, Esgrimista, Solfista, Herói, Usuário Ínsito, Guerreiro-Oni, Ogros, PP 5× nível do Ínsito): não existem no livro 2.1, então não entram nas contas. Use os campos “outros” e as anotações.
+11. **Inimigos:** o site não cria fichas de inimigo. O escudo só tem uma lista de iniciativa e as calculadoras do Guia do Narrador (p45, p46 e p126).
+12. **Importar a planilha .xlsx:** testado com o modelo vazio do Lucco. As células de técnicas e treinamentos foram mapeadas pelo modelo; se uma planilha preenchida trouxer algo no lugar errado, use **Desfazer** logo depois.
+
+## Testes antes de cada push
+
+Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer.
