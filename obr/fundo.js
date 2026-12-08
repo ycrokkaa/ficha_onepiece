@@ -53,9 +53,11 @@
     const mostraNum = v.numeros !== 'mestre' || papel === 'GM' || v.dono === eu;
     const N = numeros(info && info.resumo);
     const b = caixa(token);
-    const W = Math.max(b.w * .94, dpi * .8), H = Math.min(Math.max(b.w * .13, dpi * .12), dpi * .24);
-    const pad = H * .16, gap = H * .3, x = b.x + (b.w - W) / 2;
-    const yPP = b.y - gap - H, yPV = yPP - gap - H;
+    // barras finas embaixo do token; se o token mostra o nome, ficam abaixo do rótulo do Owlbear
+    const W = b.w * .86, H = Math.max(b.w * .075, dpi * .045);
+    const pad = H * .14, gap = H * .28, x = b.x + (b.w - W) / 2;
+    const temNome = !!(token.text && String(token.text.plainText || '').trim());
+    const yPV = b.y + b.h + (temNome ? b.h * .28 : b.h * .04), yPP = yPV + H + gap;
     const z0 = 1e6, out = [];
     let z = z0;
     const barra = (y, atual, max, temp, base, luz, rot, extra) => {
@@ -74,8 +76,8 @@
         out.push(forma(token, x + H * .15, y + H * .1, Math.max(0, fw - H * .3), H * .38, H * .19, luz, .75, null, 0, z++, vis)); // brilho
       }
       // rótulo à esquerda, números à direita
-      const tam = H * .78;
-      out.push(texto(token, x + H * .35, y, W * .4, H, rot, tam, 'LEFT', z++, vis));
+      const tam = H * .86;
+      out.push(texto(token, x + H * .4, y, W * .4, H, rot, tam, 'LEFT', z++, vis));
       if (mostraNum) out.push(texto(token, x + W * .3, y, W * .7 - H * .35, H, extra, tam, 'RIGHT', z++, vis));
     };
     if (!info) { // ainda sem dados (carregando) ou código que não acha ficha
@@ -90,6 +92,7 @@
     return out;
   }
 
+  const token_nome = t => !!(t.text && String(t.text.plainText || '').trim());
   async function desenhar() {
     if (!pronto) return;
     if (ocupado) { de_novo = true; return; }
@@ -101,7 +104,7 @@
       for (const t of tokens) {
         vivos.add(t.id);
         const v = t.metadata[KEY], info = dados[v.codigo];
-        const sig = JSON.stringify([v, info && info.resumo, info ? 0 : !!dados.__erro, t.visible, t.scale, t.image && [t.image.width, t.image.height], t.grid, papel, eu, dpi, t.position]);
+        const sig = JSON.stringify([v, token_nome(t), info && info.resumo, info ? 0 : !!dados.__erro, t.visible, t.scale, t.image && [t.image.width, t.image.height], t.grid, papel, eu, dpi, t.position]);
         const old = desenhado.get(t.id);
         if (old && old.sig === sig) continue;
         if (old) del.push(...old.ids);
