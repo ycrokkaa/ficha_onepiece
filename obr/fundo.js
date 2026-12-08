@@ -53,14 +53,17 @@
     const mostraNum = v.numeros !== 'mestre' || papel === 'GM' || v.dono === eu;
     const N = numeros(info && info.resumo);
     const b = caixa(token);
-    // barras finas embaixo do token; se o token mostra o nome, ficam abaixo do rótulo do Owlbear
-    const W = b.w * .86, H = Math.max(b.w * .075, dpi * .045);
-    const pad = H * .14, gap = H * .28, x = b.x + (b.w - W) / 2;
-    const temNome = !!(token.text && String(token.text.plainText || '').trim());
-    const yPV = b.y + b.h + (temNome ? b.h * .28 : b.h * .04), yPP = yPV + H + gap;
+    // barras finas por cima da parte de baixo do token (dentro do círculo, acima do rótulo de nome):
+    // PV mais larga; PP logo abaixo, mais estreita, acompanhando a curva
+    const H = Math.max(b.w * .065, dpi * .04);
+    const pad = H * .14, gap = H * .55;
+    const larg = {pv: b.w * .76, pp: b.w * .64};
+    const yPV = b.y + b.h * .6, yPP = yPV + H + gap;
+    let x = 0, W = 0;
     const z0 = 1e6, out = [];
     let z = z0;
-    const barra = (y, atual, max, temp, base, luz, rot, extra) => {
+    const barra = (y, atual, max, temp, base, luz, rot, extra, Wb) => {
+      W = Wb; x = b.x + (b.w - W) / 2;
       const vazio = max <= 0; const ratio = vazio ? 0 : Math.max(0, Math.min(1, atual / max));
       const caido = !vazio && atual <= 0;
       // moldura de tinta + trilho de papel
@@ -80,15 +83,15 @@
       out.push(texto(token, x + H * .4, y, W * .4, H, rot, tam, 'LEFT', z++, vis));
       if (mostraNum) out.push(texto(token, x + W * .3, y, W * .7 - H * .35, H, extra, tam, 'RIGHT', z++, vis));
     };
-    if (!info) { // ainda sem dados (carregando) ou código que não acha ficha
+    if (!info) { W = larg.pv; x = b.x + (b.w - W) / 2; // ainda sem dados (carregando) ou código que não acha ficha
       const sem = dados.__erro && dados.__lidos;
       out.push(forma(token, x - pad, yPP - pad, W + pad * 2, H + pad * 2, (H + pad * 2) / 2, COR.tinta, .85, null, 0, z++, vis));
       out.push(texto(token, x, yPP, W, H, sem ? 'sem ficha' : '…', H * .72, 'CENTER', z++, vis));
       return out;
     }
     const pvTxt = N.pv <= 0 && N.neg > 0 ? `0/${N.pvMax} (−${N.neg})` : `${N.pv}/${N.pvMax}${N.pvTemp ? ' +' + N.pvTemp : ''}`;
-    barra(yPV, N.pv, N.pvMax, N.pvTemp, COR.pv, COR.pvLuz, 'PV', pvTxt);
-    barra(yPP, N.pp, N.ppMax, N.ppTemp, COR.pp, COR.ppLuz, 'PP', `${N.pp}/${N.ppMax}${N.ppTemp ? ' +' + N.ppTemp : ''}`);
+    barra(yPV, N.pv, N.pvMax, N.pvTemp, COR.pv, COR.pvLuz, 'PV', pvTxt, larg.pv);
+    barra(yPP, N.pp, N.ppMax, N.ppTemp, COR.pp, COR.ppLuz, 'PP', `${N.pp}/${N.ppMax}${N.ppTemp ? ' +' + N.ppTemp : ''}`, larg.pp);
     return out;
   }
 
