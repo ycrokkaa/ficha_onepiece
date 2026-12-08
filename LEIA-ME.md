@@ -48,4 +48,8 @@ Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor 
 
 ## Testes antes de cada push
 
-Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer.
+Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG.
+
+## Cartaz de procurado
+
+A aba **Cartaz** desenha o cartaz num `<canvas>`: papel envelhecido, letreiro, volutas e o símbolo de Belly são feitos pelo próprio código, com a fonte Playfair Display (licença OFL). Nenhuma imagem ou fonte oficial está no repositório. O jogador pode subir uma imagem de papel própria como fundo; ela fica só na ficha dele.

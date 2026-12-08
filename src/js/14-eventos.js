@@ -25,6 +25,7 @@ main.addEventListener('input', e => {
   let v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
   if (p === 'xp') { const d = t.value.replace(/\D/g, ''); v = d === '' ? '' : +d; }
   setP(S, p, v); queueSave();
+  if (t.dataset.cz !== undefined) { pintaCartaz(); if (p === 'nome') refreshChars(); if (t.tagName === 'SELECT') return; return; }
   if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '.'); } else upd(); return; }
   if (t.dataset.rn !== undefined) { const d = t.closest('details'); const b = d && d.querySelector('.ht b'); if (b) b.textContent = v || 'Sem nome'; }
   if (t.dataset.r === 'names') { refreshChars(); const pb = document.querySelector('.plate b'); if (pb) pb.textContent = S.nome || 'Sem nome'; upd(); return; }
@@ -43,7 +44,9 @@ main.addEventListener('change', e => {
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
   if (t.id === 'gcap') { GF.cap = t.value; gLim = 40; render(); return; }
-  if (t.id === 'fImg' && t.files[0]) { comprimeImg(t.files[0], 420).then(u => { S.imagem = u; queueSave(); render(); }).catch(er => toast(er.message)); return; }
+  if (t.id === 'fFundoCz' && t.files[0]) { cartazFundo(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fImgCz' && t.files[0]) { cartazRetrato(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fImg' && t.files[0]) { comprimeImg(t.files[0], 900).then(u => { S.imagem = u; queueSave(); render(); }).catch(er => toast(er.message)); return; }
   if (t.dataset.imgi !== undefined && t.files[0]) { imgComp(t.files[0], +t.dataset.imgi, t.dataset.k); t.value = ''; return; }
   const a = t.dataset.actSel; if (!a || t.value === '') return;
   const i = +t.dataset.i, val = t.value;
@@ -128,6 +131,7 @@ main.addEventListener('click', async e => {
     dispensar() { const x = S.comp[i]; if (x) { x.ativa = false; x.autonoma = false; toast((x.n || 'Companheiro') + ' dispensado.'); } },
     copiaImg() { const x = S.comp[i]; if (x && x[b.dataset.k]) copiaImg(x[b.dataset.k]); },
     rmImgC() { const x = S.comp[i]; if (x) x[b.dataset.k] = ''; },
+    czBaixar() { cartazBaixar(); }, czSemFundo() { delete S.cartaz.fundo; }, czCopiar() { cartazCopiar(); },
     hbLer() { lerHomebrew(null); }, hbImp() { hbImportar(); }, hbLimpa() { HBI = {itens: [], msg: ''}; }
   };
   if (!A[a]) return; A[a](); queueSave();
@@ -160,6 +164,10 @@ function imgComp(file, i, k) {
   comprimeImg(file, k === 'token' ? 280 : 520, k === 'token').then(u => { x[k] = u; queueSave(); keepScroll(render); toast((k === 'token' ? 'Token' : 'Aparência') + ' salvo.'); }).catch(er => toast(er.message));
 }
 document.addEventListener('paste', e => {
+  if (route() === 'cartaz' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range')) {
+    const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith('image/'));
+    if (it) { e.preventDefault(); cartazRetrato(it.getAsFile()); return; }
+  }
   const z = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-pastei]'); if (!z) return;
   const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith('image/'));
   if (!it) { toast('A área de transferência não tem imagem.'); return; }

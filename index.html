@@ -388,6 +388,9 @@ details.src[open]>summary{margin-bottom:4px}
 .vit .mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 ul.joga{padding-left:18px}ul.joga li{margin:4px 0}
 .lchip b span,.lchip small span{font-size:inherit;text-transform:none;letter-spacing:inherit;color:inherit}
+.cartaz-wrap{display:flex;justify-content:center;align-items:flex-start;background:#1c1712;border-color:#000}
+canvas.cartaz{width:100%;max-width:520px;height:auto;box-shadow:0 18px 40px #000a;margin:14px}
+label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--paper);font-weight:600}label.filebtn:focus-within{outline:3px solid var(--red)}
 /* ===== TEMAS PORTADOS (cada tema só troca variáveis) ===== */
 [data-tema=washi]{--bg:light-dark(#f3efe6,#0e0f12);--paper:light-dark(#fffdf8,#181a1f);--ink:light-dark(#141414,#ece8df);--mute:light-dark(#655f55,#a29c91);--line:light-dark(#d8d0c0,#30333a);--red:light-dark(#b3202a,#ff5a63);--redbg:light-dark(#f8e1e2,#3b1519);--ind:light-dark(#23395b,#8fb0e0);--field:light-dark(#fff,#111317)}
 .tcard[data-tema=washi]{color-scheme:light}
@@ -520,7 +523,7 @@ ul.joga{padding-left:18px}ul.joga li{margin:4px 0}
     </div>
   </div>
   <nav id="nav" aria-label="Seções">
-    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
+    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#cartaz">Cartaz</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
   </nav>
 </header>
 <main id="main" tabindex="-1"><p class="muted">Carregando os livros…</p></main>
@@ -630,7 +633,7 @@ function blank() {
     akuma: {tem: false, nome: '', tipo: 'Paramecia', usuario: 'simples', desperto: false, categoria: '', aspecto: '', cdAtr: '', mps: [], tecnicas: [], tracos: [], points: [], notas: ''},
     haki: {desperto: false, prematuro: false, aptidao: 'Haki do Armamento', principal: 'Haki do Armamento', rei: false, tal: {}, extra: 0, usado: 0},
     treinos: [], armas: [], inv: [], belly: 0,
-    comp: [],
+    comp: [], cartaz: {},
     reg: {aparencia: '', personalidade: '', historia: '', idade: '', altura: '', peso: '', ideais: '', ligacoes: '', notas: ''}
   };
 }
@@ -638,7 +641,7 @@ let S = null;
 function migrate(f) {
   const b = blank();
   const o = Object.assign(b, f);
-  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv']) o[k] = Object.assign(blank()[k], f[k] || {});
+  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv', 'cartaz']) o[k] = Object.assign(blank()[k], f[k] || {});
   o.atr = Object.fromEntries(ATR.map(a => [a, Object.assign({base: 10, bonus: 0}, (f.atr || {})[a] || {})]));
   for (const k of ['classes', 'profissoes', 'hbs', 'quebrador', 'pvRol', 'conds', 'habs', 'tecnicas', 'treinos', 'armas', 'inv', 'comp']) if (!Array.isArray(o[k])) o[k] = blank()[k];
   for (const k of ['mps', 'tecnicas', 'tracos', 'points']) if (!Array.isArray(o.akuma[k])) o.akuma[k] = [];
@@ -1113,7 +1116,7 @@ function delFicha(id) {
 /* ================= RENDER ================= */
 let C = {};
 const route = () => (location.hash || '#inicio').slice(1).split('?')[0];
-const VIEWS = () => ({inicio: vHome, ficha: vFicha, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
+const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
 let rendering = false;
 function render() {
   if (rendering || !DATA) return; rendering = true;
@@ -1671,6 +1674,126 @@ function vGuia() {
   <section class="p c12"><h2>Efeitos de Técnica ${pg('196–207')}</h2><div class="hlist">${DATA.efeitosTecnica.map(e => `<details class="hab k-${e.cat === 'Redução no Custo' ? 'ori' : 'tal'}"><summary><span class="seal" aria-hidden="true">${e.pp != null ? e.pp : '±'}</span><span class="ht"><b>${esc(e.nome)}</b><span class="hsub">${esc(e.custo || preview(e.texto))}</span></span><span class="hend"><span class="chev" aria-hidden="true"></span></span><span class="chips"><span class="chip">${esc(e.cat)}</span><span class="chip plain">p${e.p}</span></span></summary><div class="body">${txt(e.texto)}</div></details>`).join('')}</div></section>
   <section class="p c12"><h2>Condições ${pg(269)}</h2><div class="hlist">${DATA.condicoes.map(c => `<details class="hab k-oni"><summary><span class="seal" aria-hidden="true">${esc(c.nome[0])}</span><span class="ht"><b>${esc(c.nome)}</b><span class="hsub">${esc(preview(c.texto))}</span></span><span class="hend"><span class="chev" aria-hidden="true"></span></span><span class="chips"><span class="chip plain">p${c.p}</span>${c.pp != null ? `<span class="chip pe">${c.pp} PP em Técnica</span>` : ''}</span></summary><div class="body">${txt(c.texto)}</div></details>`).join('')}</div></section></div>`;
 }
+/* ================= CARTAZ DE PROCURADO =================
+   Desenhado em <canvas> com arte e texto próprios (sem imagem oficial), para virar PNG. */
+const CW = 600, CH = 960, MOL = 34;   // proporção do modelo (~0,62) e moldura preta
+const FONTE_CARTAZ = 'Playfair Display';
+function carregaFonteCartaz() {
+  if (document.getElementById('fonte-cartaz')) return document.fonts.load(`900 40px "${FONTE_CARTAZ}"`).then(() => document.fonts.load(`700 40px "${FONTE_CARTAZ}"`));
+  const l = document.createElement('link'); l.id = 'fonte-cartaz'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&display=swap'; document.head.appendChild(l);
+  return new Promise(ok => { l.onload = ok; l.onerror = ok; setTimeout(ok, 2500); })
+    .then(() => Promise.all([document.fonts.load(`900 40px "${FONTE_CARTAZ}"`), document.fonts.load(`700 40px "${FONTE_CARTAZ}"`)])).catch(() => {});
+}
+// aleatório com semente: o papel fica igual a cada redesenho da mesma ficha
+function rnd(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+const fmtRecompensa = v => { const n = String(v || '').replace(/\D/g, ''); return (n ? (+n).toLocaleString('pt-BR') : '0') + '-'; };
+function textoAjustado(ctx, t, x, y, maxW, peso, tam, min = 18) {
+  let s = tam; do { ctx.font = `${peso} ${s}px "${FONTE_CARTAZ}", Georgia, serif`; s -= 2; } while (ctx.measureText(t).width > maxW && s > min);
+  ctx.fillText(t, x, y);
+}
+function floreio(ctx, x, y, dir) {
+  // arabesco próprio: duas volutas em S
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir * 1.25, 1.6); ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -28); ctx.bezierCurveTo(-14, -28, -16, -10, -6, -6); ctx.bezierCurveTo(4, -2, 4, 10, -6, 14); ctx.bezierCurveTo(-16, 18, -16, 34, -2, 40); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-3, -21, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(-1, 37, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function simboloBelly(ctx, x, y, h) {
+  ctx.save(); ctx.font = `700 ${h}px "${FONTE_CARTAZ}", Georgia, serif`; ctx.textBaseline = 'alphabetic'; ctx.fillText('B', x, y);
+  const w = ctx.measureText('B').width; ctx.lineWidth = Math.max(2, h / 18);
+  ctx.beginPath(); ctx.moveTo(x + w * .38, y - h * .86); ctx.lineTo(x + w * .38, y + h * .12); ctx.moveTo(x + w * .62, y - h * .86); ctx.lineTo(x + w * .62, y + h * .12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - w * .15, y - h * .36); ctx.lineTo(x + w * .2, y - h * .36); ctx.stroke();
+  ctx.restore(); return w;
+}
+function desenhaCartaz(cv, img, fundo) {
+  const K = S.cartaz || {}, mol = K.moldura === false ? 0 : MOL;
+  const dpr = 2, W = CW + 2 * mol, H = CH + 2 * mol;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.aspectRatio = W + '/' + H;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  if (mol) { // moldura preta com um filete de brilho
+    ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, W, H);
+    const gm = ctx.createLinearGradient(0, 0, W, H); gm.addColorStop(0, 'rgba(255,255,255,.10)'); gm.addColorStop(.5, 'rgba(255,255,255,0)'); gm.addColorStop(1, 'rgba(255,255,255,.06)');
+    ctx.fillStyle = gm; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#000'; ctx.fillRect(mol - 3, mol - 3, CW + 6, CH + 6);
+  }
+  ctx.translate(mol, mol); ctx.beginPath(); ctx.rect(0, 0, CW, CH); ctx.clip();
+  const R = rnd(S.id), tinta = '#33241a';
+  // papel: imagem do próprio jogador, ou papel envelhecido feito por código
+  if (fundo) { const sc = Math.max(CW / fundo.width, CH / fundo.height); ctx.drawImage(fundo, (CW - fundo.width * sc) / 2, (CH - fundo.height * sc) / 2, fundo.width * sc, fundo.height * sc); }
+  else {
+    ctx.fillStyle = '#e8d3a2'; ctx.fillRect(0, 0, CW, CH);
+    let g = ctx.createRadialGradient(CW / 2, CH * .45, CH * .15, CW / 2, CH / 2, CH * .72); g.addColorStop(0, 'rgba(255,246,214,.45)'); g.addColorStop(.7, 'rgba(160,115,55,.18)'); g.addColorStop(1, 'rgba(95,60,22,.7)'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+    for (let i = 0; i < 22; i++) { const x = R() * CW, y = R() * CH, r = 25 + R() * 110; g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(125,85,35,${.04 + R() * .1})`); g.addColorStop(1, 'rgba(125,85,35,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 4200; i++) { ctx.fillStyle = `rgba(${R() < .55 ? '85,55,20' : '255,250,232'},${R() * .13})`; ctx.fillRect(R() * CW, R() * CH, 1 + R() * 1.6, 1 + R() * 1.6); }
+    // bordas queimadas
+    for (const [x0, y0, x1, y1] of [[0, 0, 0, 40], [0, CH, 0, CH - 40], [0, 0, 30, 0], [CW, 0, CW - 30, 0]]) { g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(70,40,12,.45)'); g.addColorStop(1, 'rgba(70,40,12,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH); }
+  }
+  ctx.fillStyle = tinta; ctx.strokeStyle = tinta; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  // WANTED: ocupa ~92% da largura, base a 20% da altura
+  ctx.save(); ctx.translate(CW / 2, CH * .195); ctx.scale(1, 1.32); textoAjustado(ctx, 'WANTED', 0, 0, CW * .9, 700, 150); ctx.restore();
+  // retrato: 8% a 96% na largura, 21,5% a 66,5% na altura
+  const bx = CW * .075, by = CH * .215, bw = CW * .85, bh = CH * .45;
+  ctx.fillStyle = 'rgba(205,185,140,.9)'; ctx.fillRect(bx, by, bw, bh);
+  if (img) {
+    const z = Math.max(1, num(K.zoom) || 1), sc = Math.max(bw / img.width, bh / img.height) * z, iw = img.width * sc, ih = img.height * sc;
+    const px = num(K.x ?? 50) / 100, py = num(K.y ?? 35) / 100;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip(); ctx.drawImage(img, bx - (iw - bw) * px, by - (ih - bh) * py, iw, ih);
+    ctx.fillStyle = 'rgba(170,125,60,.10)'; ctx.fillRect(bx, by, bw, bh); ctx.restore();
+  } else { ctx.fillStyle = 'rgba(51,36,26,.45)'; ctx.font = `700 28px "${FONTE_CARTAZ}", Georgia, serif`; ctx.fillText('SEM RETRATO', CW / 2, by + bh / 2 + 10); }
+  ctx.fillStyle = tinta; ctx.lineWidth = 2.5; ctx.strokeRect(bx, by, bw, bh);
+  // DEAD OR ALIVE (base a 74%) com volutas dos dois lados descendo até o nome
+  const cond = K.cond || 'DEAD OR ALIVE';
+  ctx.save(); ctx.translate(CW / 2, CH * .742); ctx.scale(1, 1.18); textoAjustado(ctx, cond.replace(/ /g, '  '), 0, 0, CW * .74, 700, 54); ctx.restore();
+  floreio(ctx, CW * .075, CH * .71, 1); floreio(ctx, CW * .925, CH * .71, -1);
+  // nome (base a 81,5%)
+  const nome = (S.nome || 'Sem nome').replace(/\./g, ' ').trim().toUpperCase().replace(/\s+/g, '·');
+  ctx.save(); ctx.translate(CW / 2, CH * .818); ctx.scale(.86, 1.3); textoAjustado(ctx, nome, 0, 0, CW * .8 / .86, 700, 64, 20); ctx.restore();
+  // recompensa (base a 91%)
+  ctx.textAlign = 'left';
+  const bw2 = simboloBelly(ctx, CW * .1, CH * .9, 46);
+  ctx.save(); ctx.translate(CW * .1 + bw2 + 10, CH * .9); ctx.scale(1, 1.12); textoAjustado(ctx, fmtRecompensa(S.recompensa), 0, 0, CW * .66, 400, 50, 22); ctx.restore();
+  // letra miúda à esquerda, MARINE à direita
+  ctx.globalAlpha = .72; ctx.font = '700 6.5px Georgia, serif';
+  const miuda = 'ESTE CARTAZ AUTORIZA A CAPTURA DO INDIVÍDUO ACIMA. QUALQUER INFORMAÇÃO SOBRE SEU PARADEIRO DEVE SER LEVADA À BASE MAIS PRÓXIMA. A RECOMPENSA SERÁ PAGA NA ENTREGA. ';
+  for (let l = 0; l < 5; l++) { let t = miuda.repeat(3).slice((l * 31) % 70); while (ctx.measureText(t).width > CW * .58) t = t.slice(0, -1); ctx.fillText(t, CW * .085, CH * .925 + l * 8.5); }
+  ctx.globalAlpha = 1; ctx.textAlign = 'right';
+  ctx.save(); ctx.translate(CW * .93, CH * .962); ctx.scale(1, 1.15); ctx.font = `400 38px "${FONTE_CARTAZ}", Georgia, serif`; ctx.fillText('MARINE', 0, 0); ctx.restore();
+  ctx.textAlign = 'center';
+}
+let cartazImg = null, cartazSrc = '', fundoImg = null, fundoSrc = '';
+async function pintaCartaz() {
+  const cv = $('#cartazCv'); if (!cv) return;
+  await carregaFonteCartaz();
+  if (S.imagem && S.imagem !== cartazSrc) { cartazSrc = S.imagem; cartazImg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = S.imagem; }); }
+  if (!S.imagem) { cartazImg = null; cartazSrc = ''; }
+  const fu = (S.cartaz || {}).fundo;
+  if (fu && fu !== fundoSrc) { fundoSrc = fu; fundoImg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = fu; }); }
+  if (!fu) { fundoImg = null; fundoSrc = ''; }
+  desenhaCartaz(cv, cartazImg, fundoImg);
+}
+function vCartaz() {
+  S.cartaz = S.cartaz || {};
+  setTimeout(pintaCartaz, 0);
+  return `<div class="grid"><section class="p c7 cartaz-wrap"><canvas id="cartazCv" class="cartaz" role="img" aria-label="Cartaz de procurado de ${esc(S.nome || 'Sem nome')}"></canvas></section>
+  <section class="p c5"><h2>Cartaz de procurado</h2>
+    <label>Nome no cartaz${inp('nome', 'text', 'data-r="names" data-cz')}</label>
+    <label style="margin-top:8px">Recompensa (Bellys)${inp('recompensa', 'text', 'inputmode="numeric" data-cz')}</label>
+    <label style="margin-top:8px">Condição${sel('cartaz.cond', ['DEAD OR ALIVE', 'ONLY ALIVE', 'ONLY DEAD'], 'data-cz')}</label>
+    <div class="row" style="margin-top:10px;align-items:end"><label class="filebtn sm" style="flex:0 0 auto">Trocar retrato<input type="file" accept="image/*" class="hidden" id="fImgCz"></label><span class="note">o mesmo retrato da ficha; dá para colar com Ctrl+V nesta aba</span></div>
+    ${S.imagem ? `<label style="margin-top:8px">Zoom${inp('cartaz.zoom', 'range', 'min="1" max="3" step="0.05" data-cz')}</label>
+    <label>Horizontal${inp('cartaz.x', 'range', 'min="0" max="100" step="1" data-cz')}</label>
+    <label>Vertical${inp('cartaz.y', 'range', 'min="0" max="100" step="1" data-cz')}</label>` : ''}
+    <label class="chk" style="margin-top:8px"><input type="checkbox" data-p="cartaz.moldura" data-cz ${S.cartaz.moldura === false ? '' : 'checked'}> Moldura preta</label>
+    <div class="row" style="margin-top:8px;align-items:center"><label class="filebtn sm" style="flex:0 0 auto">${S.cartaz.fundo ? 'Trocar' : 'Escolher'} fundo do cartaz<input type="file" accept="image/*" class="hidden" id="fFundoCz"></label>${S.cartaz.fundo ? '<button class="sm ghost" data-act="czSemFundo">Voltar ao papel do site</button>' : ''}</div>
+    <p class="note">Opcional: uma imagem de papel sua. Ela fica só na sua ficha, não vai para o site.</p>
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="czBaixar">Baixar PNG</button><button class="ghost" data-act="czCopiar">Copiar imagem</button></div>
+    <p class="note" style="margin-top:8px">Arte, papel e letreiro feitos pelo site, sem imagem oficial. O PNG sai em alta resolução para usar como token ou em outro site.</p></section></div>`;
+}
+function cartazBlob() { return new Promise(ok => $('#cartazCv').toBlob(ok, 'image/png')); }
+async function cartazBaixar() { const b = await cartazBlob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'procurado-' + (S.nome || 'pirata').replace(/[^\wÀ-ÿ -]/g, '').trim().replace(/\s+/g, '-') + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Cartaz baixado.'); }
+async function cartazCopiar() { try { const b = await cartazBlob(); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('Cartaz copiado: cole com Ctrl+V.'); } catch (e) { toast('O navegador não deixou copiar: use Baixar PNG.'); } }
+async function cartazFundo(file) { try { S.cartaz.fundo = await comprimeImg(file, 1000); queueSave(); keepScroll(render); toast('Fundo do cartaz trocado.'); } catch (e) { toast(e.message); } }
+async function cartazRetrato(file) { try { S.imagem = await comprimeImg(file, 900); queueSave(); keepScroll(render); toast('Retrato trocado.'); } catch (e) { toast(e.message); } }
 /* ================= INÍCIO ================= */
 function vHome() {
   const fs = fichas(); if (!fs.find(f => f.id === S.id) && S.updated) fs.push(S);
@@ -1863,6 +1986,7 @@ main.addEventListener('input', e => {
   let v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
   if (p === 'xp') { const d = t.value.replace(/\D/g, ''); v = d === '' ? '' : +d; }
   setP(S, p, v); queueSave();
+  if (t.dataset.cz !== undefined) { pintaCartaz(); if (p === 'nome') refreshChars(); if (t.tagName === 'SELECT') return; return; }
   if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '.'); } else upd(); return; }
   if (t.dataset.rn !== undefined) { const d = t.closest('details'); const b = d && d.querySelector('.ht b'); if (b) b.textContent = v || 'Sem nome'; }
   if (t.dataset.r === 'names') { refreshChars(); const pb = document.querySelector('.plate b'); if (pb) pb.textContent = S.nome || 'Sem nome'; upd(); return; }
@@ -1881,7 +2005,9 @@ main.addEventListener('change', e => {
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
   if (t.id === 'gcap') { GF.cap = t.value; gLim = 40; render(); return; }
-  if (t.id === 'fImg' && t.files[0]) { comprimeImg(t.files[0], 420).then(u => { S.imagem = u; queueSave(); render(); }).catch(er => toast(er.message)); return; }
+  if (t.id === 'fFundoCz' && t.files[0]) { cartazFundo(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fImgCz' && t.files[0]) { cartazRetrato(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fImg' && t.files[0]) { comprimeImg(t.files[0], 900).then(u => { S.imagem = u; queueSave(); render(); }).catch(er => toast(er.message)); return; }
   if (t.dataset.imgi !== undefined && t.files[0]) { imgComp(t.files[0], +t.dataset.imgi, t.dataset.k); t.value = ''; return; }
   const a = t.dataset.actSel; if (!a || t.value === '') return;
   const i = +t.dataset.i, val = t.value;
@@ -1966,6 +2092,7 @@ main.addEventListener('click', async e => {
     dispensar() { const x = S.comp[i]; if (x) { x.ativa = false; x.autonoma = false; toast((x.n || 'Companheiro') + ' dispensado.'); } },
     copiaImg() { const x = S.comp[i]; if (x && x[b.dataset.k]) copiaImg(x[b.dataset.k]); },
     rmImgC() { const x = S.comp[i]; if (x) x[b.dataset.k] = ''; },
+    czBaixar() { cartazBaixar(); }, czSemFundo() { delete S.cartaz.fundo; }, czCopiar() { cartazCopiar(); },
     hbLer() { lerHomebrew(null); }, hbImp() { hbImportar(); }, hbLimpa() { HBI = {itens: [], msg: ''}; }
   };
   if (!A[a]) return; A[a](); queueSave();
@@ -1998,6 +2125,10 @@ function imgComp(file, i, k) {
   comprimeImg(file, k === 'token' ? 280 : 520, k === 'token').then(u => { x[k] = u; queueSave(); keepScroll(render); toast((k === 'token' ? 'Token' : 'Aparência') + ' salvo.'); }).catch(er => toast(er.message));
 }
 document.addEventListener('paste', e => {
+  if (route() === 'cartaz' && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range')) {
+    const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith('image/'));
+    if (it) { e.preventDefault(); cartazRetrato(it.getAsFile()); return; }
+  }
   const z = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-pastei]'); if (!z) return;
   const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith('image/'));
   if (!it) { toast('A área de transferência não tem imagem.'); return; }

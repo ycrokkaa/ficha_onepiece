@@ -19,7 +19,7 @@ function blank() {
     akuma: {tem: false, nome: '', tipo: 'Paramecia', usuario: 'simples', desperto: false, categoria: '', aspecto: '', cdAtr: '', mps: [], tecnicas: [], tracos: [], points: [], notas: ''},
     haki: {desperto: false, prematuro: false, aptidao: 'Haki do Armamento', principal: 'Haki do Armamento', rei: false, tal: {}, extra: 0, usado: 0},
     treinos: [], armas: [], inv: [], belly: 0,
-    comp: [],
+    comp: [], cartaz: {},
     reg: {aparencia: '', personalidade: '', historia: '', idade: '', altura: '', peso: '', ideais: '', ligacoes: '', notas: ''}
   };
 }
@@ -27,7 +27,7 @@ let S = null;
 function migrate(f) {
   const b = blank();
   const o = Object.assign(b, f);
-  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv']) o[k] = Object.assign(blank()[k], f[k] || {});
+  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv', 'cartaz']) o[k] = Object.assign(blank()[k], f[k] || {});
   o.atr = Object.fromEntries(ATR.map(a => [a, Object.assign({base: 10, bonus: 0}, (f.atr || {})[a] || {})]));
   for (const k of ['classes', 'profissoes', 'hbs', 'quebrador', 'pvRol', 'conds', 'habs', 'tecnicas', 'treinos', 'armas', 'inv', 'comp']) if (!Array.isArray(o[k])) o[k] = blank()[k];
   for (const k of ['mps', 'tecnicas', 'tracos', 'points']) if (!Array.isArray(o.akuma[k])) o.akuma[k] = [];

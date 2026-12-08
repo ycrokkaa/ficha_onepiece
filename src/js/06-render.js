@@ -1,7 +1,7 @@
 /* ================= RENDER ================= */
 let C = {};
 const route = () => (location.hash || '#inicio').slice(1).split('?')[0];
-const VIEWS = () => ({inicio: vHome, ficha: vFicha, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
+const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
 let rendering = false;
 function render() {
   if (rendering || !DATA) return; rendering = true;
