@@ -1,0 +1,37 @@
+/* ================= ESTADO ================= */
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const LKEY = 'op-fichas-v1';
+function blank() {
+  return {
+    id: uid(), v: 1, updated: Date.now(), nome: 'Novo pirata', jogador: '', alcunha: '', recompensa: '', campId: '', xp: 0, imagem: '',
+    especie: 'Humanos', especie2: '', especie2b: '', variante: '', tamanho: 'Médio',
+    classes: [{est: 'Lutador', nivel: 1, prim: 'FOR'}], cdAtr: '',
+    profissoes: [{n: '', grad: 'Profissional'}],
+    antecedente: '', sonho: '', caminho: '', codigo: '', tripulacao: '', funcao: '',
+    atr: Object.fromEntries(ATR.map(a => [a, {base: 10, bonus: 0}])),
+    hbInata: '', hbs: [], avaFeitos: 0, quebrador: [], armaFav: '', corporal: false, maestria: '',
+    per: {}, salv: {}, oficio: {atr: 'SAB', o: 0},
+    pvModo: 'rolagem', pvRol: [],
+    pv: {dano: 0, temp: 0, neg: 0}, pp: {gasto: 0, temp: 0}, dvGastos: 0, exaustao: 0, conds: [],
+    outros: {cr: 0, pv: 0, pp: 0, ini: 0, desl: 0, nado: 0, cd: 0, cdAk: 0, atk: 0, carga: 0, pt: 0, pa: 0, dv: 0},
+    togs: {},
+    habs: [], tecnicas: [],
+    akuma: {tem: false, nome: '', tipo: 'Paramecia', usuario: 'simples', desperto: false, categoria: '', aspecto: '', cdAtr: '', mps: [], tecnicas: [], tracos: [], points: [], notas: ''},
+    haki: {desperto: false, prematuro: false, aptidao: 'Haki do Armamento', principal: 'Haki do Armamento', rei: false, tal: {}, extra: 0, usado: 0},
+    treinos: [], armas: [], inv: [], belly: 0,
+    comp: [],
+    reg: {aparencia: '', personalidade: '', historia: '', idade: '', altura: '', peso: '', ideais: '', ligacoes: '', notas: ''}
+  };
+}
+let S = null;
+function migrate(f) {
+  const b = blank();
+  const o = Object.assign(b, f);
+  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv']) o[k] = Object.assign(blank()[k], f[k] || {});
+  o.atr = Object.fromEntries(ATR.map(a => [a, Object.assign({base: 10, bonus: 0}, (f.atr || {})[a] || {})]));
+  for (const k of ['classes', 'profissoes', 'hbs', 'quebrador', 'pvRol', 'conds', 'habs', 'tecnicas', 'treinos', 'armas', 'inv', 'comp']) if (!Array.isArray(o[k])) o[k] = blank()[k];
+  for (const k of ['mps', 'tecnicas', 'tracos', 'points']) if (!Array.isArray(o.akuma[k])) o.akuma[k] = [];
+  if (!o.classes.length) o.classes = blank().classes;
+  o.classes.forEach(c => { if (!EST[c.est]) c.est = 'Lutador'; if (!atrsPrimarios(c.est).includes(c.prim)) c.prim = atrsPrimarios(c.est)[0]; c.nivel = Math.max(1, num(c.nivel) || 1); });
+  return o;
+}
