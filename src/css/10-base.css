@@ -296,3 +296,22 @@ dialog::backdrop{background:#0008}
 .calc{border-bottom:1px dashed var(--line);padding:6px 0 10px}.calc:last-child{border-bottom:0}.calc p{margin:4px 0}
 details.regra{white-space:normal}
 @media(max-width:600px){.lrow{grid-template-columns:1fr 1fr}.lchip{padding:6px 10px}.lchip b{font-size:18px}.lchip small{font-size:11px}}
+/* inimigos e bestiário do Narrador */
+.ilist{display:flex;flex-direction:column;gap:10px}
+.icard .iacts{gap:6px;align-items:end}.icard .iacts button{align-self:auto}
+.qtd{flex:0 0 72px}.qtd input{width:66px}
+.icard summary{cursor:pointer;list-style:none}.icard summary::-webkit-details-marker{display:none}
+.icard summary .ihead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bloco{border-top:2px solid var(--red);padding-top:8px;margin-top:6px;font-size:14px;line-height:1.45}
+.bloco h4{margin:10px 0 4px;color:var(--red);font-size:15px;border-bottom:1px solid var(--line)}
+.bloco p{margin:3px 0}
+.bmeta{font-style:italic;color:var(--mute);font-size:13px}
+.blin{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+.batr{display:grid;grid-template-columns:repeat(6,minmax(46px,1fr));gap:4px;text-align:center;margin:6px 0;max-width:460px}
+.batr div{border:1px solid var(--line);border-radius:8px;padding:3px}.batr small{display:block;font-weight:700;font-size:11px;color:var(--mute)}.batr b{display:block;font-size:16px}.batr span{font-size:12px}
+.ied{border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.iatr label{flex:1 1 64px;text-align:center}.iatr input{text-align:center}
+.isec h4{margin:6px 0;font-size:15px}
+.iitem{border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px}
+tr.fichaini>td{background:color-mix(in srgb,var(--red) 6%,transparent)}
+@media (max-width:520px){.batr{grid-template-columns:repeat(3,1fr)}}

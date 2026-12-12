@@ -20,6 +20,9 @@ main.addEventListener('input', e => {
   if (t.id === 'gq') { GF.q = t.value; gLim = 40; keepScroll(render); return; }
   if (t.id === 'aq') { armQ = t.value; keepScroll(render); return; }
   if (t.id === 'eq') { eqQ = t.value; keepScroll(render); return; }
+  if (t.id === 'inimQ') { IN.q = t.value; const el = $('.ilist'); if (el) { const q = IN.q.trim().toLowerCase(); let L = IN.escopo === 'todos' ? inimTodos() : [...inimigos(), ...inimGerais()]; if (q) L = L.filter(x => (x.n || '').toLowerCase().includes(q)); el.innerHTML = L.map(cardInim).join('') || '<p class="note">Nenhum inimigo com esse nome.</p>'; } return; }
+  if (t.id === 'bestQ') { IN.bq = t.value; keepScroll(render); const x = $('#bestQ'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } return; }
+  if (t.dataset.ini !== undefined) { if (t.tagName !== 'SELECT' && t.dataset.rc === undefined) inimCampo(t, false); return; }
   if (t.dataset.esc !== undefined && t.dataset.rc === undefined && t.tagName !== 'SELECT') { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); return; }
   const p = t.dataset.p; if (!p) return;
   let v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
@@ -40,7 +43,8 @@ main.addEventListener('change', e => {
   }
   if (t.dataset.p && /^classes\.\d+\.est$/.test(t.dataset.p)) { S.classes.forEach(c => { if (!atrsPrimarios(c.est).includes(c.prim)) c.prim = atrsPrimarios(c.est)[0]; }); if (!atrsCD(S.classes[0].est).includes(S.cdAtr)) S.cdAtr = ''; if (!((EST[S.classes[0].est] || {}).hbInata || []).includes(S.hbInata)) S.hbInata = ''; queueSave(); keepScroll(render); return; }
   if (t.dataset.esc !== undefined) { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); if (t.dataset.rc !== undefined || t.dataset.esc === 'rodada') keepScroll(render); return; }
-  if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value); escSave(); keepScroll(render); return; }
+  if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value, ($('#escPoeQtd') || {}).value); escSave(); keepScroll(render); return; }
+  if (t.dataset.ini !== undefined) { inimCampo(t, true); return; }
   if (t.id === 'campSel') { ESC.camp = t.value; escSave(); CAMP_FICHAS = []; campMsg = ''; render(); return; }
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
@@ -79,6 +83,7 @@ main.addEventListener('click', async e => {
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }
   if (a === 'hDel') { armDel(b, 'Confirmar', () => delFicha(b.dataset.id)); return; }
   if (/^esc|^camp/.test(a)) { await campAct(a, b, i); return; }
+  if (/^inim|^best/.test(a)) { inimAct(a, b); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { getP(S, b.dataset.b).splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -143,14 +148,13 @@ async function campAct(a, b, i) {
   if (a === 'escProx') { ESC.rodada = num(ESC.rodada) + 1; }
   else if (a === 'escReset') { ESC.rodada = 1; ESC.lista = ESC.lista.filter(x => x.pj).map(x => ({...x, o: ''})); }
   else if (a === 'escAdd') ESC.lista.push({n: 'Inimigo', v: 0, o: '', pv: ''});
-  else if (a === 'escDel') ESC.lista.splice(i, 1);
+  else if (a === 'escDel') { ESC.lista.splice(i, 1); ESC.ficha = -1; }
   else if (a === 'escAddPj') { const n = b.dataset.n; if (!ESC.lista.find(x => x.n === n)) ESC.lista.push({n, v: +b.dataset.v || 0, o: '', pj: true, cr: b.dataset.cr}); }
   else if (a === 'escGrupo') { if (+b.dataset.d > 0) ESC.grupo.push(1); else if (ESC.grupo.length > 1) ESC.grupo.pop(); }
   else if (a === 'escInimAdd') ESC.inim.push({nd: '1', n: 1});
   else if (a === 'escAba') ESC.aba = b.dataset.v;
-  else if (a === 'escInimNovo') { inimigos().push({id: uid(), n: '', pv: 10, cr: 10, o: ''}); setTimeout(() => { const x = document.querySelectorAll('[data-esc$=".n"]'); if (x.length) x[x.length - 1].focus(); }, 0); }
-  else if (a === 'escInimApaga') { armDel(b, 'Confirmar', () => { inimigos().splice(i, 1); escSave(); keepScroll(render); }); return; }
-  else if (a === 'escInimIni') { poeInimigo(b.dataset.id); ESC.aba = 'escudo'; }
+  else if (a === 'escFicha') ESC.ficha = ESC.ficha === i ? -1 : i;
+  else if (a === 'escCalcIni') calcDoCombate();
   else if (a === 'escInimDel') ESC.inim.splice(i, 1);
   else if (a === 'campNova') {
     const nome = ($('#campNome').value || '').trim() || 'Minha campanha';

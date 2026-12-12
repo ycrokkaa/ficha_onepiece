@@ -14,7 +14,7 @@ Site: https://fichaonepiece.netlify.app/
 ## Passo a passo do Supabase (uma vez)
 
 1. Abra https://supabase.com/dashboard/project/rnxccuhxcwifknumlrop/sql/new
-2. Cole todo o conteúdo de `supabase.sql` e clique em **Run**. Pode rodar de novo sem problema: o arquivo apaga e recria as regras.
+2. Cole todo o conteúdo de `supabase.sql` e clique em **Run** (de novo a cada atualização que mexer no banco, como a tabela `inimigos`). Pode rodar de novo sem problema: o arquivo apaga e recria as regras.
 3. Em **Authentication › URL Configuration** (https://supabase.com/dashboard/project/rnxccuhxcwifknumlrop/auth/url-configuration):
    - Site URL: `https://fichaonepiece.netlify.app`
    - Redirect URLs: `https://fichaonepiece.netlify.app/**`
@@ -43,7 +43,7 @@ Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor 
 8. **Ataque desarmado (p290):** 1 + mod. de FOR; com Corpo de Guerreiro, o dado da tabela da p38. Armas Marciais usam esse dado (p251).
 9. **Heavy Point (p221):** PV fixos pela tabela Físico Animalesco, iguais aos da planilha.
 10. **Coisas fora do Livro do Jogador 2.1** que aparecem na planilha (Black Leg, Esgrimista, Solfista, Herói, Usuário Ínsito, Guerreiro-Oni, Ogros, PP 5× nível do Ínsito): não existem no livro 2.1, então não entram nas contas. Use os campos “outros” e as anotações.
-11. **Inimigos:** o site não cria fichas de inimigo. O escudo só tem uma lista de iniciativa e as calculadoras do Guia do Narrador (p45, p46 e p126).
+11. **Inimigos e bestiário:** o Narrador cria fichas de inimigo na aba *Campanhas › Inimigos*; elas ficam na tabela `inimigos` (só o dono lê e grava). O bestiário só traz o que os dois livros têm com ficha completa: Cobra Bélica (LJ p23), Robô (LJ p146), Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). O resto das criaturas fica no Manual dos Inimigos, que não está no projeto. Ao escolher o ND, o site mostra a tabela “Estatísticas de Criatura por ND” (GN p124) e só preenche os números se o Narrador pedir; ataques não são inventados. O livro se contradiz no Robô: a ficha diz 10.000 XP, mas a tabela de XP por ND (GN p126) dá 5.900 para ND 10; a ficha mostra o valor da própria ficha e a calculadora usa a tabela. Iniciativa de inimigos: uma jogada só (d20 + DES) para cada grupo igual (LJ p284).
 12. **Importar a planilha .xlsx:** testado com o modelo vazio do Lucco. As células de técnicas e treinamentos foram mapeadas pelo modelo; se uma planilha preenchida trouxer algo no lugar errado, use **Desfazer** logo depois.
 
 ## Testes antes de cada push

@@ -68,12 +68,13 @@ function vCamp() {
     ${joga.length ? `<h3 style="font-size:15px;margin-top:14px">Campanhas em que eu jogo</h3><ul class="joga">${joga.map(f => `<li><b>${esc(f.nome || 'Sem nome')}</b> está em <b>${esc((CINFO[f.campId] || {}).nome || 'campanha')}</b> <button class="sm ghost" data-act="campSair" data-id="${esc(f.id)}">Tirar da campanha</button></li>`).join('')}</ul>` : ''}
     ${campMsg && !cur ? `<p class="note">${esc(campMsg)}</p>` : ''}</section>`;
   if (!cur) return `<div class="grid">${top}</div>`;
-  const aba = ESC.aba === 'inimigos' ? 'inimigos' : 'escudo';
-  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const aba = ['inimigos', 'bestiario'].includes(ESC.aba) ? ESC.aba : 'escudo';
+  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário do livro (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
   if (aba === 'inimigos') return `<div class="grid escudo">${top}${tabs}${vInimigos()}</div>`;
+  if (aba === 'bestiario') return `<div class="grid escudo">${top}${tabs}${vBestiario()}</div>`;
   const L = ESC.lista.slice().sort((a, b) => num(b.v) - num(a.v));
   const pvCel = (x, i) => x.inimId != null || x.pvMax
-    ? `<input type="number" data-esc="lista.${i}.pv" data-rc value="${esc(x.pv)}" aria-label="PV atual de ${esc(x.n)}" style="width:72px"> <small class="note">/ ${num(x.pvMax)}</small>${num(x.pv) <= 0 ? ' <span class="tag red">caído</span>' : ''}`
+    ? `<input type="number" data-esc="lista.${i}.pv" data-rc value="${esc(x.pv)}" aria-label="PV atual de ${esc(x.n)}" style="width:72px"> <small class="note">/ ${num(x.pvMax)}</small>${num(x.pv) <= 0 ? ' <span class="tag red">caído</span>' : ''}${num(x.ppMax) ? `<br><small class="note">PP</small> <input type="number" data-esc="lista.${i}.pp" value="${esc(x.pp)}" aria-label="PP atual de ${esc(x.n)}" style="width:60px"> <small class="note">/ ${num(x.ppMax)}</small>` : ''}`
     : `<input data-esc="lista.${i}.pv" value="${esc(x.pv || '')}" placeholder="${x.pj ? 'na ficha' : '—'}" aria-label="PV" style="width:80px">`;
   return `<div class="grid escudo">${top}${tabs}
   <section class="p c12 shield"><h2>Escudo do Narrador: ${esc(cur.nome)} <small>PV, PP e números de combate ao vivo</small></h2>
@@ -83,32 +84,16 @@ function vCamp() {
     <div class="row" style="align-items:end"><label style="flex:0 1 110px">Rodada<input type="number" data-esc="rodada" value="${ESC.rodada}"></label>
       <button class="sm" data-act="escProx">Próxima rodada</button><button class="sm ghost" data-act="escReset">Novo combate</button></div>
     <div class="scroll"><table class="ini"><tr><th>Inic.</th><th>Nome</th><th>PV</th><th>CR</th><th>Notas</th><th></th></tr>
-    ${L.map(x => { const i = ESC.lista.indexOf(x); return `<tr><td><input type="number" data-esc="lista.${i}.v" value="${esc(x.v)}" aria-label="Iniciativa"></td><td><input data-esc="lista.${i}.n" value="${esc(x.n)}" aria-label="Nome"></td><td style="white-space:nowrap">${pvCel(x, i)}</td><td>${x.cr !== undefined && x.cr !== '' ? `<b>${esc(x.cr)}</b>` : '<span class="muted">—</span>'}</td><td><input data-esc="lista.${i}.o" value="${esc(x.o || '')}" placeholder="condições…" aria-label="Notas"></td><td><button class="del" data-act="escDel" data-i="${i}" aria-label="Remover">×</button></td></tr>`; }).join('')}</table></div>
-    <div class="row" style="margin-top:8px;align-items:end">${inimigos().length ? `<label style="flex:1 1 200px">Pôr inimigo salvo<select id="escPoeInim"><option value="">— escolha —</option>${inimigos().map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${num(e.cr)})</option>`).join('')}</select></label>` : ''}
-      <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button></div></section>
+    ${L.map(x => { const i = ESC.lista.indexOf(x); return `<tr><td><input type="number" data-esc="lista.${i}.v" value="${esc(x.v)}" aria-label="Iniciativa"></td><td><input data-esc="lista.${i}.n" value="${esc(x.n)}" aria-label="Nome"></td><td style="white-space:nowrap">${pvCel(x, i)}</td><td>${x.cr !== undefined && x.cr !== '' ? `<b>${esc(x.cr)}</b>` : '<span class="muted">—</span>'}</td><td><input data-esc="lista.${i}.o" value="${esc(x.o || '')}" placeholder="condições…" aria-label="Notas"></td><td style="white-space:nowrap">${x.inimId && inimAchar(x.inimId) ? `<button class="sm ghost" data-act="escFicha" data-i="${i}" aria-expanded="${ESC.ficha === i}" title="Ver a ficha">Ficha</button>` : ''}<button class="del" data-act="escDel" data-i="${i}" aria-label="Remover">×</button></td></tr>${ESC.ficha === i && x.inimId && inimAchar(x.inimId) ? `<tr class="fichaini"><td colspan="6">${blocoInim(inimAchar(x.inimId), !inimLoad().itens[x.inimId])}</td></tr>` : ''}`; }).join('')}</table></div>
+    <div class="row" style="margin-top:8px;align-items:end">
+      <label style="flex:1 1 220px">Pôr inimigo<select id="escPoeInim"><option value="">— escolha —</option>
+        ${[['Desta campanha', inimigos()], ['Todas as campanhas', inimGerais()]].filter(([, L]) => L.length).map(([g, L]) => `<optgroup label="${g}">${L.map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${esc(e.cr)})</option>`).join('')}</optgroup>`).join('')}
+        <optgroup label="Bestiário do livro">${bestiario().map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup></select></label>
+      <label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="escPoeQtd" aria-label="Quantidade"></label>
+      <button class="sm ghost" data-act="escAdd">+ Linha livre</button>
+      <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>
+      ${ESC.lista.some(x => x.inimId && x.nd) ? '<button class="sm ghost" data-act="escCalcIni">Calcular dificuldade deste combate</button>' : ''}</div></section>
   <section class="p c5"><h2>Calculadoras</h2>${calcs()}</section></div>`;
-}
-/* ---------- inimigos do Narrador (por campanha, salvos neste navegador) ---------- */
-function inimigos() { ESC.inimigos = ESC.inimigos || {}; return ESC.inimigos[ESC.camp] = ESC.inimigos[ESC.camp] || []; }
-function vInimigos() {
-  const L = inimigos();
-  return `<section class="p c12"><h2>Inimigos <small>só você, o Narrador, vê esta aba</small></h2>
-    <div class="scroll"><table class="ini"><tr><th>Nome</th><th>PV</th><th>CR</th><th>Notas</th><th></th><th></th></tr>
-    ${L.map((e, i) => `<tr><td><input data-esc="inimigos.${ESC.camp}.${i}.n" value="${esc(e.n)}" placeholder="ex.: Capitão da Marinha" aria-label="Nome do inimigo"></td>
-      <td><input type="number" min="1" data-esc="inimigos.${ESC.camp}.${i}.pv" value="${esc(e.pv)}" aria-label="PV" style="width:80px"></td>
-      <td><input type="number" min="0" data-esc="inimigos.${ESC.camp}.${i}.cr" value="${esc(e.cr)}" aria-label="CR" style="width:70px"></td>
-      <td><input data-esc="inimigos.${ESC.camp}.${i}.o" value="${esc(e.o || '')}" placeholder="ataques, resistências…" aria-label="Notas"></td>
-      <td><button class="sm pri" data-act="escInimIni" data-id="${esc(e.id)}">Pôr na iniciativa</button></td>
-      <td><button class="del" data-act="escInimApaga" data-i="${i}" aria-label="Apagar ${esc(e.n || 'inimigo')}">×</button></td></tr>`).join('')}</table></div>
-    ${L.length ? '' : '<p class="note">Nenhum inimigo ainda.</p>'}
-    <button class="sm" data-act="escInimNovo" style="margin-top:8px">+ Novo inimigo</button>
-    <p class="note" style="margin-top:8px">Cada vez que você põe um inimigo na iniciativa, entra uma cópia com a vida cheia (Pirata, Pirata 2, Pirata 3…). O dano de um não mexe no outro. Os inimigos ficam salvos neste navegador, separados por campanha.</p></section>`;
-}
-function poeInimigo(id) {
-  const e = inimigos().find(x => x.id === id); if (!e) return;
-  const base = (e.n || 'Inimigo').trim(), n = ESC.lista.filter(x => x.inimId === id).length;
-  ESC.lista.push({n: n ? `${base} ${n + 1}` : base, v: '', pv: num(e.pv), pvMax: num(e.pv), cr: num(e.cr), o: e.o || '', inimId: id});
-  toast(`${base} entrou na iniciativa. Preencha o valor de iniciativa.`);
 }
 function campTimer(on) { clearInterval(campT); campT = null; if (on && SB && RB) campT = setInterval(() => { if (route() === 'campanhas' && !document.hidden && ESC.camp) loadCampFichas(); }, 10000); }
 let campBusy = false;

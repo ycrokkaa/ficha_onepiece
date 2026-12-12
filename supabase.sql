@@ -93,3 +93,31 @@ as $$
 $$;
 revoke all on function public.ficha_barras(uuid[]) from public;
 grant execute on function public.ficha_barras(uuid[]) to anon, authenticated;
+
+-- ============ INIMIGOS DO NARRADOR ============
+-- Fichas de inimigo ficam na conta Google de quem criou (o Narrador). Ninguém mais lê.
+-- campanha_id diz em qual campanha o inimigo aparece primeiro; vazio = biblioteca geral do Narrador.
+-- Apagar a campanha não apaga o inimigo: ele volta para a biblioteca geral.
+
+create table if not exists public.inimigos (
+  user_id     uuid    not null default auth.uid() references auth.users(id) on delete cascade,
+  id          text    not null,
+  campanha_id uuid    references public.campanhas(id) on delete set null,
+  nome        text    not null default '',
+  dados       jsonb   not null,
+  updated     bigint  not null,
+  apagada     boolean not null default false,
+  criada_em   timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.inimigos enable row level security;
+
+drop policy if exists "dono gerencia os inimigos" on public.inimigos;
+create policy "dono gerencia os inimigos" on public.inimigos
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id
+              and (campanha_id is null or campanha_id in (select c.id from public.campanhas c where c.mestre_id = (select auth.uid()))));
+
+revoke all on public.inimigos from anon;
+grant select, insert, update, delete on public.inimigos to authenticated;

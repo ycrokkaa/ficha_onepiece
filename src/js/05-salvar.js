@@ -15,7 +15,7 @@ const faltaTabela = m => /does not exist|could not find|PGRST205|PGRST202|42P01|
 function supaBackend(sb, uid) {
   const T = () => sb.from('fichas'); const ok = ({error}) => { if (error) throw error; };
   return {
-    nome: 'sua conta Google',
+    nome: 'sua conta Google', uid,
     save: async f => {
       const row = {user_id: uid, id: f.id, nome: f.nome || '', dados: f, updated: f.updated || Date.now(), apagada: false, campanha_id: isUuid(f.campId) ? f.campId : null};
       if (OBR_COLS !== false) { row.resumo = resumoObr(f); row.obr_codigo = isUuid(f.obrCodigo) ? f.obrCodigo : null; }
@@ -86,7 +86,7 @@ async function onSession(ses) {
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
-    await syncRemote(); keepScroll(render);
+    await syncRemote(); await inimSync(); keepScroll(render);
     await handleInvite();
     if (route() === 'campanhas') enterCamp();
   } else {
@@ -105,7 +105,7 @@ async function loginGoogle() {
 }
 async function logout() {
   await saveNow(); await SB.auth.signOut();
-  localStorage.removeItem(LKEY); S = blank(); render(); refreshChars(); status('você saiu da conta');
+  localStorage.removeItem(LKEY); inimSair(); S = blank(); render(); refreshChars(); status('você saiu da conta');
 }
 function refreshChars() {
   const fs = fichas(); if (!fs.find(f => f.id === S.id)) fs.push(S);
