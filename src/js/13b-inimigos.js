@@ -156,7 +156,9 @@ function vInimigos() {
     <div class="row" style="align-items:end">
       <label style="flex:1 1 200px">Procurar<input id="inimQ" value="${esc(IN.q)}" placeholder="nome do inimigo"></label>
       <div class="row" role="group" aria-label="Quais inimigos mostrar" style="gap:4px">${[['camp', 'Desta campanha'], ['todos', 'Todos os meus']].map(([k, l]) => `<button class="sm ${IN.escopo === k ? 'pri' : 'ghost'}" data-act="inimEscopo" data-v="${k}" aria-pressed="${IN.escopo === k}">${l}</button>`).join('')}</div>
-      <button class="sm" data-act="inimNovo">+ Novo inimigo</button><button class="sm ghost" data-act="escAba" data-v="bestiario">Copiar do bestiário</button></div>
+      <button class="sm" data-act="inimNovo">+ Novo inimigo</button><button class="sm ghost" data-act="escAba" data-v="bestiario">Copiar do bestiário</button>
+      <button class="sm ghost" data-act="impAbre" aria-expanded="${IMP.aberto}">Importar</button><button class="sm ghost" data-act="impExporta">Exportar (.json)</button></div>
+    ${vImportar()}
     <p class="note"><span id="inimMsg">${esc(IN.msg || nota)}</span></p>
     <div class="ilist">${L.map(cardInim).join('') || `<p class="note">${q ? 'Nenhum inimigo com esse nome.' : 'Nenhum inimigo ainda. Crie um do zero (o ND preenche os números sugeridos pelo Guia do Narrador) ou copie uma ficha do bestiário.'}</p>`}</div>
     <p class="note" style="margin-top:8px">“Pôr no combate” coloca cópias com a vida cheia na iniciativa (Pirata, Pirata 2…) e faz uma única jogada de iniciativa para o grupo, como manda o livro (LJ p284: Teste de Destreza). O dano de um não mexe no outro nem na ficha salva.</p></section>`;

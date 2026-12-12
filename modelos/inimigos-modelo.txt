@@ -1,0 +1,52 @@
+# Modelo de inimigo em texto: copie para o Google Docs ou o bloco de notas, troque os valores e separe inimigos com ---
+# Os campos vêm antes das seções. Seções entre colchetes, um item por linha ("Nome: texto").
+
+Nome: Sargento
+Tipo: criatura
+ND: 2
+CR: 15
+PV: 77 (9d12+18)
+PP: 10
+Proficiência: +2
+CD: 13
+Deslocamento: 12 metros
+Outros deslocamentos: Nado 12 metros
+Tamanho: 
+FOR: 16 | DES: 14 | CON: 15 | SAB: 10 | VON: 10 | PRE: 10
+Notas: Exemplo: Sargento (Manual dos Inimigos, prévia 2.0, p3)
+
+[Características]
+Perícia: Atletismo +5, Percepção +3, Sobrevivência +2.
+Sentidos: Percepção Passiva 14.
+Salvaguarda: Força +5, Destreza +4, Constituição +4.
+
+[Aspectos]
+Investida: Se o marinheiro se mover, pelo menos, 6 metros em linha reta até um alvo e então atingi-lo com um ataque corpo a corpo no mesmo turno, o alvo sofre 10 (3d6) de dano extra.
+Táticas Marciais: O marinheiro tem vantagem nas jogadas de ataque (comum) contra uma criatura se, pelo menos, um dos aliados do marinheiro estiver a 1,5 metro da criatura e não estiver com a condição “Incapacitado”.
+
+[Ações]
+Ataques Múltiplos: Pode atacar duas vezes por turno com sabre, pistola, mosquete ou ataque desarmado.
+Ataque Desarmado: Ataque Corpo a Corpo: +5 para atingir, alcance 1,5 metro, um alvo.
+Acerto: 6 (1d4+3) de dano Contundente.
+Sabre: Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 metro, um alvo.
+Acerto: 7 (1d6+3) de dano Cortante.
+Pistola: Ataque à Distância com Arma: +4 para atingir, distância 9/15 metros, um alvo.
+Acerto: 6 (1d6+2) de dano Contundente.
+Mosquete: Ataque à Distância com Arma: +4 para atingir, distância 18/24 metros, um alvo.
+Acerto: 7 (1d8+2) de dano Contundente.
+
+[Reações]
+Redirecionar Ataque: Quando uma criatura que o marinheiro possa ver o escolhe como alvo de uma jogada de ataque (comum ou Técnicas), o marinheiro pode puxar um aliado de ND menor a até 1,5 metro dele. Os dois trocam de lugar, e o aliado escolhido torna-se o alvo do ataque.
+
+[Ações Poderosas]
+Golpe Poderoso (Técnica de Combate – 1º Grau | Custo: 1 PP): Ataque Corpo a Corpo: +5 para atingir, alcance 1,5 metro, um alvo.
+Acerto: 11 (2d10) de dano Contundente, Cortante ou Perfurante.
+
+---
+
+Nome: Segundo inimigo
+ND: 1/2
+CR: 13
+PV: 30
+[Ações]
+Golpe: escreva aqui o ataque do jeito do livro.

@@ -1,0 +1,90 @@
+{
+ "formato": "ficha-op-inimigos",
+ "versao": 1,
+ "como_usar": "Uma entrada por inimigo em \"inimigos\". Obrigatórios: nome e pv. nd: 0, 1/8, 1/4, 1/2 ou 1 a 30. tipo: criatura ou objeto. Listas: [{\"nome\": ..., \"texto\": ...}].",
+ "inimigos": [
+  {
+   "nome": "Sargento",
+   "tipo": "criatura",
+   "nd": "2",
+   "cr": 15,
+   "pv": 77,
+   "dadosPV": "9d12+18",
+   "pp": 10,
+   "proficiencia": 2,
+   "cd": 13,
+   "deslocamento": "12 metros",
+   "outrosDeslocamentos": "Nado 12 metros",
+   "tamanho": "",
+   "atributos": {
+    "FOR": 16,
+    "DES": 14,
+    "CON": 15,
+    "SAB": 10,
+    "VON": 10,
+    "PRE": 10
+   },
+   "caracteristicas": [
+    {
+     "nome": "Perícia",
+     "texto": "Atletismo +5, Percepção +3, Sobrevivência +2."
+    },
+    {
+     "nome": "Sentidos",
+     "texto": "Percepção Passiva 14."
+    },
+    {
+     "nome": "Salvaguarda",
+     "texto": "Força +5, Destreza +4, Constituição +4."
+    }
+   ],
+   "aspectos": [
+    {
+     "nome": "Investida",
+     "texto": "Se o marinheiro se mover, pelo menos, 6 metros em linha reta até um alvo e então atingi-lo com um ataque corpo a corpo no mesmo turno, o alvo sofre 10 (3d6) de dano extra."
+    },
+    {
+     "nome": "Táticas Marciais",
+     "texto": "O marinheiro tem vantagem nas jogadas de ataque (comum) contra uma criatura se, pelo menos, um dos aliados do marinheiro estiver a 1,5 metro da criatura e não estiver com a condição “Incapacitado”."
+    }
+   ],
+   "acoes": [
+    {
+     "nome": "Ataques Múltiplos",
+     "texto": "Pode atacar duas vezes por turno com sabre, pistola, mosquete ou ataque desarmado."
+    },
+    {
+     "nome": "Ataque Desarmado",
+     "texto": "Ataque Corpo a Corpo: +5 para atingir, alcance 1,5 metro, um alvo.\nAcerto: 6 (1d4+3) de dano Contundente."
+    },
+    {
+     "nome": "Sabre",
+     "texto": "Ataque Corpo a Corpo com Arma: +5 para atingir, alcance 1,5 metro, um alvo.\nAcerto: 7 (1d6+3) de dano Cortante."
+    },
+    {
+     "nome": "Pistola",
+     "texto": "Ataque à Distância com Arma: +4 para atingir, distância 9/15 metros, um alvo.\nAcerto: 6 (1d6+2) de dano Contundente."
+    },
+    {
+     "nome": "Mosquete",
+     "texto": "Ataque à Distância com Arma: +4 para atingir, distância 18/24 metros, um alvo.\nAcerto: 7 (1d8+2) de dano Contundente."
+    }
+   ],
+   "acoesBonus": [],
+   "reacoes": [
+    {
+     "nome": "Redirecionar Ataque",
+     "texto": "Quando uma criatura que o marinheiro possa ver o escolhe como alvo de uma jogada de ataque (comum ou Técnicas), o marinheiro pode puxar um aliado de ND menor a até 1,5 metro dele. Os dois trocam de lugar, e o aliado escolhido torna-se o alvo do ataque."
+    }
+   ],
+   "acoesPoderosas": [
+    {
+     "nome": "Golpe Poderoso (Técnica de Combate – 1º Grau | Custo: 1 PP)",
+     "texto": "Ataque Corpo a Corpo: +5 para atingir, alcance 1,5 metro, um alvo.\nAcerto: 11 (2d10) de dano Contundente, Cortante ou Perfurante."
+    }
+   ],
+   "acoesLendarias": [],
+   "notas": "Exemplo: Sargento (Manual dos Inimigos, prévia 2.0, p3)"
+  }
+ ]
+}

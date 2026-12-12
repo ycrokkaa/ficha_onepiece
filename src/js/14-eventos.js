@@ -45,6 +45,9 @@ main.addEventListener('change', e => {
   if (t.dataset.esc !== undefined) { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); if (t.dataset.rc !== undefined || t.dataset.esc === 'rodada') keepScroll(render); return; }
   if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value, ($('#escPoeQtd') || {}).value); escSave(); keepScroll(render); return; }
   if (t.dataset.ini !== undefined) { inimCampo(t, true); return; }
+  if (t.id === 'fInim' && t.files[0]) { impArquivo(t.files[0]); t.value = ''; return; }
+  if (t.id === 'impCamp') { IMP.camp = t.value; return; }
+  if (t.dataset.impok !== undefined) { const x = IMP.itens[+t.dataset.impok]; if (x) x.ok = t.checked; const bt = document.querySelector('[data-act=impOk]'); if (bt) bt.textContent = `Importar ${IMP.itens.filter(y => y.ok && !y.erros.length).length} inimigo(s)`; return; }
   if (t.id === 'campSel') { ESC.camp = t.value; escSave(); CAMP_FICHAS = []; campMsg = ''; render(); return; }
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
@@ -84,6 +87,11 @@ main.addEventListener('click', async e => {
   if (a === 'hDel') { armDel(b, 'Confirmar', () => delFicha(b.dataset.id)); return; }
   if (/^esc|^camp/.test(a)) { await campAct(a, b, i); return; }
   if (/^inim|^best/.test(a)) { inimAct(a, b); return; }
+  if (a === 'impAbre') { IMP.aberto = !IMP.aberto; keepScroll(render); return; }
+  if (a === 'impFecha') { IMP.aberto = false; IMP.itens = []; IMP.msg = ''; keepScroll(render); return; }
+  if (a === 'impTexto') { const t = ($('#tInim') || {}).value || ''; if (!t.trim()) { toast('Cole o texto primeiro.'); return; } impPrevia(lerTextoInim(t), 'Texto colado'); return; }
+  if (a === 'impOk') { impConfirma(); return; }
+  if (a === 'impExporta') { inimExportar(); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { getP(S, b.dataset.b).splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }

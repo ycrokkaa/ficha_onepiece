@@ -315,3 +315,7 @@ details.regra{white-space:normal}
 .iitem{border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px}
 tr.fichaini>td{background:color-mix(in srgb,var(--red) 6%,transparent)}
 @media (max-width:520px){.batr{grid-template-columns:repeat(3,1fr)}}
+.impbox{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.implist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:460px;overflow:auto}
+.impi{border:1px solid var(--line);border-left:4px solid var(--ind);border-radius:8px;padding:6px 8px}.impi.ruim{border-left-color:var(--red)}.impi p{margin:2px 0 0 26px}
+a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 9px;min-height:32px;font-size:14px;color:inherit;text-decoration:none;background:var(--paper)}
