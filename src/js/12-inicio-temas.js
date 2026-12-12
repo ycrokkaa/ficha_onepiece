@@ -1,6 +1,6 @@
 /* ================= INÍCIO ================= */
 function vHome() {
-  const fs = fichas(); if (!fs.find(f => f.id === S.id) && S.updated) fs.push(S);
+  const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
   fs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const cards = fs.map(f => { const r = calcOf(f); if (!r) return ''; const {s, c} = r;
     return `<article class="fc ${s.id === S.id ? 'on' : ''}"><div class="fcimg">${s.imagem ? `<img src="${esc(s.imagem)}" alt="">` : '<span>☠</span>'}</div>
@@ -17,7 +17,7 @@ function vHome() {
     </div>
     ${login ? `<p class="note" style="margin-top:14px">Entre com o Google para salvar na sua conta e usar campanhas. <button class="sm pri" id="bIn">Entrar com Google</button></p>` : ''}</section>
   <section class="p"><h2>Minhas fichas <small>${fs.length}</small></h2>
-    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Nenhuma ficha ainda. Toque em Criar ficha.</p>'}</section></div>`;
+    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Você não tem nenhuma ficha. Tudo bem ficar assim: crie uma quando quiser em Criar ficha.</p>'}</section></div>`;
 }
 
 /* ================= TEMAS ================= */

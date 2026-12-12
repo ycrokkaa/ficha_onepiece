@@ -669,6 +669,8 @@ const atrsCD = est => (EST[est] && EST[est].cdAtr && EST[est].cdAtr.length ? EST
 /* ================= ESTADO ================= */
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const LKEY = 'op-fichas-v1';
+// sem ficha nenhuma: um rascunho só na memória, que nunca é salvo nem aparece na lista
+function semFicha() { const b = blank(); b._vazia = true; return b; }
 function blank() {
   return {
     id: uid(), v: 1, updated: Date.now(), nome: 'Novo pirata', jogador: '', alcunha: '', recompensa: '', campId: '', xp: 0, imagem: '',
@@ -1060,7 +1062,7 @@ async function copiaImg(u) {
 let saveT = null;
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
 function saveLocal(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
-function queueSave() { S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
+function queueSave() { if (S._vazia) return; S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
 let RB = null, SB = null, OBR_COLS = null; // OBR_COLS: o banco tem as colunas do Owlbear? (null = ainda não sei)
 // o que a extensão do Owlbear Rodeo lê: só números, já calculados pela ficha
 function resumoObr(f) {
@@ -1097,7 +1099,7 @@ function supaBackend(sb, uid) {
   };
 }
 async function saveNow() {
-  clearTimeout(saveT);
+  clearTimeout(saveT); if (S._vazia) { refreshChars(); return; }
   const all = loadLocal(); all.fichas = all.fichas || {}; all.fichas[S.id] = S; all.atual = S.id;
   const okL = saveLocal(all);
   let okD = false, erro = '';
@@ -1125,7 +1127,7 @@ async function syncRemote() {
       else if ((loc.updated || 0) > (f.updated || 0)) RB.save(loc).catch(() => {});
     }
     for (const f of Object.values(all.fichas)) if (!seen.has(f.id)) RB.save(f).catch(() => {});
-    if (changed) { saveLocal(all); const cur = all.fichas[S.id] || Object.values(all.fichas)[0]; S = cur ? migrate(cur) : blank(); render(); }
+    if (changed) { saveLocal(all); const cur = all.fichas[S.id] || Object.values(all.fichas)[0]; S = cur ? migrate(cur) : semFicha(); render(); }
     status('sincronizado com a ' + RB.nome + ' ✓'); refreshChars();
   } catch (e) {
     console.warn(e); const m = String((e && (e.message || e.code)) || '');
@@ -1150,7 +1152,7 @@ async function onSession(ses) {
     const u = ses.user, md = u.user_metadata || {};
     RB = supaBackend(SB, u.id);
     const all = loadLocal();
-    if (all.dono && all.dono !== u.id) { localStorage.removeItem(LKEY); S = blank(); render(); } // outra pessoa usou este navegador
+    if (all.dono && all.dono !== u.id) { localStorage.removeItem(LKEY); S = semFicha(); render(); } // outra pessoa usou este navegador
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
@@ -1173,12 +1175,13 @@ async function loginGoogle() {
 }
 async function logout() {
   await saveNow(); await SB.auth.signOut();
-  localStorage.removeItem(LKEY); inimSair(); S = blank(); render(); refreshChars(); status('você saiu da conta');
+  localStorage.removeItem(LKEY); inimSair(); S = semFicha(); render(); refreshChars(); status('você saiu da conta');
 }
 function refreshChars() {
-  const fs = fichas(); if (!fs.find(f => f.id === S.id)) fs.push(S);
+  const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id)) fs.push(S);
   fs.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
-  $('#charSel').innerHTML = fs.map(f => `<option value="${esc(f.id)}" ${f.id === S.id ? 'selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('');
+  $('#charSel').innerHTML = fs.map(f => `<option value="${esc(f.id)}" ${f.id === S.id ? 'selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('') || '<option value="" selected disabled>Nenhuma ficha</option>';
+  for (const id of ['bDup', 'bDelTop']) { const b = $('#' + id); if (b) b.disabled = !!S._vazia; }
 }
 function delFicha(id) {
   const all = loadLocal(); all.fichas = all.fichas || {};
@@ -1187,7 +1190,7 @@ function delFicha(id) {
   // a marca de exclusão fica guardada até o banco confirmar; senão a ficha voltava no próximo login
   const t = Date.now(); if (RB) { all.apagados = all.apagados || {}; all.apagados[id] = t; }
   if (RB) RB.del(f, t).then(() => { const a = loadLocal(); if (a.apagados) { delete a.apagados[id]; saveLocal(a); } }).catch(() => {});
-  if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : blank(); all.atual = S.id; }
+  if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : semFicha(); all.atual = S.id; }
   saveLocal(all); render(); refreshChars(); toast('Ficha “' + (f.nome || 'sem nome') + '” excluída.');
 }
 /* ================= RENDER ================= */
@@ -1202,12 +1205,17 @@ function render() {
   const x = fp ? document.querySelector(`[data-p="${CSS.escape(fp)}"]`) : fid ? document.getElementById(fid) : null;
   if (x && x !== document.activeElement) { x.focus({preventScroll: true}); try { if (pos != null) x.setSelectionRange(pos, pos); } catch (_) {} }
 }
+function vSemFicha() {
+  return `<div class="grid"><section class="p c12"><h2>Nenhuma ficha aberta</h2><p>Você está sem fichas. Esta parte do site mostra a ficha de um personagem, então só aparece quando existir uma.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
+}
 function render_() {
   C = calc(S); const r = route();
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#main').innerHTML = (VIEWS()[r] || vHome)();
+  const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
+  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
   if (r === 'campanhas') enterCamp(); else campTimer(false);
-  if (r === 'habilidades') renderCatalog();
+  if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
 }
 function xpInfo() {
@@ -1874,7 +1882,7 @@ async function cartazFundo(file) { try { S.cartaz.fundo = await comprimeImg(file
 async function cartazRetrato(file) { try { S.imagem = await comprimeImg(file, 900); queueSave(); keepScroll(render); toast('Retrato trocado.'); } catch (e) { toast(e.message); } }
 /* ================= INÍCIO ================= */
 function vHome() {
-  const fs = fichas(); if (!fs.find(f => f.id === S.id) && S.updated) fs.push(S);
+  const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
   fs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const cards = fs.map(f => { const r = calcOf(f); if (!r) return ''; const {s, c} = r;
     return `<article class="fc ${s.id === S.id ? 'on' : ''}"><div class="fcimg">${s.imagem ? `<img src="${esc(s.imagem)}" alt="">` : '<span>☠</span>'}</div>
@@ -1891,7 +1899,7 @@ function vHome() {
     </div>
     ${login ? `<p class="note" style="margin-top:14px">Entre com o Google para salvar na sua conta e usar campanhas. <button class="sm pri" id="bIn">Entrar com Google</button></p>` : ''}</section>
   <section class="p"><h2>Minhas fichas <small>${fs.length}</small></h2>
-    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Nenhuma ficha ainda. Toque em Criar ficha.</p>'}</section></div>`;
+    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Você não tem nenhuma ficha. Tudo bem ficar assim: crie uma quando quiser em Criar ficha.</p>'}</section></div>`;
 }
 
 /* ================= TEMAS ================= */
@@ -2665,7 +2673,8 @@ main.addEventListener('click', async e => {
   // ---- início, temas, campanhas ----
   if (a === 'temaUsar') { aplicaTema(b.dataset.id); render(); return; }
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
-  if (a === 'hNova') { await saveNow(); S = blank(); queueSave(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hImp') { $('#bIO').click(); return; }
+  if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }
@@ -2780,8 +2789,8 @@ document.addEventListener('paste', e => {
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
-$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); queueSave(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
-$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
+$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); await saveNow(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
+$('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
 $('#bClose').addEventListener('click', () => dlg.close());
@@ -2795,8 +2804,8 @@ function importText(t) {
 $('#bImp').addEventListener('click', () => importText($('#tImp').value));
 $('#fImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f); e.target.value = ''; });
 $('#bDown').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'})); a.download = (S.nome || 'ficha').replace(/[^\wÀ-ÿ -]/g, '') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('#ioMsg').textContent = 'Arquivo baixado.'; });
-$('#bDel').addEventListener('click', e => armDel(e.currentTarget, 'Toque de novo para excluir “' + (S.nome || 'ficha') + '”', () => { dlg.close(); delFicha(S.id); }));
-$('#bDelTop').addEventListener('click', e => armDel(e.currentTarget, 'Confirmar exclusão', () => delFicha(S.id)));
+$('#bDel').addEventListener('click', e => S._vazia ? null : armDel(e.currentTarget, 'Toque de novo para excluir “' + (S.nome || 'ficha') + '”', () => { dlg.close(); delFicha(S.id); }));
+$('#bDelTop').addEventListener('click', e => S._vazia ? null : armDel(e.currentTarget, 'Confirmar exclusão', () => delFicha(S.id)));
 document.addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'bIn' || id === 'bIn2') loginGoogle();
@@ -3066,8 +3075,8 @@ async function start() {
     catch (e) { $('#main').innerHTML = '<p class="warn">Não consegui carregar os livros (arquivos data.js e data.json). Confira se eles estão na mesma pasta que o index.html.</p>'; status('erro ao carregar'); return; }
   }
   indexaDados();
-  S = all.fichas && all.fichas[all.atual] ? migrate(all.fichas[all.atual]) : fs[0] ? migrate(fs[0]) : blank();
-  render(); refreshChars(); status(fs.length ? 'salvo neste navegador' : 'ficha nova');
+  S = all.fichas && all.fichas[all.atual] ? migrate(all.fichas[all.atual]) : fs[0] ? migrate(fs[0]) : semFicha();
+  render(); refreshChars(); status(fs.length ? 'salvo neste navegador' : 'nenhuma ficha');
   if (supaOn()) initSupabase();
 }
 start();

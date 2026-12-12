@@ -7,8 +7,8 @@ async function start() {
     catch (e) { $('#main').innerHTML = '<p class="warn">Não consegui carregar os livros (arquivos data.js e data.json). Confira se eles estão na mesma pasta que o index.html.</p>'; status('erro ao carregar'); return; }
   }
   indexaDados();
-  S = all.fichas && all.fichas[all.atual] ? migrate(all.fichas[all.atual]) : fs[0] ? migrate(fs[0]) : blank();
-  render(); refreshChars(); status(fs.length ? 'salvo neste navegador' : 'ficha nova');
+  S = all.fichas && all.fichas[all.atual] ? migrate(all.fichas[all.atual]) : fs[0] ? migrate(fs[0]) : semFicha();
+  render(); refreshChars(); status(fs.length ? 'salvo neste navegador' : 'nenhuma ficha');
   if (supaOn()) initSupabase();
 }
 start();

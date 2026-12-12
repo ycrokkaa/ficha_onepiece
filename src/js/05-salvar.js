@@ -2,7 +2,7 @@
 let saveT = null;
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
 function saveLocal(all) { try { localStorage.setItem(LKEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
-function queueSave() { S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
+function queueSave() { if (S._vazia) return; S.updated = Date.now(); status('salvando…'); clearTimeout(saveT); saveT = setTimeout(saveNow, 700); }
 let RB = null, SB = null, OBR_COLS = null; // OBR_COLS: o banco tem as colunas do Owlbear? (null = ainda não sei)
 // o que a extensão do Owlbear Rodeo lê: só números, já calculados pela ficha
 function resumoObr(f) {
@@ -39,7 +39,7 @@ function supaBackend(sb, uid) {
   };
 }
 async function saveNow() {
-  clearTimeout(saveT);
+  clearTimeout(saveT); if (S._vazia) { refreshChars(); return; }
   const all = loadLocal(); all.fichas = all.fichas || {}; all.fichas[S.id] = S; all.atual = S.id;
   const okL = saveLocal(all);
   let okD = false, erro = '';
@@ -67,7 +67,7 @@ async function syncRemote() {
       else if ((loc.updated || 0) > (f.updated || 0)) RB.save(loc).catch(() => {});
     }
     for (const f of Object.values(all.fichas)) if (!seen.has(f.id)) RB.save(f).catch(() => {});
-    if (changed) { saveLocal(all); const cur = all.fichas[S.id] || Object.values(all.fichas)[0]; S = cur ? migrate(cur) : blank(); render(); }
+    if (changed) { saveLocal(all); const cur = all.fichas[S.id] || Object.values(all.fichas)[0]; S = cur ? migrate(cur) : semFicha(); render(); }
     status('sincronizado com a ' + RB.nome + ' ✓'); refreshChars();
   } catch (e) {
     console.warn(e); const m = String((e && (e.message || e.code)) || '');
@@ -92,7 +92,7 @@ async function onSession(ses) {
     const u = ses.user, md = u.user_metadata || {};
     RB = supaBackend(SB, u.id);
     const all = loadLocal();
-    if (all.dono && all.dono !== u.id) { localStorage.removeItem(LKEY); S = blank(); render(); } // outra pessoa usou este navegador
+    if (all.dono && all.dono !== u.id) { localStorage.removeItem(LKEY); S = semFicha(); render(); } // outra pessoa usou este navegador
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
@@ -115,12 +115,13 @@ async function loginGoogle() {
 }
 async function logout() {
   await saveNow(); await SB.auth.signOut();
-  localStorage.removeItem(LKEY); inimSair(); S = blank(); render(); refreshChars(); status('você saiu da conta');
+  localStorage.removeItem(LKEY); inimSair(); S = semFicha(); render(); refreshChars(); status('você saiu da conta');
 }
 function refreshChars() {
-  const fs = fichas(); if (!fs.find(f => f.id === S.id)) fs.push(S);
+  const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id)) fs.push(S);
   fs.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
-  $('#charSel').innerHTML = fs.map(f => `<option value="${esc(f.id)}" ${f.id === S.id ? 'selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('');
+  $('#charSel').innerHTML = fs.map(f => `<option value="${esc(f.id)}" ${f.id === S.id ? 'selected' : ''}>${esc(f.nome || 'Sem nome')}</option>`).join('') || '<option value="" selected disabled>Nenhuma ficha</option>';
+  for (const id of ['bDup', 'bDelTop']) { const b = $('#' + id); if (b) b.disabled = !!S._vazia; }
 }
 function delFicha(id) {
   const all = loadLocal(); all.fichas = all.fichas || {};
@@ -129,6 +130,6 @@ function delFicha(id) {
   // a marca de exclusão fica guardada até o banco confirmar; senão a ficha voltava no próximo login
   const t = Date.now(); if (RB) { all.apagados = all.apagados || {}; all.apagados[id] = t; }
   if (RB) RB.del(f, t).then(() => { const a = loadLocal(); if (a.apagados) { delete a.apagados[id]; saveLocal(a); } }).catch(() => {});
-  if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : blank(); all.atual = S.id; }
+  if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : semFicha(); all.atual = S.id; }
   saveLocal(all); render(); refreshChars(); toast('Ficha “' + (f.nome || 'sem nome') + '” excluída.');
 }

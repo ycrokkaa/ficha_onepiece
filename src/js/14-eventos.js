@@ -80,7 +80,8 @@ main.addEventListener('click', async e => {
   // ---- início, temas, campanhas ----
   if (a === 'temaUsar') { aplicaTema(b.dataset.id); render(); return; }
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
-  if (a === 'hNova') { await saveNow(); S = blank(); queueSave(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hImp') { $('#bIO').click(); return; }
+  if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }
@@ -195,8 +196,8 @@ document.addEventListener('paste', e => {
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
-$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); queueSave(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
-$('#bDup').addEventListener('click', async () => { await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
+$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); await saveNow(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
+$('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
 $('#bClose').addEventListener('click', () => dlg.close());
@@ -210,8 +211,8 @@ function importText(t) {
 $('#bImp').addEventListener('click', () => importText($('#tImp').value));
 $('#fImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(r.result); r.readAsText(f); e.target.value = ''; });
 $('#bDown').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'})); a.download = (S.nome || 'ficha').replace(/[^\wÀ-ÿ -]/g, '') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('#ioMsg').textContent = 'Arquivo baixado.'; });
-$('#bDel').addEventListener('click', e => armDel(e.currentTarget, 'Toque de novo para excluir “' + (S.nome || 'ficha') + '”', () => { dlg.close(); delFicha(S.id); }));
-$('#bDelTop').addEventListener('click', e => armDel(e.currentTarget, 'Confirmar exclusão', () => delFicha(S.id)));
+$('#bDel').addEventListener('click', e => S._vazia ? null : armDel(e.currentTarget, 'Toque de novo para excluir “' + (S.nome || 'ficha') + '”', () => { dlg.close(); delFicha(S.id); }));
+$('#bDelTop').addEventListener('click', e => S._vazia ? null : armDel(e.currentTarget, 'Confirmar exclusão', () => delFicha(S.id)));
 document.addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'bIn' || id === 'bIn2') loginGoogle();

@@ -1,6 +1,8 @@
 /* ================= ESTADO ================= */
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const LKEY = 'op-fichas-v1';
+// sem ficha nenhuma: um rascunho só na memória, que nunca é salvo nem aparece na lista
+function semFicha() { const b = blank(); b._vazia = true; return b; }
 function blank() {
   return {
     id: uid(), v: 1, updated: Date.now(), nome: 'Novo pirata', jogador: '', alcunha: '', recompensa: '', campId: '', xp: 0, imagem: '',

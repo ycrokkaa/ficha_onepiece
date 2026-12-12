@@ -10,12 +10,17 @@ function render() {
   const x = fp ? document.querySelector(`[data-p="${CSS.escape(fp)}"]`) : fid ? document.getElementById(fid) : null;
   if (x && x !== document.activeElement) { x.focus({preventScroll: true}); try { if (pos != null) x.setSelectionRange(pos, pos); } catch (_) {} }
 }
+function vSemFicha() {
+  return `<div class="grid"><section class="p c12"><h2>Nenhuma ficha aberta</h2><p>Você está sem fichas. Esta parte do site mostra a ficha de um personagem, então só aparece quando existir uma.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
+}
 function render_() {
   C = calc(S); const r = route();
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#main').innerHTML = (VIEWS()[r] || vHome)();
+  const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
+  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
   if (r === 'campanhas') enterCamp(); else campTimer(false);
-  if (r === 'habilidades') renderCatalog();
+  if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
 }
 function xpInfo() {
