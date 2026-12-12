@@ -340,3 +340,4 @@ button.nomebtn{text-decoration:none}button.nomebtn:hover b{text-decoration:under
 .chip.cd{background:transparent;color:inherit;border-style:dashed}
 .acao-r{gap:6px;align-items:center}.rollout{font-weight:700;font-size:14px}
 .chips.resumo{margin-top:2px}
+.inim .bdet{margin-top:10px;padding-top:10px;border-top:2px dashed var(--line,#c9b48a)}
