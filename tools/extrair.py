@@ -7,7 +7,7 @@ Uso:
   python3 tools/pdf_linhas.py   "OP RPG - Guia do Narrador 2.0 - Padrão.pdf" /tmp/gn-linhas.json
   python3 tools/pdf_palavras.py "OP RPG - Guia do Narrador 2.0 - Padrão.pdf" /tmp/gn-palavras.json
   pdftotext -layout LJ.pdf /tmp/lj-layout.txt ; pdftotext -layout GN.pdf /tmp/gn-layout.txt
-  python3 tools/extrair.py /tmp   (gera data.json e data.js na raiz do repositório)
+  python3 tools/extrair.py /tmp [Manual-dos-Inimigos.pdf]   (gera data.json e data.js na raiz do repositório)
 
 Cada item guarda "p" (página do livro). Páginas do PDF = páginas impressas nos dois livros.
 """
@@ -15,6 +15,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from ext_base import secoes, texto, nivel_de, eh_titulo, linhas_intervalo
 from ext_tecnicas import tecnicas_da_pagina
+from ext_bestiario import bestiario, stats_por_nd, manual_inimigos
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
 LJ = json.load(open(f'{D}/lj-linhas.json', encoding='utf-8'))
@@ -498,7 +499,16 @@ def xp_por_nd(T, p=126):
 
 DATA['narrador'] = {'limitesXP': {'p': 45, 'linhas': limites_xp(GT)},
                     'multiplicadores': {'p': 46, 'linhas': multiplicadores(GT)},
-                    'xpPorND': {'p': 126, 'linhas': xp_por_nd(GT)}}
+                    'xpPorND': {'p': 126, 'linhas': xp_por_nd(GT)},
+                    'statsPorND': {'p': 124, 'linhas': stats_por_nd(GT)}}
+DATA['bestiario'] = bestiario(LT, GT)
+# Manual dos Inimigos (prévia/playtest): 2º argumento, ou o arquivo na pasta do projeto
+MI = sys.argv[2] if len(sys.argv) > 2 else '/mnt/project-files/OP RPG - Manual dos Inimigos - Playtest.pdf'
+if os.path.exists(MI):
+    DATA['bestiario'] += manual_inimigos(MI)
+    DATA['fonte']['mi'] = 'OP RPG – Manual dos Inimigos (Prévia 2.0, playtest de 13/04/2026)'
+else:
+    print('AVISO: Manual dos Inimigos não encontrado; o bestiário fica só com o LJ e o Guia')
 
 # ---------------- Regras (cartões do Guia) ----------------
 REGRAS_LJ = [(8, 14), (34, 37), (160, 161), (176, 176), (189, 190), (191, 230), (231, 234), (244, 244), (251, 251),

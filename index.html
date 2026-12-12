@@ -334,6 +334,29 @@ dialog::backdrop{background:#0008}
 .calc{border-bottom:1px dashed var(--line);padding:6px 0 10px}.calc:last-child{border-bottom:0}.calc p{margin:4px 0}
 details.regra{white-space:normal}
 @media(max-width:600px){.lrow{grid-template-columns:1fr 1fr}.lchip{padding:6px 10px}.lchip b{font-size:18px}.lchip small{font-size:11px}}
+/* inimigos e bestiário do Narrador */
+.ilist{display:flex;flex-direction:column;gap:10px}
+.icard .iacts{gap:6px;align-items:end}.icard .iacts button{align-self:auto}
+.qtd{flex:0 0 72px}.qtd input{width:66px}
+.icard summary{cursor:pointer;list-style:none}.icard summary::-webkit-details-marker{display:none}
+.icard summary .ihead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bloco{border-top:2px solid var(--red);padding-top:8px;margin-top:6px;font-size:14px;line-height:1.45}
+.bloco h4{margin:10px 0 4px;color:var(--red);font-size:15px;border-bottom:1px solid var(--line)}
+.bloco p{margin:3px 0}
+.bmeta{font-style:italic;color:var(--mute);font-size:13px}
+.blin{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+.batr{display:grid;grid-template-columns:repeat(6,minmax(46px,1fr));gap:4px;text-align:center;margin:6px 0;max-width:460px}
+.batr div{border:1px solid var(--line);border-radius:8px;padding:3px}.batr small{display:block;font-weight:700;font-size:11px;color:var(--mute)}.batr b{display:block;font-size:16px}.batr span{font-size:12px}
+.ied{border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.iatr label{flex:1 1 64px;text-align:center}.iatr input{text-align:center}
+.isec h4{margin:6px 0;font-size:15px}
+.iitem{border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px}
+tr.fichaini>td{background:color-mix(in srgb,var(--red) 6%,transparent)}
+@media (max-width:520px){.batr{grid-template-columns:repeat(3,1fr)}}
+.impbox{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.implist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:460px;overflow:auto}
+.impi{border:1px solid var(--line);border-left:4px solid var(--ind);border-radius:8px;padding:6px 8px}.impi.ruim{border-left-color:var(--red)}.impi p{margin:2px 0 0 26px}
+a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 9px;min-height:32px;font-size:14px;color:inherit;text-decoration:none;background:var(--paper)}
 /* ===== Grand Line (padrão) ===== */
 [data-tema=grandline] header{background:var(--herobg)}
 [data-tema=grandline] header::after::after{height:8px}
@@ -1027,7 +1050,7 @@ const faltaTabela = m => /does not exist|could not find|PGRST205|PGRST202|42P01|
 function supaBackend(sb, uid) {
   const T = () => sb.from('fichas'); const ok = ({error}) => { if (error) throw error; };
   return {
-    nome: 'sua conta Google',
+    nome: 'sua conta Google', uid,
     save: async f => {
       const row = {user_id: uid, id: f.id, nome: f.nome || '', dados: f, updated: f.updated || Date.now(), apagada: false, campanha_id: isUuid(f.campId) ? f.campId : null};
       if (OBR_COLS !== false) { row.resumo = resumoObr(f); row.obr_codigo = isUuid(f.obrCodigo) ? f.obrCodigo : null; }
@@ -1098,7 +1121,7 @@ async function onSession(ses) {
     const a2 = loadLocal(); a2.dono = u.id; saveLocal(a2);
     acct(`${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc((md.full_name || md.name || u.email || '').split(' ')[0])}</span><button class="sm" id="bOut">Sair</button>`);
     if ($('#dlgLogin').open) $('#dlgLogin').close();
-    await syncRemote(); keepScroll(render);
+    await syncRemote(); await inimSync(); keepScroll(render);
     await handleInvite();
     if (route() === 'campanhas') enterCamp();
   } else {
@@ -1117,7 +1140,7 @@ async function loginGoogle() {
 }
 async function logout() {
   await saveNow(); await SB.auth.signOut();
-  localStorage.removeItem(LKEY); S = blank(); render(); refreshChars(); status('você saiu da conta');
+  localStorage.removeItem(LKEY); inimSair(); S = blank(); render(); refreshChars(); status('você saiu da conta');
 }
 function refreshChars() {
   const fs = fichas(); if (!fs.find(f => f.id === S.id)) fs.push(S);
@@ -1940,12 +1963,13 @@ function vCamp() {
     ${joga.length ? `<h3 style="font-size:15px;margin-top:14px">Campanhas em que eu jogo</h3><ul class="joga">${joga.map(f => `<li><b>${esc(f.nome || 'Sem nome')}</b> está em <b>${esc((CINFO[f.campId] || {}).nome || 'campanha')}</b> <button class="sm ghost" data-act="campSair" data-id="${esc(f.id)}">Tirar da campanha</button></li>`).join('')}</ul>` : ''}
     ${campMsg && !cur ? `<p class="note">${esc(campMsg)}</p>` : ''}</section>`;
   if (!cur) return `<div class="grid">${top}</div>`;
-  const aba = ESC.aba === 'inimigos' ? 'inimigos' : 'escudo';
-  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const aba = ['inimigos', 'bestiario'].includes(ESC.aba) ? ESC.aba : 'escudo';
+  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
   if (aba === 'inimigos') return `<div class="grid escudo">${top}${tabs}${vInimigos()}</div>`;
+  if (aba === 'bestiario') return `<div class="grid escudo">${top}${tabs}${vBestiario()}</div>`;
   const L = ESC.lista.slice().sort((a, b) => num(b.v) - num(a.v));
   const pvCel = (x, i) => x.inimId != null || x.pvMax
-    ? `<input type="number" data-esc="lista.${i}.pv" data-rc value="${esc(x.pv)}" aria-label="PV atual de ${esc(x.n)}" style="width:72px"> <small class="note">/ ${num(x.pvMax)}</small>${num(x.pv) <= 0 ? ' <span class="tag red">caído</span>' : ''}`
+    ? `<input type="number" data-esc="lista.${i}.pv" data-rc value="${esc(x.pv)}" aria-label="PV atual de ${esc(x.n)}" style="width:72px"> <small class="note">/ ${num(x.pvMax)}</small>${num(x.pv) <= 0 ? ' <span class="tag red">caído</span>' : ''}${num(x.ppMax) ? `<br><small class="note">PP</small> <input type="number" data-esc="lista.${i}.pp" value="${esc(x.pp)}" aria-label="PP atual de ${esc(x.n)}" style="width:60px"> <small class="note">/ ${num(x.ppMax)}</small>` : ''}`
     : `<input data-esc="lista.${i}.pv" value="${esc(x.pv || '')}" placeholder="${x.pj ? 'na ficha' : '—'}" aria-label="PV" style="width:80px">`;
   return `<div class="grid escudo">${top}${tabs}
   <section class="p c12 shield"><h2>Escudo do Narrador: ${esc(cur.nome)} <small>PV, PP e números de combate ao vivo</small></h2>
@@ -1955,32 +1979,16 @@ function vCamp() {
     <div class="row" style="align-items:end"><label style="flex:0 1 110px">Rodada<input type="number" data-esc="rodada" value="${ESC.rodada}"></label>
       <button class="sm" data-act="escProx">Próxima rodada</button><button class="sm ghost" data-act="escReset">Novo combate</button></div>
     <div class="scroll"><table class="ini"><tr><th>Inic.</th><th>Nome</th><th>PV</th><th>CR</th><th>Notas</th><th></th></tr>
-    ${L.map(x => { const i = ESC.lista.indexOf(x); return `<tr><td><input type="number" data-esc="lista.${i}.v" value="${esc(x.v)}" aria-label="Iniciativa"></td><td><input data-esc="lista.${i}.n" value="${esc(x.n)}" aria-label="Nome"></td><td style="white-space:nowrap">${pvCel(x, i)}</td><td>${x.cr !== undefined && x.cr !== '' ? `<b>${esc(x.cr)}</b>` : '<span class="muted">—</span>'}</td><td><input data-esc="lista.${i}.o" value="${esc(x.o || '')}" placeholder="condições…" aria-label="Notas"></td><td><button class="del" data-act="escDel" data-i="${i}" aria-label="Remover">×</button></td></tr>`; }).join('')}</table></div>
-    <div class="row" style="margin-top:8px;align-items:end">${inimigos().length ? `<label style="flex:1 1 200px">Pôr inimigo salvo<select id="escPoeInim"><option value="">— escolha —</option>${inimigos().map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${num(e.cr)})</option>`).join('')}</select></label>` : ''}
-      <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button></div></section>
+    ${L.map(x => { const i = ESC.lista.indexOf(x); return `<tr><td><input type="number" data-esc="lista.${i}.v" value="${esc(x.v)}" aria-label="Iniciativa"></td><td><input data-esc="lista.${i}.n" value="${esc(x.n)}" aria-label="Nome"></td><td style="white-space:nowrap">${pvCel(x, i)}</td><td>${x.cr !== undefined && x.cr !== '' ? `<b>${esc(x.cr)}</b>` : '<span class="muted">—</span>'}</td><td><input data-esc="lista.${i}.o" value="${esc(x.o || '')}" placeholder="condições…" aria-label="Notas"></td><td style="white-space:nowrap">${x.inimId && inimAchar(x.inimId) ? `<button class="sm ghost" data-act="escFicha" data-i="${i}" aria-expanded="${ESC.ficha === i}" title="Ver a ficha">Ficha</button>` : ''}<button class="del" data-act="escDel" data-i="${i}" aria-label="Remover">×</button></td></tr>${ESC.ficha === i && x.inimId && inimAchar(x.inimId) ? `<tr class="fichaini"><td colspan="6">${blocoInim(inimAchar(x.inimId), !inimLoad().itens[x.inimId])}</td></tr>` : ''}`; }).join('')}</table></div>
+    <div class="row" style="margin-top:8px;align-items:end">
+      <label style="flex:1 1 220px">Pôr inimigo<select id="escPoeInim"><option value="">— escolha —</option>
+        ${[['Desta campanha', inimigos()], ['Todas as campanhas', inimGerais()]].filter(([, L]) => L.length).map(([g, L]) => `<optgroup label="${g}">${L.map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${esc(e.cr)})</option>`).join('')}</optgroup>`).join('')}
+        ${GRUPOS_BEST.map(g => `<optgroup label="Bestiário: ${g}">${bestiario().filter(e => grupoBest(e) === g).map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${e.nd ? 'ND ' + e.nd + ', ' : ''}PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="escPoeQtd" aria-label="Quantidade"></label>
+      <button class="sm ghost" data-act="escAdd">+ Linha livre</button>
+      <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>
+      ${ESC.lista.some(x => x.inimId && x.nd) ? '<button class="sm ghost" data-act="escCalcIni">Calcular dificuldade deste combate</button>' : ''}</div></section>
   <section class="p c5"><h2>Calculadoras</h2>${calcs()}</section></div>`;
-}
-/* ---------- inimigos do Narrador (por campanha, salvos neste navegador) ---------- */
-function inimigos() { ESC.inimigos = ESC.inimigos || {}; return ESC.inimigos[ESC.camp] = ESC.inimigos[ESC.camp] || []; }
-function vInimigos() {
-  const L = inimigos();
-  return `<section class="p c12"><h2>Inimigos <small>só você, o Narrador, vê esta aba</small></h2>
-    <div class="scroll"><table class="ini"><tr><th>Nome</th><th>PV</th><th>CR</th><th>Notas</th><th></th><th></th></tr>
-    ${L.map((e, i) => `<tr><td><input data-esc="inimigos.${ESC.camp}.${i}.n" value="${esc(e.n)}" placeholder="ex.: Capitão da Marinha" aria-label="Nome do inimigo"></td>
-      <td><input type="number" min="1" data-esc="inimigos.${ESC.camp}.${i}.pv" value="${esc(e.pv)}" aria-label="PV" style="width:80px"></td>
-      <td><input type="number" min="0" data-esc="inimigos.${ESC.camp}.${i}.cr" value="${esc(e.cr)}" aria-label="CR" style="width:70px"></td>
-      <td><input data-esc="inimigos.${ESC.camp}.${i}.o" value="${esc(e.o || '')}" placeholder="ataques, resistências…" aria-label="Notas"></td>
-      <td><button class="sm pri" data-act="escInimIni" data-id="${esc(e.id)}">Pôr na iniciativa</button></td>
-      <td><button class="del" data-act="escInimApaga" data-i="${i}" aria-label="Apagar ${esc(e.n || 'inimigo')}">×</button></td></tr>`).join('')}</table></div>
-    ${L.length ? '' : '<p class="note">Nenhum inimigo ainda.</p>'}
-    <button class="sm" data-act="escInimNovo" style="margin-top:8px">+ Novo inimigo</button>
-    <p class="note" style="margin-top:8px">Cada vez que você põe um inimigo na iniciativa, entra uma cópia com a vida cheia (Pirata, Pirata 2, Pirata 3…). O dano de um não mexe no outro. Os inimigos ficam salvos neste navegador, separados por campanha.</p></section>`;
-}
-function poeInimigo(id) {
-  const e = inimigos().find(x => x.id === id); if (!e) return;
-  const base = (e.n || 'Inimigo').trim(), n = ESC.lista.filter(x => x.inimId === id).length;
-  ESC.lista.push({n: n ? `${base} ${n + 1}` : base, v: '', pv: num(e.pv), pvMax: num(e.pv), cr: num(e.cr), o: e.o || '', inimId: id});
-  toast(`${base} entrou na iniciativa. Preencha o valor de iniciativa.`);
 }
 function campTimer(on) { clearInterval(campT); campT = null; if (on && SB && RB) campT = setInterval(() => { if (route() === 'campanhas' && !document.hidden && ESC.camp) loadCampFichas(); }, 10000); }
 let campBusy = false;
@@ -2006,6 +2014,403 @@ async function handleInvite() {
   };
 }
 (() => { const p = new URLSearchParams(location.search); const c = p.get('campanha'); if (c && isUuid(c)) { try { localStorage.setItem('op-convite', c); } catch (e) {} p.delete('campanha'); const q = p.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } })();
+/* ================= INIMIGOS DO NARRADOR (na conta Google) E BESTIÁRIO ================= */
+// Cada inimigo é uma ficha do Narrador: fica neste navegador e, com login, na tabela "inimigos" do Supabase.
+// campId = campanha em que ele aparece; vazio = biblioteca geral (aparece em todas as campanhas do Narrador).
+const IKEY = 'op-inimigos-v1';
+const IN = {aberto: '', editar: '', escopo: 'camp', q: '', bq: '', btipo: '', msg: ''};
+let INIM_TAB = null; // o banco tem a tabela "inimigos"? (null = ainda não sei)
+const inimTimers = {};
+const SECOES_INIM = [['carac', 'Características', 'ex.: Salvaguarda', 'Característica'], ['aspectos', 'Aspectos', 'ex.: Agarrador', 'Aspecto'], ['acoes', 'Ações', 'ex.: Mordida', 'Ação'], ['bonus', 'Ações Bônus', 'ex.: Avanço de Território', 'Ação Bônus'], ['reacoes', 'Reações', 'ex.: Redirecionar Ataque', 'Reação'], ['poderosas', 'Ações Poderosas', 'ex.: Golpe Poderoso (Técnica de Combate – 1º Grau | Custo: 1 PP)', 'Ação Poderosa'], ['lendarias', 'Ações Lendárias', 'ex.: Movimento', 'Ação Lendária']];
+const LIVROS = {lj: 'Livro do Jogador', gn: 'Guia do Narrador', mi: 'Manual dos Inimigos (prévia/playtest)'};
+const grupoBest = b => b.grupo || (b.tipo === 'objeto' ? 'Armas de cerco' : 'Livro e Guia');
+const GRUPOS_BEST = ['Marinheiros', 'Pacifistas', 'Cipher Pol', 'Piratas', 'Animais', 'Livro e Guia', 'Armas de cerco'];
+const modA = v => Math.floor((num(v) - 10) / 2);
+function inimLoad() { try { const a = JSON.parse(localStorage.getItem(IKEY) || '{}'); a.itens = a.itens || {}; a.apagados = a.apagados || {}; return a; } catch (e) { return {itens: {}, apagados: {}}; } }
+function inimStore(a) { try { localStorage.setItem(IKEY, JSON.stringify(a)); return true; } catch (e) { toast('O armazenamento do navegador está cheio: o inimigo não foi salvo aqui.'); return false; } }
+const inimTodos = () => Object.values(inimLoad().itens).sort((a, b) => (a.n || '').localeCompare(b.n || ''));
+const inimigos = () => inimTodos().filter(e => e.campId === ESC.camp);
+const inimGerais = () => inimTodos().filter(e => !e.campId);
+const bestiario = () => DATA.bestiario || [];
+const inimAchar = id => inimLoad().itens[id] || bestiario().find(b => b.id === id) || null;
+const xpDoND = nd => (DATA.narrador.xpPorND.linhas.find(x => String(x.nd) === String(nd)) || {}).xp;
+const statsND = nd => (DATA.narrador.statsPorND ? DATA.narrador.statsPorND.linhas : []).find(x => String(x.nd) === String(nd));
+function inimBlank(campId) {
+  return {id: uid(), n: '', campId: campId || '', tipo: 'criatura', nd: '1', cr: 14, pv: 40, pvDados: '', pp: '', prof: 2, cd: 13, desl: '9 metros', outrosDesl: '', tamanho: 'Médio',
+    atr: Object.fromEntries(ATR.map(a => [a, 10])), carac: [], aspectos: [], acoes: [], bonus: [], reacoes: [], poderosas: [], lendarias: [], notas: '', origem: null, updated: Date.now()};
+}
+// cópia editável de uma ficha do bestiário
+function inimDoBest(b, campId) {
+  const e = inimBlank(campId), c = JSON.parse(JSON.stringify(b));
+  Object.assign(e, {n: c.nome, tipo: c.tipo, nd: c.nd || '', cr: c.cr ?? '', pv: c.pv ?? '', pvDados: c.pvDados || '', pp: c.pp ?? '', prof: c.prof ? num(String(c.prof).replace('+', '')) : '', cd: c.cd ?? '',
+    desl: c.desl || '', outrosDesl: c.outrosDesl || '', tamanho: c.tamanho || '', atr: Object.keys(c.atr || {}).length ? c.atr : {},
+    carac: c.carac || [], aspectos: c.aspectos || [], acoes: c.acoes || [], bonus: c.bonus || [], reacoes: c.reacoes || [], poderosas: c.poderosas || [], lendarias: c.lendarias || [], origem: {id: c.id, nome: c.nome, livro: c.livro, p: c.p}});
+  return e;
+}
+// a lista simples da versão anterior (ESC.inimigos, por campanha) vira fichas
+(() => {
+  if (!ESC.inimigos) return; const a = inimLoad();
+  for (const [cid, L] of Object.entries(ESC.inimigos)) for (const x of L || []) if (x && x.id && !a.itens[x.id]) a.itens[x.id] = {...inimBlank(cid), id: x.id, n: x.n || '', pv: num(x.pv), cr: num(x.cr), notas: x.o || ''};
+  if (inimStore(a)) { delete ESC.inimigos; escSave(); }
+})();
+/* ---------- salvar e sincronizar ---------- */
+function inimMsg(t) { IN.msg = t; const el = $('#inimMsg'); if (el) el.textContent = t; }
+async function inimPush(e) {
+  if (!SB || !RB || INIM_TAB === false) return;
+  const row = {user_id: RB.uid, id: e.id, nome: e.n || '', dados: e, updated: e.updated || Date.now(), apagada: false, campanha_id: isUuid(e.campId) ? e.campId : null};
+  let r = await SB.from('inimigos').upsert(row);
+  // campanha apagada (23503) ou que não é mais deste Narrador (42501): vai para a biblioteca geral
+  if (r.error && /23503|42501/.test(r.error.code) && row.campanha_id) { row.campanha_id = null; r = await SB.from('inimigos').upsert(row); }
+  if (r.error) { if (faltaTabela(String(r.error.message || r.error.code))) INIM_TAB = false; throw r.error; }
+  INIM_TAB = true;
+}
+const inimErro = er => { const m = String((er && (er.message || er.code)) || ''); inimMsg(faltaTabela(m) || INIM_TAB === false ? 'O banco ainda não tem a tabela de inimigos: rode o supabase.sql de novo no SQL Editor do Supabase. Por enquanto, os inimigos ficam só neste navegador.' : 'Sem conexão com o banco: salvo neste navegador (' + m.slice(0, 60) + ').'); };
+function inimSalvar(e, ja) {
+  e.updated = Date.now(); const a = inimLoad(); a.itens[e.id] = e; inimStore(a);
+  clearTimeout(inimTimers[e.id]);
+  const vai = () => inimPush(e).then(() => { if (RB && INIM_TAB) inimMsg('Salvo na sua conta Google ✓'); }).catch(inimErro);
+  if (ja) return vai(); inimMsg(RB ? 'salvando…' : 'Salvo neste navegador.'); inimTimers[e.id] = setTimeout(vai, 700);
+}
+function inimApagar(id) {
+  const a = inimLoad(), e = a.itens[id]; if (!e) return;
+  delete a.itens[id]; a.apagados[id] = Date.now(); inimStore(a);
+  if (RB && SB && INIM_TAB !== false) SB.from('inimigos').upsert({user_id: RB.uid, id, nome: e.n || '', dados: {id}, updated: Date.now(), apagada: true, campanha_id: null})
+    .then(({error}) => { if (!error) { const b = inimLoad(); delete b.apagados[id]; inimStore(b); } });
+  if (IN.aberto === id) IN.aberto = ''; if (IN.editar === id) IN.editar = '';
+  toast('Inimigo “' + (e.n || 'sem nome') + '” apagado.');
+}
+// a mais nova (updated) vence; exclusões viajam pela marca "apagada"
+async function inimSync() {
+  if (!SB || !RB) return;
+  const a = inimLoad();
+  if (a.dono && a.dono !== RB.uid) { a.itens = {}; a.apagados = {}; } // outra pessoa usou este navegador
+  a.dono = RB.uid; inimStore(a);
+  const {data, error} = await SB.from('inimigos').select('id,dados,updated,apagada,campanha_id');
+  if (error) { if (faltaTabela(String(error.message || error.code))) INIM_TAB = false; inimErro(error); return; }
+  INIM_TAB = true; const b = inimLoad(); const visto = new Set(); let mudou = false;
+  for (const r of data || []) {
+    visto.add(r.id); const loc = b.itens[r.id], up = +r.updated || 0;
+    if (r.apagada) { if (loc && (loc.updated || 0) <= up) { delete b.itens[r.id]; mudou = true; } delete b.apagados[r.id]; continue; }
+    if (b.apagados[r.id] && b.apagados[r.id] >= up) continue; // apagado aqui sem internet: o lado de cá vence
+    if (!loc || up > (loc.updated || 0)) { b.itens[r.id] = {...(r.dados || {}), id: r.id, campId: r.campanha_id || ''}; mudou = true; }
+    else if (!r.campanha_id && loc.campId && (loc.updated || 0) <= up) { loc.campId = ''; mudou = true; } /* campanha apagada: vai para a biblioteca geral */ else if ((loc.updated || 0) > up) inimPush(loc).catch(() => {});
+  }
+  for (const e of Object.values(b.itens)) if (!visto.has(e.id)) inimPush(e).catch(() => {});
+  for (const [id, t] of Object.entries(b.apagados)) SB.from('inimigos').upsert({user_id: RB.uid, id, nome: '', dados: {id}, updated: t, apagada: true, campanha_id: null}).then(({error: er}) => { if (!er) { const c = inimLoad(); delete c.apagados[id]; inimStore(c); } });
+  inimStore(b); inimMsg('Inimigos sincronizados com a sua conta Google ✓');
+  if (mudou && route() === 'campanhas') keepScroll(render);
+}
+function inimSair() { try { localStorage.removeItem(IKEY); } catch (e) {} INIM_TAB = null; }
+/* ---------- bloco de estatísticas (leitura) ---------- */
+function blocoInim(e, best) {
+  const nome = best ? e.nome : e.n, prof = e.prof === '' || e.prof == null ? '' : sg(num(String(e.prof).replace('+', '')));
+  const xp = e.xp ?? (e.nd !== '' && e.nd != null ? xpDoND(e.nd) : null);
+  const org = best ? e : e.origem;
+  const linha = [e.nd !== '' && e.nd != null ? `<span>ND <b>${esc(e.nd)}</b>${xp != null ? ` (${num(xp).toLocaleString('pt-BR')} XP)` : ''}</span>` : '',
+    e.cr !== '' && e.cr != null ? `<span>CR <b>${esc(e.cr)}</b></span>` : '', e.pv !== '' && e.pv != null ? `<span>PV <b>${num(e.pv).toLocaleString('pt-BR')}</b>${e.pvDados ? ` (${esc(e.pvDados)})` : ''}</span>` : '',
+    num(e.pp) ? `<span>PP <b>${num(e.pp)}</b></span>` : '', prof ? `<span>Prof. <b>${prof}</b></span>` : '', num(e.cd) ? `<span>CD <b>${num(e.cd)}</b></span>` : '',
+    e.desl ? `<span>Desl. <b>${esc(e.desl)}</b>${e.outrosDesl ? ', ' + esc(e.outrosDesl) : ''}</span>` : ''].filter(Boolean).join('');
+  const atr = Object.keys(e.atr || {}).length ? `<div class="batr">${ATR.map(a => `<div><small>${a}</small><b>${num((e.atr || {})[a])}</b><span>${sg(modA((e.atr || {})[a]))}</span></div>`).join('')}</div>` : '';
+  const sec = (k, t) => (e[k] || []).length ? `<h4>${t}</h4>${e[k].map(x => `<p>${x.n ? `<b>${esc(x.n)}.</b> ` : ''}${txt(x.t)}</p>`).join('')}` : '';
+  return `<div class="bloco"><div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho].filter(Boolean).join(' · '))}${org && org.p ? ` · ${LIVROS[org.livro] || ''} ${pg(org.p)}` : ''}</div>
+    <div class="blin">${linha}</div>${atr}
+    ${(e.carac || []).length ? `<div class="bcar">${e.carac.map(x => `<p><b>${esc(x.n)}:</b> ${txt(x.t)}</p>`).join('')}</div>` : ''}
+    ${SECOES_INIM.slice(1).map(([k, t]) => sec(k, t)).join('')}
+    ${e.notas ? `<h4>Notas do Narrador</h4><p>${txt(e.notas)}</p>` : ''}</div>`;
+}
+/* ---------- editor ---------- */
+const iIn = (e, p, type = 'text', extra = '') => `<input type="${type}" data-ini="${esc(p)}" data-iid="${esc(e.id)}" value="${esc(getP(e, p) ?? '')}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${extra}>`;
+function editorInim(e) {
+  const camps = CAMPS || [], st = statsND(e.nd);
+  const dica = st ? `Tabela do Guia do Narrador (p124) para ND ${esc(e.nd)}: CR ${st.cr}, PV ${st.pvMin.toLocaleString('pt-BR')}–${st.pvMax.toLocaleString('pt-BR')}, ataque +${st.atk}, dano por rodada ${st.danoMin}–${st.danoMax}, CD ${st.cd}, proficiência +${st.prof}${st.pp ? `, PP ${st.pp}` : ''}.` : '';
+  const lista = ([k, t, ph, um]) => `<div class="isec"><h4>${t}</h4>${(e[k] || []).map((x, j) => `<div class="iitem"><div class="row" style="gap:6px"><input data-ini="${k}.${j}.n" data-iid="${esc(e.id)}" value="${esc(x.n)}" placeholder="${esc(ph)}" aria-label="Nome (${t})" style="flex:1 1 200px"><button class="del" data-act="inimItemDel" data-id="${esc(e.id)}" data-k="${k}" data-i="${j}" aria-label="Remover ${esc(x.n || 'item')}">×</button></div>
+      <textarea data-ini="${k}.${j}.t" data-iid="${esc(e.id)}" rows="2" aria-label="Texto de ${esc(x.n || t)}" placeholder="${k === 'acoes' || k === 'poderosas' ? 'Ataque Corpo a corpo: +5 para atingir, alcance 1,5 metro, um alvo. Acerto: 10 (2d6+3) de dano Cortante.' : ''}">${esc(x.t)}</textarea></div>`).join('')}
+    <button class="sm ghost" data-act="inimItemAdd" data-id="${esc(e.id)}" data-k="${k}">+ ${um}</button></div>`;
+  return `<div class="ied">
+    <div class="row" style="align-items:end">
+      <label style="flex:2 1 220px">Nome${iIn(e, 'n', 'text', 'placeholder="ex.: Capitão da Marinha" data-rn')}</label>
+      <label style="flex:1 1 130px">Tipo<select data-ini="tipo" data-iid="${esc(e.id)}"><option value="criatura" ${e.tipo !== 'objeto' ? 'selected' : ''}>Criatura / PdN</option><option value="objeto" ${e.tipo === 'objeto' ? 'selected' : ''}>Objeto</option></select></label>
+      <label style="flex:1 1 200px">Aparece em<select data-ini="campId" data-iid="${esc(e.id)}" data-rc><option value="">Todas as minhas campanhas</option>${camps.map(c => `<option value="${esc(c.id)}" ${c.id === e.campId ? 'selected' : ''}>Só em ${esc(c.nome)}</option>`).join('')}</select></label></div>
+    <div class="row" style="align-items:end">
+      <label style="flex:0 1 100px">ND<select data-ini="nd" data-iid="${esc(e.id)}" data-rc><option value="">—</option>${DATA.narrador.xpPorND.linhas.map(r => `<option ${String(r.nd) === String(e.nd) ? 'selected' : ''}>${esc(r.nd)}</option>`).join('')}</select></label>
+      <span class="note" style="flex:0 1 auto;padding-bottom:8px">XP <b>${e.nd !== '' ? num(xpDoND(e.nd)).toLocaleString('pt-BR') : '—'}</b> ${pg(126)}</span>
+      <label style="flex:0 1 80px">CR${iIn(e, 'cr', 'number')}</label><label style="flex:0 1 100px">PV${iIn(e, 'pv', 'number')}</label>
+      <label style="flex:0 1 120px">Dados de PV${iIn(e, 'pvDados', 'text', 'placeholder="7d8+7"')}</label><label style="flex:0 1 80px">PP${iIn(e, 'pp', 'number')}</label>
+      <label style="flex:0 1 80px">Prof.${iIn(e, 'prof', 'number')}</label><label style="flex:0 1 80px">CD${iIn(e, 'cd', 'number')}</label></div>
+    ${dica ? `<p class="note">${dica} <button class="sm ghost" data-act="inimND" data-id="${esc(e.id)}">Usar esses números</button></p>` : ''}
+    <div class="row" style="align-items:end">
+      <label style="flex:1 1 130px">Deslocamento${iIn(e, 'desl', 'text', 'placeholder="9 metros"')}</label><label style="flex:1 1 160px">Outros (nado, voo…)${iIn(e, 'outrosDesl', 'text', 'placeholder="Nado 9 metros"')}</label>
+      <label style="flex:1 1 150px">Tamanho${iIn(e, 'tamanho', 'text', 'placeholder="Médio"')}</label></div>
+    ${e.tipo === 'objeto' && !Object.keys(e.atr || {}).length ? `<p class="note">Objeto sem atributos. <button class="sm ghost" data-act="inimAtr" data-id="${esc(e.id)}">Pôr atributos</button></p>`
+      : `<div class="row iatr">${ATR.map(a => `<label>${a}${iIn(e, 'atr.' + a, 'number', 'data-rc min="1" max="40"')}<small class="note">${sg(modA((e.atr || {})[a] ?? 10))}</small></label>`).join('')}</div>`}
+    ${SECOES_INIM.map(lista).join('')}
+    <label>Notas do Narrador<textarea data-ini="notas" data-iid="${esc(e.id)}" rows="2" placeholder="táticas, recompensa, onde aparece…">${esc(e.notas || '')}</textarea></label>
+    <div class="row" style="margin-top:6px"><button class="sm pri" data-act="inimFecha" data-id="${esc(e.id)}">Pronto</button></div></div>`;
+}
+/* ---------- abas Inimigos e Bestiário ---------- */
+function cardInim(e) {
+  const ab = IN.aberto === e.id, ed = IN.editar === e.id;
+  const camp = e.campId ? ((CAMPS || []).find(c => c.id === e.campId) || {}).nome : '';
+  return `<article class="icard inim ${ab || ed ? 'aberto' : ''}">
+    <div class="ihead"><b>${esc(e.n || 'Sem nome')}</b>
+      <span class="note">${esc([e.nd !== '' && e.nd != null ? 'ND ' + e.nd : '', e.cr !== '' ? 'CR ' + e.cr : '', e.pv !== '' ? 'PV ' + num(e.pv) : '', num(e.pp) ? 'PP ' + num(e.pp) : ''].filter(Boolean).join(' · '))}</span>
+      ${e.origem ? `<span class="tag">do livro: ${esc(e.origem.nome)}</span>` : ''}${!e.campId ? '<span class="tag ind">todas as campanhas</span>' : IN.escopo === 'todos' && camp ? `<span class="tag">${esc(camp)}</span>` : ''}</div>
+    <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(e.id)}" aria-label="Quantos ${esc(e.n || 'inimigos')} entram"></label>
+      <button class="sm pri" data-act="inimIni" data-id="${esc(e.id)}">Pôr no combate</button>
+      <button class="sm ghost" data-act="inimVer" data-id="${esc(e.id)}" aria-expanded="${ab}">${ab ? 'Fechar ficha' : 'Ver ficha'}</button>
+      <button class="sm ghost" data-act="inimEdita" data-id="${esc(e.id)}">${ed ? 'Fechar edição' : 'Editar'}</button>
+      <button class="sm ghost" data-act="inimDup" data-id="${esc(e.id)}">Duplicar</button>
+      <button class="sm ghost" data-act="inimApaga" data-id="${esc(e.id)}">Apagar</button></div>
+    ${ed ? editorInim(e) : ab ? blocoInim(e) : ''}</article>`;
+}
+function vInimigos() {
+  const q = IN.q.trim().toLowerCase();
+  let L = IN.escopo === 'todos' ? inimTodos() : [...inimigos(), ...inimGerais()];
+  if (q) L = L.filter(e => (e.n || '').toLowerCase().includes(q));
+  const nota = !RB ? 'Entre com o Google para guardar os inimigos na sua conta.' : INIM_TAB === false ? '' : 'Os inimigos ficam na sua conta Google: aparecem em qualquer aparelho em que você entrar. Só você vê.';
+  return `<section class="p c12"><h2>Inimigos <small>fichas do Narrador, guardadas na sua conta</small></h2>
+    <div class="row" style="align-items:end">
+      <label style="flex:1 1 200px">Procurar<input id="inimQ" value="${esc(IN.q)}" placeholder="nome do inimigo"></label>
+      <div class="row" role="group" aria-label="Quais inimigos mostrar" style="gap:4px">${[['camp', 'Desta campanha'], ['todos', 'Todos os meus']].map(([k, l]) => `<button class="sm ${IN.escopo === k ? 'pri' : 'ghost'}" data-act="inimEscopo" data-v="${k}" aria-pressed="${IN.escopo === k}">${l}</button>`).join('')}</div>
+      <button class="sm" data-act="inimNovo">+ Novo inimigo</button><button class="sm ghost" data-act="escAba" data-v="bestiario">Copiar do bestiário</button>
+      <button class="sm ghost" data-act="impAbre" aria-expanded="${IMP.aberto}">Importar</button><button class="sm ghost" data-act="impExporta">Exportar (.json)</button></div>
+    ${vImportar()}
+    <p class="note"><span id="inimMsg">${esc(IN.msg || nota)}</span></p>
+    <div class="ilist">${L.map(cardInim).join('') || `<p class="note">${q ? 'Nenhum inimigo com esse nome.' : 'Nenhum inimigo ainda. Crie um do zero (o ND preenche os números sugeridos pelo Guia do Narrador) ou copie uma ficha do bestiário.'}</p>`}</div>
+    <p class="note" style="margin-top:8px">“Pôr no combate” coloca cópias com a vida cheia na iniciativa (Pirata, Pirata 2…) e faz uma única jogada de iniciativa para o grupo, como manda o livro (LJ p284: Teste de Destreza). O dano de um não mexe no outro nem na ficha salva.</p></section>`;
+}
+function vBestiario() {
+  const q = IN.bq.trim().toLowerCase();
+  const L = bestiario().filter(b => (!IN.btipo || grupoBest(b) === IN.btipo) && (!q || b.nome.toLowerCase().includes(q)));
+  return `<section class="p c12"><h2>Bestiário <small>fichas que estão nos livros</small></h2>
+    <div class="row" style="align-items:end"><label style="flex:1 1 200px">Procurar<input id="bestQ" value="${esc(IN.bq)}" placeholder="nome"></label>
+      <div class="row" role="group" aria-label="Tipo" style="gap:4px">${[['', 'Tudo'], ...GRUPOS_BEST.map(g => [g, g])].map(([k, l]) => `<button class="sm ${IN.btipo === k ? 'pri' : 'ghost'}" data-act="bestTipo" data-v="${k}" aria-pressed="${IN.btipo === k}">${l} <small>${k ? bestiario().filter(b => grupoBest(b) === k).length : bestiario().length}</small></button>`).join('')}</div></div>
+    <div class="ilist">${L.map(b => `<article class="icard inim"><details data-stop><summary><span class="ihead"><b>${esc(b.nome)}</b><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</span></summary>${blocoInim(b, true)}</details>
+      <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(b.id)}" aria-label="Quantos ${esc(b.nome)} entram"></label>
+      <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
+    <p class="note" style="margin-top:8px">Fontes: Manual dos Inimigos, <b>versão de prévia (playtest, V 2.0, atualizada em 13/04/2026)</b>, com 74 fichas; os números podem mudar na versão final. Do Livro do Jogador 2.1 e do Guia do Narrador 2.0 vêm a Cobra Bélica (LJ p23), o Robô do Engenheiro (LJ p146), a Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). A Cobra Bélica aparece duas vezes porque o Manual traz uma versão própria dela. Para um inimigo do zero, use “Novo inimigo” e escolha o ND: o site mostra os números da tabela do Guia (p124).</p></section>`;
+}
+/* ---------- combate ---------- */
+function poeInimigo(id, qtd) {
+  const e = inimAchar(id); if (!e) return;
+  const best = !inimLoad().itens[id], base = ((best ? e.nome : e.n) || 'Inimigo').trim();
+  qtd = Math.max(1, Math.min(30, num(qtd) || 1));
+  const dm = Object.keys(e.atr || {}).length ? modA(e.atr.DES) : 0, d = 1 + Math.floor(Math.random() * 20), ini = d + dm;
+  let n = ESC.lista.filter(x => x.inimId === id).length;
+  for (let k = 0; k < qtd; k++) { n++; ESC.lista.push({n: n > 1 || qtd > 1 ? `${base} ${n}` : base, v: ini, pv: num(e.pv), pvMax: num(e.pv), pp: num(e.pp), ppMax: num(e.pp), cr: e.cr ?? '', nd: e.nd || '', o: '', inimId: id}); }
+  escSave();
+  toast(`${qtd > 1 ? qtd + '× ' : ''}${base} no combate. Iniciativa do grupo: d20 (${d}) ${sg(dm)} DES = ${ini}.`);
+}
+// a calculadora de dificuldade usa os inimigos que estão na iniciativa
+function calcDoCombate() {
+  const cont = {}; ESC.lista.filter(x => x.inimId && x.nd !== '' && x.nd != null).forEach(x => { cont[x.nd] = (cont[x.nd] || 0) + 1; });
+  const L = Object.entries(cont).map(([nd, n]) => ({nd, n}));
+  if (!L.length) { toast('Nenhum inimigo com ND na iniciativa.'); return; }
+  ESC.inim = L; toast('Calculadora preenchida com os inimigos do combate.');
+}
+function inimAct(a, b) {
+  const id = b.dataset.id, a2 = inimLoad(), e = a2.itens[id];
+  if (a === 'inimNovo') { const n = inimBlank(IN.escopo === 'todos' ? '' : ESC.camp); inimSalvar(n); IN.editar = n.id; IN.aberto = ''; setTimeout(() => { const x = document.querySelector(`[data-iid="${n.id}"][data-ini="n"]`); if (x) x.focus(); }, 0); }
+  else if (a === 'inimVer') { IN.aberto = IN.aberto === id ? '' : id; IN.editar = ''; }
+  else if (a === 'inimEdita') { IN.editar = IN.editar === id ? '' : id; IN.aberto = ''; }
+  else if (a === 'inimFecha') { IN.editar = ''; IN.aberto = id; if (e) inimSalvar(e, true); }
+  else if (a === 'inimDup' && e) { const c = JSON.parse(JSON.stringify(e)); c.id = uid(); c.n = (e.n || 'Inimigo') + ' (cópia)'; inimSalvar(c); IN.editar = c.id; IN.aberto = ''; }
+  else if (a === 'inimApaga') { armDel(b, 'Confirmar', () => { inimApagar(id); keepScroll(render); }); return; }
+  else if (a === 'inimEscopo') IN.escopo = b.dataset.v;
+  else if (a === 'bestTipo') IN.btipo = b.dataset.v;
+  else if (a === 'bestCopia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); IN.editar = ''; IN.aberto = c.id; ESC.aba = 'inimigos'; IN.escopo = 'camp'; escSave(); toast(bb.nome + ' copiado para os seus inimigos desta campanha. Pode editar à vontade.'); }
+  else if (a === 'inimIni') { const q = ($('#q-' + CSS.escape(id)) || {}).value; poeInimigo(id, q); }
+  else if (a === 'inimItemAdd' && e) { (e[b.dataset.k] = e[b.dataset.k] || []).push({n: '', t: ''}); inimSalvar(e); setTimeout(() => { const L = document.querySelectorAll(`[data-iid="${id}"][data-ini^="${b.dataset.k}."][data-ini$=".n"]`); if (L.length) L[L.length - 1].focus(); }, 0); }
+  else if (a === 'inimItemDel' && e) { e[b.dataset.k].splice(+b.dataset.i, 1); inimSalvar(e); }
+  else if (a === 'inimAtr' && e) { e.atr = Object.fromEntries(ATR.map(k => [k, 10])); inimSalvar(e); }
+  else if (a === 'inimND' && e) { const st = statsND(e.nd); if (!st) return; Object.assign(e, {cr: st.cr, pv: Math.round((st.pvMin + st.pvMax) / 2), prof: st.prof, cd: st.cd, pp: st.pp || ''}); inimSalvar(e); toast(`ND ${e.nd}: CR ${st.cr}, PV ${e.pv} (meio da faixa), proficiência +${st.prof}, CD ${st.cd}${st.pp ? ', PP ' + st.pp : ''}. Escreva os ataques com ataque +${st.atk} e ${st.danoMin}–${st.danoMax} de dano por rodada.`); }
+  keepScroll(render);
+}
+// campos do editor: data-ini = caminho dentro do inimigo, data-iid = id
+function inimCampo(t, fim) {
+  const e = inimLoad().itens[t.dataset.iid]; if (!e) return;
+  let v = t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
+  setP(e, t.dataset.ini, v); inimSalvar(e);
+  if (t.dataset.rn !== undefined) { const h = t.closest('.inim'); const nb = h && h.querySelector('.ihead>b'); if (nb) nb.textContent = v || 'Sem nome'; }
+  if (fim && (t.dataset.rc !== undefined || t.tagName === 'SELECT')) keepScroll(render);
+}
+/* ================= IMPORTAR E EXPORTAR INIMIGOS (JSON, .xlsx, .docx, .txt) ================= */
+// Um formato só, com os mesmos nomes de campo nos três jeitos (modelos em /modelos/):
+//   JSON  -> {"inimigos": [{"nome": …, "nd": …, "atributos": {"FOR": …}, "acoes": [{"nome": …, "texto": …}]}]}
+//   .xlsx -> 1ª linha = nomes das colunas, uma linha por inimigo; nas colunas de lista, um item por linha ("Nome: texto")
+//   texto (.txt, .docx, colado do Docs) -> "Rótulo: valor", seções entre colchetes ([Ações]) e "---" entre inimigos
+const IMP = {aberto: false, itens: [], msg: '', camp: null};
+const normK = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+// rótulo (já normalizado) -> campo do inimigo
+const SIN_IMP = (() => {
+  const m = {nome: 'n', n: 'n', tipo: 'tipo', nd: 'nd', niveldedesafio: 'nd', xp: 'xp', experiencia: 'xp', cr: 'cr', classederesistencia: 'cr',
+    pv: 'pv', pontosdevida: 'pv', dadosdepv: 'pvDados', dadospv: 'pvDados', pvdados: 'pvDados', pp: 'pp', pontosdepoder: 'pp',
+    prof: 'prof', proficiencia: 'prof', bonusdeproficiencia: 'prof', cd: 'cd', classededificuldade: 'cd', desl: 'desl', deslocamento: 'desl',
+    outrosdeslocamentos: 'outrosDesl', outrosdesl: 'outrosDesl', outros: 'outrosDesl', nado: '+nado', voo: '+voo', escalada: '+escalada', escavacao: '+escavacao',
+    tamanho: 'tamanho', categoriadetamanho: 'tamanho', notas: 'notas', notasdonarrador: 'notas', atributos: 'atr', atr: 'atr',
+    forca: 'atr.FOR', destreza: 'atr.DES', constituicao: 'atr.CON', sabedoria: 'atr.SAB', vontade: 'atr.VON', presenca: 'atr.PRE',
+    caracteristicas: 'carac', carac: 'carac', aspectos: 'aspectos', acoes: 'acoes', acoesbonus: 'bonus', bonus: 'bonus', reacoes: 'reacoes',
+    acoespoderosas: 'poderosas', poderosas: 'poderosas', acoeslendarias: 'lendarias', lendarias: 'lendarias', id: '-', campid: '-', origem: '-', updated: '-'};
+  ATR.forEach(a => { m[normK(a)] = 'atr.' + a; });
+  return m;
+})();
+const SECS_IMP = SECOES_INIM.map(s => s[0]);
+// "Nome: texto" por linha; "Acerto:"/"Efeito:" continuam o item anterior (mesma regra do leitor dos livros)
+function itensDeTexto(t) {
+  const out = [];
+  for (const l0 of String(t || '').split(/\r?\n/)) {
+    const s = l0.trim().replace(/^[-•▸*]\s+/, ''); if (!s) continue;
+    let d = 0, k = -1;
+    for (let i = 0; i < Math.min(s.length, 140); i++) { const ch = s[i]; if (ch === '(') d++; else if (ch === ')') d--; else if (ch === ':' && !d) { k = i; break; } }
+    const nome = k > 0 ? s.slice(0, k).trim() : '';
+    if (nome && /^[“"A-ZÀ-Ý0-9]/.test(nome) && !/^(Acerto|Efeito)$/i.test(nome) && !/[.,;]$/.test(nome) && nome.length <= 110) out.push({n: nome, t: s.slice(k + 1).trim()});
+    else if (out.length) out[out.length - 1].t = (out[out.length - 1].t + (/^(Acerto|Efeito):/i.test(s) ? '\n' : ' ') + s).trim();
+    else out.push({n: '', t: s});
+  }
+  return out;
+}
+function listaImp(v) {
+  if (v == null || v === '') return [];
+  if (Array.isArray(v)) return v.flatMap(x => typeof x === 'string' ? itensDeTexto(x) : x && typeof x === 'object' ? [{n: String(x.nome ?? x.n ?? '').trim(), t: String(x.texto ?? x.t ?? x.descricao ?? '').trim()}] : []).filter(x => x.n || x.t);
+  return itensDeTexto(String(v));
+}
+// objeto cru (chaves = rótulos em qualquer formato) -> {e, erros, avisos}
+function impNormaliza(raw) {
+  const e = inimBlank(''), erros = [], avisos = [], outros = [];
+  Object.assign(e, {nd: '', cr: '', pv: '', pp: '', prof: '', cd: '', desl: '', tamanho: '', atr: {}}); let xpDado = null;
+  const num1 = (rot, v) => { if (v === '' || v == null || /^[-–—]$/.test(String(v).trim())) return ''; const m = String(v).replace(/\./g, '').replace(',', '.').match(/^\s*([+\-−]?\d+(?:\.\d+)?)/); if (!m) { erros.push(`${rot}: “${v}” não é número`); return ''; } return Math.round(+m[1].replace('−', '-')); };
+  for (const [k0, v] of Object.entries(raw || {})) {
+    const k = SIN_IMP[normK(k0)];
+    if (k === '-') continue;
+    if (!k) { if (v !== '' && v != null) avisos.push(`campo “${k0}” não faz parte do modelo e foi ignorado`); continue; }
+    if (k === 'atr') { if (v && typeof v === 'object') for (const [a, x] of Object.entries(v)) { const kk = SIN_IMP[normK(a)]; if (kk && kk.startsWith('atr.')) e.atr[kk.slice(4)] = num1(a, x); else avisos.push(`atributo “${a}” ignorado`); } continue; }
+    if (k.startsWith('atr.')) { e.atr[k.slice(4)] = num1(k0, v); continue; }
+    if (k.startsWith('+')) { if (String(v).trim()) outros.push(k0.trim().replace(/^./, c => c.toUpperCase()) + ' ' + String(v).trim()); continue; }
+    if (SECS_IMP.includes(k)) { e[k] = listaImp(v); continue; }
+    if (k === 'n' || k === 'notas' || k === 'pvDados' || k === 'desl' || k === 'outrosDesl' || k === 'tamanho') { e[k] = String(v ?? '').trim(); continue; }
+    if (k === 'tipo') { e.tipo = /objeto/i.test(String(v)) ? 'objeto' : 'criatura'; continue; }
+    if (k === 'nd') { const s = String(v ?? '').trim().replace(/^ND\s*/i, ''); if (!s || s === '-') { e.nd = ''; continue; } const ok = DATA.narrador.xpPorND.linhas.find(r => String(r.nd) === s || (typeof v === 'number' && Math.abs(eval(String(r.nd)) - v) < 1e-9)); if (ok) e.nd = String(ok.nd); else erros.push(`ND: “${v}” não existe na tabela do Guia (0, 1/8, 1/4, 1/2, 1 a 30)`); continue; }
+    if (k === 'xp') { xpDado = num1('XP', v); continue; }
+    if (k === 'pv') { const m = String(v ?? '').match(/\(([^)]+)\)/); if (m && !e.pvDados) e.pvDados = m[1].trim(); e.pv = num1('PV', v); continue; }
+    e[k] = num1(k0, v);
+  }
+  if (outros.length) e.outrosDesl = [e.outrosDesl, ...outros].filter(Boolean).join(', ');
+  if (!e.n) erros.push('falta o nome');
+  if (e.pv === '' || e.pv == null) erros.push('falta o PV'); else if (e.pv < 1) erros.push('PV precisa ser 1 ou mais');
+  if (e.cr === '' || e.cr == null) avisos.push('sem CR');
+  const na = ATR.filter(a => e.atr[a] !== undefined && e.atr[a] !== '');
+  ATR.forEach(a => { if (e.atr[a] !== '' && e.atr[a] !== undefined && (e.atr[a] < 1 || e.atr[a] > 40)) erros.push(`${a}: ${e.atr[a]} fora de 1 a 40`); });
+  if (!na.length) { if (e.tipo === 'objeto') e.atr = {}; else { e.atr = Object.fromEntries(ATR.map(a => [a, 10])); avisos.push('sem atributos: ficaram todos em 10'); } }
+  else if (na.length < 6) { const f = ATR.filter(a => !na.includes(a)); f.forEach(a => { e.atr[a] = 10; }); avisos.push(`sem ${f.join(', ')}: ficou 10`); }
+  if (xpDado !== null && xpDado !== '' && e.nd !== '' && num(xpDoND(e.nd)) !== xpDado) avisos.push(`XP ${xpDado} não bate com o ND ${e.nd} (${xpDoND(e.nd)} pela tabela do Guia, p126); o site usa a tabela`);
+  if (!SECS_IMP.some(k => k !== 'carac' && (e[k] || []).length)) avisos.push('sem ações nem aspectos');
+  if (e.n && inimTodos().some(x => (x.n || '').trim().toLowerCase() === e.n.toLowerCase())) avisos.push('você já tem um inimigo com esse nome: vai entrar mais um');
+  return {e, erros, avisos};
+}
+/* ---------- leitores ---------- */
+function lerJSONInim(t) {
+  const d = JSON.parse(t);
+  const L = Array.isArray(d) ? d : Array.isArray(d.inimigos) ? d.inimigos : [d];
+  return L.filter(x => x && typeof x === 'object');
+}
+async function lerXlsxInim(buf) {
+  const W = await readXlsx(buf); const nomes = Object.keys(W);
+  const sh = W[nomes.find(n => normK(n) === 'inimigos')] || W[nomes[0]]; if (!sh) throw new Error('planilha vazia');
+  const linhas = {}; for (const [r, v] of Object.entries(sh)) { const m = r.match(/^([A-Z]+)(\d+)$/); if (m) (linhas[+m[2]] = linhas[+m[2]] || {})[m[1]] = v; }
+  const ns = Object.keys(linhas).map(Number).sort((a, b) => a - b); if (!ns.length) throw new Error('planilha vazia');
+  const cab = linhas[ns[0]];
+  return ns.slice(1).map(n => { const o = {}; for (const [c, h] of Object.entries(cab)) if (linhas[n][c] !== undefined) o[h] = linhas[n][c]; return o; }).filter(o => Object.keys(o).length);
+}
+async function lerDocxInim(buf) {
+  const z = await unzip(buf); if (!z['word/document.xml']) throw new Error('não é um arquivo .docx');
+  const x = new DOMParser().parseFromString(await z['word/document.xml'](), 'application/xml');
+  return [...x.getElementsByTagName('w:p')].map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('')).join('\n');
+}
+// texto padronizado: "Rótulo: valor" (vários por linha, separados por 2+ espaços ou |), [Seção] e "---" entre inimigos.
+// Também entende o bloco do livro colado (linha "FOR DES CON SAB PRE VON" seguida dos valores).
+function lerTextoInim(txt) {
+  const out = []; let cur = null, sec = '', buf = [], atrCab = null;
+  const fecha = () => { if (cur) { if (sec) cur[sec] = (cur[sec] ? cur[sec] + '\n' : '') + buf.join('\n'); out.push(cur); } cur = null; sec = ''; buf = []; };
+  const novo = () => { if (!cur) cur = {}; };
+  for (const l0 of String(txt || '').split(/\r?\n/)) {
+    const l = l0.replace(/ /g, ' ').trimEnd(), s = l.trim();
+    if (/^-{3,}$|^={3,}$/.test(s)) { fecha(); continue; }
+    if (!s) continue;
+    const secM = s.match(/^\[(.+)\]$/) || s.match(/^#+\s*(.+)$/) || s.match(/^([^:]{3,30}):?$/);
+    if (secM && SECS_IMP.includes(SIN_IMP[normK(secM[1])])) { novo(); if (sec) cur[sec] = (cur[sec] ? cur[sec] + '\n' : '') + buf.join('\n'); sec = SIN_IMP[normK(secM[1])]; buf = []; continue; }
+    if (s.startsWith('#') || s.startsWith('//')) continue; // comentário
+    if (sec && /^nome\s*:/i.test(s)) fecha();
+    if (sec) { buf.push(s); continue; }
+    const toks = s.split(/\s{2,}|\s*\|\s*/).filter(Boolean);
+    if (s.split(/\s+/).length >= 3 && s.split(/\s+/).every(w => ATR.includes(w.toUpperCase()))) { atrCab = s.split(/\s+/).map(w => w.toUpperCase()); continue; }
+    if (atrCab) { const vals = [...s.matchAll(/(\d+)\s*(?:\([+\-−]?\d+\))?/g)].map(m => m[1]); if (vals.length >= atrCab.length) { novo(); atrCab.forEach((a, i) => { cur[a] = vals[i]; }); atrCab = null; continue; } atrCab = null; }
+    let usou = false;
+    for (const t of toks) {
+      const m = t.match(/^([^:]{1,40}):\s*(.*)$/); if (!m) continue;
+      const k = SIN_IMP[normK(m[1])]; if (!k) continue;
+      if (k === 'n' && cur && cur.Nome !== undefined) fecha();
+      novo(); cur[k === 'n' ? 'Nome' : m[1].trim()] = m[2].trim(); usou = true;
+    }
+    if (!usou) { if (!cur) { novo(); cur.Nome = s; } else { cur['Notas'] = ((cur['Notas'] || '') + ' ' + s).trim(); } }
+  }
+  fecha();
+  return out.filter(o => Object.keys(o).length);
+}
+async function impArquivo(f) {
+  IMP.msg = ''; let crus = [];
+  try {
+    const nome = (f.name || '').toLowerCase();
+    if (nome.endsWith('.json')) crus = lerJSONInim(await f.text());
+    else if (nome.endsWith('.xlsx')) crus = await lerXlsxInim(await f.arrayBuffer());
+    else if (nome.endsWith('.docx')) crus = lerTextoInim(await lerDocxInim(await f.arrayBuffer()));
+    else if (nome.endsWith('.txt') || nome.endsWith('.md')) crus = lerTextoInim(await f.text());
+    else throw new Error('formato não aceito: use .json, .xlsx, .docx ou .txt');
+  } catch (er) { IMP.itens = []; IMP.msg = 'Não consegui ler “' + f.name + '”: ' + (er instanceof SyntaxError ? 'o JSON tem erro de sintaxe (' + er.message + ')' : er.message); keepScroll(render); return; }
+  impPrevia(crus, f.name);
+}
+function impPrevia(crus, origem) {
+  IMP.itens = crus.map(impNormaliza).map(r => ({...r, ok: !r.erros.length}));
+  const ruins = IMP.itens.filter(x => x.erros.length).length;
+  IMP.msg = IMP.itens.length ? `${origem}: ${IMP.itens.length} inimigo${IMP.itens.length > 1 ? 's' : ''} encontrado${IMP.itens.length > 1 ? 's' : ''}${ruins ? `, ${ruins} com erro (não entram até corrigir no arquivo)` : ''}. Confira e importe.` : `${origem}: não achei nenhum inimigo. Confira se o arquivo segue o modelo.`;
+  keepScroll(render);
+}
+function impConfirma() {
+  const L = IMP.itens.filter(x => x.ok && !x.erros.length); if (!L.length) { toast('Nada marcado para importar.'); return; }
+  const camp = IMP.camp === null ? ESC.camp : IMP.camp;
+  L.forEach(x => { const e = {...x.e, id: uid(), campId: camp}; inimSalvar(e); });
+  toast(`${L.length} inimigo${L.length > 1 ? 's' : ''} importado${L.length > 1 ? 's' : ''}.`);
+  IMP.itens = []; IMP.msg = ''; IMP.aberto = false; IN.escopo = camp ? 'camp' : 'todos'; keepScroll(render);
+}
+/* ---------- exportar no mesmo formato ---------- */
+const CHAVES_EXP = {carac: 'caracteristicas', aspectos: 'aspectos', acoes: 'acoes', bonus: 'acoesBonus', reacoes: 'reacoes', poderosas: 'acoesPoderosas', lendarias: 'acoesLendarias'};
+function inimParaModelo(e) {
+  const o = {nome: e.n, tipo: e.tipo, nd: e.nd, cr: e.cr, pv: e.pv, dadosPV: e.pvDados, pp: e.pp, proficiencia: e.prof, cd: e.cd, deslocamento: e.desl, outrosDeslocamentos: e.outrosDesl, tamanho: e.tamanho, atributos: e.atr};
+  for (const [k, n] of Object.entries(CHAVES_EXP)) o[n] = (e[k] || []).map(x => ({nome: x.n, texto: x.t}));
+  o.notas = e.notas || ''; return o;
+}
+function inimExportar() {
+  const L = IN.escopo === 'todos' ? inimTodos() : [...inimigos(), ...inimGerais()];
+  if (!L.length) { toast('Nenhum inimigo para exportar.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({formato: 'ficha-op-inimigos', versao: 1, inimigos: L.map(inimParaModelo)}, null, 1)], {type: 'application/json'}));
+  a.download = 'inimigos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`${L.length} inimigos exportados em inimigos.json.`);
+}
+/* ---------- painel ---------- */
+function vImportar() {
+  if (!IMP.aberto) return '';
+  const camps = CAMPS || [], camp = IMP.camp === null ? ESC.camp : IMP.camp;
+  const prev = IMP.itens.map((x, i) => `<div class="impi ${x.erros.length ? 'ruim' : ''}"><label class="row" style="gap:8px;align-items:center"><input type="checkbox" data-impok="${i}" ${x.ok && !x.erros.length ? 'checked' : ''} ${x.erros.length ? 'disabled' : ''} aria-label="Importar ${esc(x.e.n || 'inimigo ' + (i + 1))}">
+      <b>${esc(x.e.n || '(sem nome)')}</b><span class="note">${esc([x.e.nd !== '' ? 'ND ' + x.e.nd : '', x.e.cr !== '' ? 'CR ' + x.e.cr : '', x.e.pv !== '' ? 'PV ' + x.e.pv : '', num(x.e.pp) ? 'PP ' + x.e.pp : '', SECS_IMP.filter(k => (x.e[k] || []).length).map(k => (x.e[k].length) + ' ' + SECOES_INIM.find(s => s[0] === k)[1].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}</span></label>
+      ${x.erros.map(t => `<p class="warn">✕ ${esc(t)}</p>`).join('')}${x.avisos.map(t => `<p class="note">• ${esc(t)}</p>`).join('')}</div>`).join('');
+  return `<div class="impbox"><h3 style="margin:0 0 6px">Importar inimigos</h3>
+    <p class="note">Aceita <b>.json</b>, <b>.xlsx</b> (Excel ou Google Planilhas › Fazer download › .xlsx), <b>.docx</b> (Word ou Google Docs › Fazer download › .docx) e <b>.txt</b>, ou texto colado abaixo. Todos usam os mesmos campos: baixe um modelo, que já vem com um exemplo do Manual dos Inimigos preenchido.</p>
+    <div class="row" style="gap:6px"><a class="sm ghost btnlink" href="modelos/inimigos-modelo.xlsx" download>Modelo .xlsx</a><a class="sm ghost btnlink" href="modelos/inimigos-modelo.json" download>Modelo .json</a><a class="sm ghost btnlink" href="modelos/inimigos-modelo.txt" download>Modelo de texto (.txt)</a></div>
+    <div class="row" style="align-items:end;margin-top:8px"><label style="flex:1 1 260px">Arquivo<input type="file" id="fInim" accept=".json,.xlsx,.docx,.txt,application/json"></label>
+      <label style="flex:1 1 200px">Os importados aparecem em<select id="impCamp"><option value="" ${camp === '' ? 'selected' : ''}>Todas as minhas campanhas</option>${camps.map(c => `<option value="${esc(c.id)}" ${c.id === camp ? 'selected' : ''}>Só em ${esc(c.nome)}</option>`).join('')}</select></label></div>
+    <label style="margin-top:6px">Ou cole o texto (Docs, bloco de notas…)<textarea id="tInim" rows="5" placeholder="Nome: Capitão Tubarão&#10;ND: 5&#10;CR: 16&#10;PV: 191 (22d10+70)&#10;FOR: 16 | DES: 14 | CON: 15 | SAB: 10 | VON: 10 | PRE: 12&#10;[Ações]&#10;Espada: Ataque Corpo a Corpo com Arma: +7 para atingir, alcance 1,5 metro, um alvo.&#10;Acerto: 20 (3d10+4) de dano Cortante.&#10;---&#10;Nome: outro inimigo…"></textarea></label>
+    <div class="row" style="gap:6px;margin-top:6px"><button class="sm" data-act="impTexto">Ler o texto</button><button class="sm ghost" data-act="impFecha">Fechar</button></div>
+    ${IMP.msg ? `<p class="note" role="status" style="margin-top:6px">${esc(IMP.msg)}</p>` : ''}
+    ${prev ? `<div class="implist">${prev}</div><button class="sm pri" data-act="impOk" style="margin-top:8px">Importar ${IMP.itens.filter(x => x.ok && !x.erros.length).length} inimigo(s)</button>` : ''}</div>`;
+}
 /* ================= EVENTOS ================= */
 const main = $('#main');
 const setEsc = (p, v) => { setP(ESC, p, v); escSave(); };
@@ -2028,6 +2433,9 @@ main.addEventListener('input', e => {
   if (t.id === 'gq') { GF.q = t.value; gLim = 40; keepScroll(render); return; }
   if (t.id === 'aq') { armQ = t.value; keepScroll(render); return; }
   if (t.id === 'eq') { eqQ = t.value; keepScroll(render); return; }
+  if (t.id === 'inimQ') { IN.q = t.value; const el = $('.ilist'); if (el) { const q = IN.q.trim().toLowerCase(); let L = IN.escopo === 'todos' ? inimTodos() : [...inimigos(), ...inimGerais()]; if (q) L = L.filter(x => (x.n || '').toLowerCase().includes(q)); el.innerHTML = L.map(cardInim).join('') || '<p class="note">Nenhum inimigo com esse nome.</p>'; } return; }
+  if (t.id === 'bestQ') { IN.bq = t.value; keepScroll(render); const x = $('#bestQ'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } return; }
+  if (t.dataset.ini !== undefined) { if (t.tagName !== 'SELECT' && t.dataset.rc === undefined) inimCampo(t, false); return; }
   if (t.dataset.esc !== undefined && t.dataset.rc === undefined && t.tagName !== 'SELECT') { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); return; }
   const p = t.dataset.p; if (!p) return;
   let v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
@@ -2048,7 +2456,11 @@ main.addEventListener('change', e => {
   }
   if (t.dataset.p && /^classes\.\d+\.est$/.test(t.dataset.p)) { S.classes.forEach(c => { if (!atrsPrimarios(c.est).includes(c.prim)) c.prim = atrsPrimarios(c.est)[0]; }); if (!atrsCD(S.classes[0].est).includes(S.cdAtr)) S.cdAtr = ''; if (!((EST[S.classes[0].est] || {}).hbInata || []).includes(S.hbInata)) S.hbInata = ''; queueSave(); keepScroll(render); return; }
   if (t.dataset.esc !== undefined) { setEsc(t.dataset.esc, t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value); if (t.dataset.rc !== undefined || t.dataset.esc === 'rodada') keepScroll(render); return; }
-  if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value); escSave(); keepScroll(render); return; }
+  if (t.id === 'escPoeInim' && t.value) { poeInimigo(t.value, ($('#escPoeQtd') || {}).value); escSave(); keepScroll(render); return; }
+  if (t.dataset.ini !== undefined) { inimCampo(t, true); return; }
+  if (t.id === 'fInim' && t.files[0]) { impArquivo(t.files[0]); t.value = ''; return; }
+  if (t.id === 'impCamp') { IMP.camp = t.value; return; }
+  if (t.dataset.impok !== undefined) { const x = IMP.itens[+t.dataset.impok]; if (x) x.ok = t.checked; const bt = document.querySelector('[data-act=impOk]'); if (bt) bt.textContent = `Importar ${IMP.itens.filter(y => y.ok && !y.erros.length).length} inimigo(s)`; return; }
   if (t.id === 'campSel') { ESC.camp = t.value; escSave(); CAMP_FICHAS = []; campMsg = ''; render(); return; }
   if (t.id === 'fcat') { F.cat = t.value; lim = 60; renderCatalog(); return; }
   if (t.id === 'fonly') { F.only = t.checked; renderCatalog(); return; }
@@ -2087,6 +2499,12 @@ main.addEventListener('click', async e => {
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }
   if (a === 'hDel') { armDel(b, 'Confirmar', () => delFicha(b.dataset.id)); return; }
   if (/^esc|^camp/.test(a)) { await campAct(a, b, i); return; }
+  if (/^inim|^best/.test(a)) { inimAct(a, b); return; }
+  if (a === 'impAbre') { IMP.aberto = !IMP.aberto; keepScroll(render); return; }
+  if (a === 'impFecha') { IMP.aberto = false; IMP.itens = []; IMP.msg = ''; keepScroll(render); return; }
+  if (a === 'impTexto') { const t = ($('#tInim') || {}).value || ''; if (!t.trim()) { toast('Cole o texto primeiro.'); return; } impPrevia(lerTextoInim(t), 'Texto colado'); return; }
+  if (a === 'impOk') { impConfirma(); return; }
+  if (a === 'impExporta') { inimExportar(); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { getP(S, b.dataset.b).splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -2151,14 +2569,13 @@ async function campAct(a, b, i) {
   if (a === 'escProx') { ESC.rodada = num(ESC.rodada) + 1; }
   else if (a === 'escReset') { ESC.rodada = 1; ESC.lista = ESC.lista.filter(x => x.pj).map(x => ({...x, o: ''})); }
   else if (a === 'escAdd') ESC.lista.push({n: 'Inimigo', v: 0, o: '', pv: ''});
-  else if (a === 'escDel') ESC.lista.splice(i, 1);
+  else if (a === 'escDel') { ESC.lista.splice(i, 1); ESC.ficha = -1; }
   else if (a === 'escAddPj') { const n = b.dataset.n; if (!ESC.lista.find(x => x.n === n)) ESC.lista.push({n, v: +b.dataset.v || 0, o: '', pj: true, cr: b.dataset.cr}); }
   else if (a === 'escGrupo') { if (+b.dataset.d > 0) ESC.grupo.push(1); else if (ESC.grupo.length > 1) ESC.grupo.pop(); }
   else if (a === 'escInimAdd') ESC.inim.push({nd: '1', n: 1});
   else if (a === 'escAba') ESC.aba = b.dataset.v;
-  else if (a === 'escInimNovo') { inimigos().push({id: uid(), n: '', pv: 10, cr: 10, o: ''}); setTimeout(() => { const x = document.querySelectorAll('[data-esc$=".n"]'); if (x.length) x[x.length - 1].focus(); }, 0); }
-  else if (a === 'escInimApaga') { armDel(b, 'Confirmar', () => { inimigos().splice(i, 1); escSave(); keepScroll(render); }); return; }
-  else if (a === 'escInimIni') { poeInimigo(b.dataset.id); ESC.aba = 'escudo'; }
+  else if (a === 'escFicha') ESC.ficha = ESC.ficha === i ? -1 : i;
+  else if (a === 'escCalcIni') calcDoCombate();
   else if (a === 'escInimDel') ESC.inim.splice(i, 1);
   else if (a === 'campNova') {
     const nome = ($('#campNome').value || '').trim() || 'Minha campanha';
