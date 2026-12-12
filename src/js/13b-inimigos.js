@@ -85,23 +85,6 @@ async function inimSync() {
   if (mudou && route() === 'campanhas') keepScroll(render);
 }
 function inimSair() { try { localStorage.removeItem(IKEY); } catch (e) {} INIM_TAB = null; }
-/* ---------- bloco de estatísticas (leitura) ---------- */
-function blocoInim(e, best) {
-  const nome = best ? e.nome : e.n, prof = e.prof === '' || e.prof == null ? '' : sg(num(String(e.prof).replace('+', '')));
-  const xp = e.xp ?? (e.nd !== '' && e.nd != null ? xpDoND(e.nd) : null);
-  const org = best ? e : e.origem;
-  const linha = [e.nd !== '' && e.nd != null ? `<span>ND <b>${esc(e.nd)}</b>${xp != null ? ` (${num(xp).toLocaleString('pt-BR')} XP)` : ''}</span>` : '',
-    e.cr !== '' && e.cr != null ? `<span>CR <b>${esc(e.cr)}</b></span>` : '', e.pv !== '' && e.pv != null ? `<span>PV <b>${num(e.pv).toLocaleString('pt-BR')}</b>${e.pvDados ? ` (${esc(e.pvDados)})` : ''}</span>` : '',
-    num(e.pp) ? `<span>PP <b>${num(e.pp)}</b></span>` : '', prof ? `<span>Prof. <b>${prof}</b></span>` : '', num(e.cd) ? `<span>CD <b>${num(e.cd)}</b></span>` : '',
-    e.desl ? `<span>Desl. <b>${esc(e.desl)}</b>${e.outrosDesl ? ', ' + esc(e.outrosDesl) : ''}</span>` : ''].filter(Boolean).join('');
-  const atr = Object.keys(e.atr || {}).length ? `<div class="batr">${ATR.map(a => `<div><small>${a}</small><b>${num((e.atr || {})[a])}</b><span>${sg(modA((e.atr || {})[a]))}</span></div>`).join('')}</div>` : '';
-  const sec = (k, t) => (e[k] || []).length ? `<h4>${t}</h4>${e[k].map(x => `<p>${x.n ? `<b>${esc(x.n)}.</b> ` : ''}${txt(x.t)}</p>`).join('')}` : '';
-  return `<div class="bloco"><div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho].filter(Boolean).join(' · '))}${org && org.p ? ` · ${LIVROS[org.livro] || ''} ${pg(org.p)}` : ''}</div>
-    <div class="blin">${linha}</div>${atr}
-    ${(e.carac || []).length ? `<div class="bcar">${e.carac.map(x => `<p><b>${esc(x.n)}:</b> ${txt(x.t)}</p>`).join('')}</div>` : ''}
-    ${SECOES_INIM.slice(1).map(([k, t]) => sec(k, t)).join('')}
-    ${e.notas ? `<h4>Notas do Narrador</h4><p>${txt(e.notas)}</p>` : ''}</div>`;
-}
 /* ---------- editor ---------- */
 const iIn = (e, p, type = 'text', extra = '') => `<input type="${type}" data-ini="${esc(p)}" data-iid="${esc(e.id)}" value="${esc(getP(e, p) ?? '')}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${extra}>`;
 function editorInim(e) {
@@ -132,20 +115,25 @@ function editorInim(e) {
     <div class="row" style="margin-top:6px"><button class="sm pri" data-act="inimFecha" data-id="${esc(e.id)}">Pronto</button></div></div>`;
 }
 /* ---------- abas Inimigos e Bestiário ---------- */
+// linha curta com os ataques principais (para a lista)
+function resumoAtaques(e) {
+  const L = [...(e.acoes || []), ...(e.poderosas || [])].map(x => ({n: partesNome(x.n).nome, r: lerAcao(x.t)})).filter(x => x.r.atk !== undefined || x.r.danos.length).slice(0, 4);
+  return L.length ? `<div class="chips resumo">${L.map(x => `<span class="chip plain">${esc(x.n)}${x.r.atk !== undefined ? ' ' + sg(x.r.atk) : ''}${x.r.danos[0] ? ' · ' + x.r.danos[0].med + ' (' + esc(x.r.danos[0].dados) + ')' : ''}${x.r.cds[0] ? ' · CD ' + x.r.cds[0].cd : ''}</span>`).join('')}</div>` : '';
+}
 function cardInim(e) {
   const ab = IN.aberto === e.id, ed = IN.editar === e.id;
   const camp = e.campId ? ((CAMPS || []).find(c => c.id === e.campId) || {}).nome : '';
   return `<article class="icard inim ${ab || ed ? 'aberto' : ''}">
-    <div class="ihead"><b>${esc(e.n || 'Sem nome')}</b>
+    <div class="ihead"><button class="lnk nomebtn" data-act="inimVer" data-id="${esc(e.id)}"><b>${esc(e.n || 'Sem nome')}</b></button>
       <span class="note">${esc([e.nd !== '' && e.nd != null ? 'ND ' + e.nd : '', e.cr !== '' ? 'CR ' + e.cr : '', e.pv !== '' ? 'PV ' + num(e.pv) : '', num(e.pp) ? 'PP ' + num(e.pp) : ''].filter(Boolean).join(' · '))}</span>
       ${e.origem ? `<span class="tag">do livro: ${esc(e.origem.nome)}</span>` : ''}${!e.campId ? '<span class="tag ind">todas as campanhas</span>' : IN.escopo === 'todos' && camp ? `<span class="tag">${esc(camp)}</span>` : ''}</div>
     <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(e.id)}" aria-label="Quantos ${esc(e.n || 'inimigos')} entram"></label>
       <button class="sm pri" data-act="inimIni" data-id="${esc(e.id)}">Pôr no combate</button>
-      <button class="sm ghost" data-act="inimVer" data-id="${esc(e.id)}" aria-expanded="${ab}">${ab ? 'Fechar ficha' : 'Ver ficha'}</button>
+      <button class="sm ghost" data-act="inimVer" data-id="${esc(e.id)}">Abrir ficha</button>
       <button class="sm ghost" data-act="inimEdita" data-id="${esc(e.id)}">${ed ? 'Fechar edição' : 'Editar'}</button>
       <button class="sm ghost" data-act="inimDup" data-id="${esc(e.id)}">Duplicar</button>
       <button class="sm ghost" data-act="inimApaga" data-id="${esc(e.id)}">Apagar</button></div>
-    ${ed ? editorInim(e) : ab ? blocoInim(e) : ''}</article>`;
+    ${ed ? '' : resumoAtaques(e)}${ed ? editorInim(e) : ''}</article>`;
 }
 function vInimigos() {
   const q = IN.q.trim().toLowerCase();
@@ -169,9 +157,10 @@ function vBestiario() {
   return `<section class="p c12"><h2>Bestiário <small>fichas que estão nos livros</small></h2>
     <div class="row" style="align-items:end"><label style="flex:1 1 200px">Procurar<input id="bestQ" value="${esc(IN.bq)}" placeholder="nome"></label>
       <div class="row" role="group" aria-label="Tipo" style="gap:4px">${[['', 'Tudo'], ...GRUPOS_BEST.map(g => [g, g])].map(([k, l]) => `<button class="sm ${IN.btipo === k ? 'pri' : 'ghost'}" data-act="bestTipo" data-v="${k}" aria-pressed="${IN.btipo === k}">${l} <small>${k ? bestiario().filter(b => grupoBest(b) === k).length : bestiario().length}</small></button>`).join('')}</div></div>
-    <div class="ilist">${L.map(b => `<article class="icard inim"><details data-stop><summary><span class="ihead"><b>${esc(b.nome)}</b><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</span></summary>${blocoInim(b, true)}</details>
+    <div class="ilist">${L.map(b => `<article class="icard inim"><div class="ihead"><button class="lnk nomebtn" data-act="bestVer" data-id="${esc(b.id)}"><b>${esc(b.nome)}</b></button><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</div>
+      ${resumoAtaques(b)}
       <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(b.id)}" aria-label="Quantos ${esc(b.nome)} entram"></label>
-      <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
+      <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestVer" data-id="${esc(b.id)}">Abrir ficha</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
     <p class="note" style="margin-top:8px">Fontes: Manual dos Inimigos, <b>versão de prévia (playtest, V 2.0, atualizada em 13/04/2026)</b>, com 74 fichas; os números podem mudar na versão final. Do Livro do Jogador 2.1 e do Guia do Narrador 2.0 vêm a Cobra Bélica (LJ p23), o Robô do Engenheiro (LJ p146), a Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). A Cobra Bélica aparece duas vezes porque o Manual traz uma versão própria dela. Para um inimigo do zero, use “Novo inimigo” e escolha o ND: o site mostra os números da tabela do Guia (p124).</p></section>`;
 }
 /* ---------- combate ---------- */
@@ -195,14 +184,15 @@ function calcDoCombate() {
 function inimAct(a, b) {
   const id = b.dataset.id, a2 = inimLoad(), e = a2.itens[id];
   if (a === 'inimNovo') { const n = inimBlank(IN.escopo === 'todos' ? '' : ESC.camp); inimSalvar(n); IN.editar = n.id; IN.aberto = ''; setTimeout(() => { const x = document.querySelector(`[data-iid="${n.id}"][data-ini="n"]`); if (x) x.focus(); }, 0); }
-  else if (a === 'inimVer') { IN.aberto = IN.aberto === id ? '' : id; IN.editar = ''; }
+  else if (a === 'inimVer') { abreFicha(id); return; }
   else if (a === 'inimEdita') { IN.editar = IN.editar === id ? '' : id; IN.aberto = ''; }
-  else if (a === 'inimFecha') { IN.editar = ''; IN.aberto = id; if (e) inimSalvar(e, true); }
+  else if (a === 'inimFecha') { IN.editar = ''; if (e) inimSalvar(e, true); }
   else if (a === 'inimDup' && e) { const c = JSON.parse(JSON.stringify(e)); c.id = uid(); c.n = (e.n || 'Inimigo') + ' (cópia)'; inimSalvar(c); IN.editar = c.id; IN.aberto = ''; }
   else if (a === 'inimApaga') { armDel(b, 'Confirmar', () => { inimApagar(id); keepScroll(render); }); return; }
   else if (a === 'inimEscopo') IN.escopo = b.dataset.v;
   else if (a === 'bestTipo') IN.btipo = b.dataset.v;
-  else if (a === 'bestCopia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); IN.editar = ''; IN.aberto = c.id; ESC.aba = 'inimigos'; IN.escopo = 'camp'; escSave(); toast(bb.nome + ' copiado para os seus inimigos desta campanha. Pode editar à vontade.'); }
+  else if (a === 'bestVer') { abreFicha(id); return; }
+  else if (a === 'bestCopia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); IN.editar = ''; ESC.aba = 'inimigos'; IN.escopo = 'camp'; escSave(); toast(bb.nome + ' copiado para os seus inimigos desta campanha. Pode editar à vontade.'); }
   else if (a === 'inimIni') { const q = ($('#q-' + CSS.escape(id)) || {}).value; poeInimigo(id, q); }
   else if (a === 'inimItemAdd' && e) { (e[b.dataset.k] = e[b.dataset.k] || []).push({n: '', t: ''}); inimSalvar(e); setTimeout(() => { const L = document.querySelectorAll(`[data-iid="${id}"][data-ini^="${b.dataset.k}."][data-ini$=".n"]`); if (L.length) L[L.length - 1].focus(); }, 0); }
   else if (a === 'inimItemDel' && e) { e[b.dataset.k].splice(+b.dataset.i, 1); inimSalvar(e); }
@@ -215,6 +205,6 @@ function inimCampo(t, fim) {
   const e = inimLoad().itens[t.dataset.iid]; if (!e) return;
   let v = t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
   setP(e, t.dataset.ini, v); inimSalvar(e);
-  if (t.dataset.rn !== undefined) { const h = t.closest('.inim'); const nb = h && h.querySelector('.ihead>b'); if (nb) nb.textContent = v || 'Sem nome'; }
+  if (t.dataset.rn !== undefined) { const h = t.closest('.inim'); const nb = h && h.querySelector('.ihead b'); if (nb) nb.textContent = v || 'Sem nome'; }
   if (fim && (t.dataset.rc !== undefined || t.tagName === 'SELECT')) keepScroll(render);
 }

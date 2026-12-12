@@ -357,6 +357,27 @@ tr.fichaini>td{background:color-mix(in srgb,var(--red) 6%,transparent)}
 .implist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:460px;overflow:auto}
 .impi{border:1px solid var(--line);border-left:4px solid var(--ind);border-radius:8px;padding:6px 8px}.impi.ruim{border-left-color:var(--red)}.impi p{margin:2px 0 0 26px}
 a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 9px;min-height:32px;font-size:14px;color:inherit;text-decoration:none;background:var(--paper)}
+/* ficha completa do inimigo */
+dialog.dlgficha{width:min(920px,96vw);max-width:none;max-height:92vh;overflow:auto;padding:16px 18px}
+.dlgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--paper);padding:6px 0;z-index:2;border-bottom:2px solid var(--red)}
+.dlgtop h2{margin:0}
+.ests{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}
+.est{border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column}
+.est small{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.est b{font-size:20px;line-height:1.15}.est span{font-size:12px;color:var(--mute)}
+.tatr{border-collapse:collapse;margin:6px 0;width:100%;max-width:560px;text-align:center}
+.tatr th,.tatr td{border:1px solid var(--line);padding:3px 4px}.tatr th{font-size:12px;color:var(--mute)}.tatr td.prof{background:color-mix(in srgb,var(--red) 12%,transparent);font-weight:700}
+button.lnk{border:0;background:none;padding:0;min-height:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted}
+button.nomebtn{text-decoration:none}button.nomebtn:hover b{text-decoration:underline}
+.lnkchip{cursor:pointer;min-height:0}
+.acoes{display:flex;flex-direction:column;gap:6px}
+.acao{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:6px 9px}
+.acao.aspectos{border-left-color:var(--ind)}.acao.reacoes{border-left-color:#8a5a00}.acao.bonus{border-left-color:#2f7d4f}.acao.poderosas{border-left-color:#7a1d1d;background:color-mix(in srgb,var(--red) 4%,transparent)}.acao.lendarias{border-left-color:#c9a227}
+.acao-h{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.acao-h b{font-size:15px}
+.acao-c{margin:4px 0}.acao p{margin:4px 0}
+.chip.dano{background:color-mix(in srgb,var(--red) 14%,transparent);color:inherit;border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.chip.cd{background:transparent;color:inherit;border-style:dashed}
+.acao-r{gap:6px;align-items:center}.rollout{font-weight:700;font-size:14px}
+.chips.resumo{margin-top:2px}
 /* ===== Grand Line (padrão) ===== */
 [data-tema=grandline] header{background:var(--herobg)}
 [data-tema=grandline] header::after::after{height:8px}
@@ -566,6 +587,7 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
   <p class="note" style="margin-top:10px">Sem conta, a ficha fica só neste navegador. Você pode entrar depois: o que já estiver aqui vai junto para a conta.</p>
 </dialog>
 <dialog id="dlgConv"></dialog>
+<dialog id="dlgInim" class="dlgficha" aria-label="Ficha do inimigo"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlgIO">
   <h2>Exportar ou importar</h2>
@@ -2101,23 +2123,6 @@ async function inimSync() {
   if (mudou && route() === 'campanhas') keepScroll(render);
 }
 function inimSair() { try { localStorage.removeItem(IKEY); } catch (e) {} INIM_TAB = null; }
-/* ---------- bloco de estatísticas (leitura) ---------- */
-function blocoInim(e, best) {
-  const nome = best ? e.nome : e.n, prof = e.prof === '' || e.prof == null ? '' : sg(num(String(e.prof).replace('+', '')));
-  const xp = e.xp ?? (e.nd !== '' && e.nd != null ? xpDoND(e.nd) : null);
-  const org = best ? e : e.origem;
-  const linha = [e.nd !== '' && e.nd != null ? `<span>ND <b>${esc(e.nd)}</b>${xp != null ? ` (${num(xp).toLocaleString('pt-BR')} XP)` : ''}</span>` : '',
-    e.cr !== '' && e.cr != null ? `<span>CR <b>${esc(e.cr)}</b></span>` : '', e.pv !== '' && e.pv != null ? `<span>PV <b>${num(e.pv).toLocaleString('pt-BR')}</b>${e.pvDados ? ` (${esc(e.pvDados)})` : ''}</span>` : '',
-    num(e.pp) ? `<span>PP <b>${num(e.pp)}</b></span>` : '', prof ? `<span>Prof. <b>${prof}</b></span>` : '', num(e.cd) ? `<span>CD <b>${num(e.cd)}</b></span>` : '',
-    e.desl ? `<span>Desl. <b>${esc(e.desl)}</b>${e.outrosDesl ? ', ' + esc(e.outrosDesl) : ''}</span>` : ''].filter(Boolean).join('');
-  const atr = Object.keys(e.atr || {}).length ? `<div class="batr">${ATR.map(a => `<div><small>${a}</small><b>${num((e.atr || {})[a])}</b><span>${sg(modA((e.atr || {})[a]))}</span></div>`).join('')}</div>` : '';
-  const sec = (k, t) => (e[k] || []).length ? `<h4>${t}</h4>${e[k].map(x => `<p>${x.n ? `<b>${esc(x.n)}.</b> ` : ''}${txt(x.t)}</p>`).join('')}` : '';
-  return `<div class="bloco"><div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho].filter(Boolean).join(' · '))}${org && org.p ? ` · ${LIVROS[org.livro] || ''} ${pg(org.p)}` : ''}</div>
-    <div class="blin">${linha}</div>${atr}
-    ${(e.carac || []).length ? `<div class="bcar">${e.carac.map(x => `<p><b>${esc(x.n)}:</b> ${txt(x.t)}</p>`).join('')}</div>` : ''}
-    ${SECOES_INIM.slice(1).map(([k, t]) => sec(k, t)).join('')}
-    ${e.notas ? `<h4>Notas do Narrador</h4><p>${txt(e.notas)}</p>` : ''}</div>`;
-}
 /* ---------- editor ---------- */
 const iIn = (e, p, type = 'text', extra = '') => `<input type="${type}" data-ini="${esc(p)}" data-iid="${esc(e.id)}" value="${esc(getP(e, p) ?? '')}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${extra}>`;
 function editorInim(e) {
@@ -2148,20 +2153,25 @@ function editorInim(e) {
     <div class="row" style="margin-top:6px"><button class="sm pri" data-act="inimFecha" data-id="${esc(e.id)}">Pronto</button></div></div>`;
 }
 /* ---------- abas Inimigos e Bestiário ---------- */
+// linha curta com os ataques principais (para a lista)
+function resumoAtaques(e) {
+  const L = [...(e.acoes || []), ...(e.poderosas || [])].map(x => ({n: partesNome(x.n).nome, r: lerAcao(x.t)})).filter(x => x.r.atk !== undefined || x.r.danos.length).slice(0, 4);
+  return L.length ? `<div class="chips resumo">${L.map(x => `<span class="chip plain">${esc(x.n)}${x.r.atk !== undefined ? ' ' + sg(x.r.atk) : ''}${x.r.danos[0] ? ' · ' + x.r.danos[0].med + ' (' + esc(x.r.danos[0].dados) + ')' : ''}${x.r.cds[0] ? ' · CD ' + x.r.cds[0].cd : ''}</span>`).join('')}</div>` : '';
+}
 function cardInim(e) {
   const ab = IN.aberto === e.id, ed = IN.editar === e.id;
   const camp = e.campId ? ((CAMPS || []).find(c => c.id === e.campId) || {}).nome : '';
   return `<article class="icard inim ${ab || ed ? 'aberto' : ''}">
-    <div class="ihead"><b>${esc(e.n || 'Sem nome')}</b>
+    <div class="ihead"><button class="lnk nomebtn" data-act="inimVer" data-id="${esc(e.id)}"><b>${esc(e.n || 'Sem nome')}</b></button>
       <span class="note">${esc([e.nd !== '' && e.nd != null ? 'ND ' + e.nd : '', e.cr !== '' ? 'CR ' + e.cr : '', e.pv !== '' ? 'PV ' + num(e.pv) : '', num(e.pp) ? 'PP ' + num(e.pp) : ''].filter(Boolean).join(' · '))}</span>
       ${e.origem ? `<span class="tag">do livro: ${esc(e.origem.nome)}</span>` : ''}${!e.campId ? '<span class="tag ind">todas as campanhas</span>' : IN.escopo === 'todos' && camp ? `<span class="tag">${esc(camp)}</span>` : ''}</div>
     <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(e.id)}" aria-label="Quantos ${esc(e.n || 'inimigos')} entram"></label>
       <button class="sm pri" data-act="inimIni" data-id="${esc(e.id)}">Pôr no combate</button>
-      <button class="sm ghost" data-act="inimVer" data-id="${esc(e.id)}" aria-expanded="${ab}">${ab ? 'Fechar ficha' : 'Ver ficha'}</button>
+      <button class="sm ghost" data-act="inimVer" data-id="${esc(e.id)}">Abrir ficha</button>
       <button class="sm ghost" data-act="inimEdita" data-id="${esc(e.id)}">${ed ? 'Fechar edição' : 'Editar'}</button>
       <button class="sm ghost" data-act="inimDup" data-id="${esc(e.id)}">Duplicar</button>
       <button class="sm ghost" data-act="inimApaga" data-id="${esc(e.id)}">Apagar</button></div>
-    ${ed ? editorInim(e) : ab ? blocoInim(e) : ''}</article>`;
+    ${ed ? '' : resumoAtaques(e)}${ed ? editorInim(e) : ''}</article>`;
 }
 function vInimigos() {
   const q = IN.q.trim().toLowerCase();
@@ -2185,9 +2195,10 @@ function vBestiario() {
   return `<section class="p c12"><h2>Bestiário <small>fichas que estão nos livros</small></h2>
     <div class="row" style="align-items:end"><label style="flex:1 1 200px">Procurar<input id="bestQ" value="${esc(IN.bq)}" placeholder="nome"></label>
       <div class="row" role="group" aria-label="Tipo" style="gap:4px">${[['', 'Tudo'], ...GRUPOS_BEST.map(g => [g, g])].map(([k, l]) => `<button class="sm ${IN.btipo === k ? 'pri' : 'ghost'}" data-act="bestTipo" data-v="${k}" aria-pressed="${IN.btipo === k}">${l} <small>${k ? bestiario().filter(b => grupoBest(b) === k).length : bestiario().length}</small></button>`).join('')}</div></div>
-    <div class="ilist">${L.map(b => `<article class="icard inim"><details data-stop><summary><span class="ihead"><b>${esc(b.nome)}</b><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</span></summary>${blocoInim(b, true)}</details>
+    <div class="ilist">${L.map(b => `<article class="icard inim"><div class="ihead"><button class="lnk nomebtn" data-act="bestVer" data-id="${esc(b.id)}"><b>${esc(b.nome)}</b></button><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</div>
+      ${resumoAtaques(b)}
       <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(b.id)}" aria-label="Quantos ${esc(b.nome)} entram"></label>
-      <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
+      <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestVer" data-id="${esc(b.id)}">Abrir ficha</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
     <p class="note" style="margin-top:8px">Fontes: Manual dos Inimigos, <b>versão de prévia (playtest, V 2.0, atualizada em 13/04/2026)</b>, com 74 fichas; os números podem mudar na versão final. Do Livro do Jogador 2.1 e do Guia do Narrador 2.0 vêm a Cobra Bélica (LJ p23), o Robô do Engenheiro (LJ p146), a Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). A Cobra Bélica aparece duas vezes porque o Manual traz uma versão própria dela. Para um inimigo do zero, use “Novo inimigo” e escolha o ND: o site mostra os números da tabela do Guia (p124).</p></section>`;
 }
 /* ---------- combate ---------- */
@@ -2211,14 +2222,15 @@ function calcDoCombate() {
 function inimAct(a, b) {
   const id = b.dataset.id, a2 = inimLoad(), e = a2.itens[id];
   if (a === 'inimNovo') { const n = inimBlank(IN.escopo === 'todos' ? '' : ESC.camp); inimSalvar(n); IN.editar = n.id; IN.aberto = ''; setTimeout(() => { const x = document.querySelector(`[data-iid="${n.id}"][data-ini="n"]`); if (x) x.focus(); }, 0); }
-  else if (a === 'inimVer') { IN.aberto = IN.aberto === id ? '' : id; IN.editar = ''; }
+  else if (a === 'inimVer') { abreFicha(id); return; }
   else if (a === 'inimEdita') { IN.editar = IN.editar === id ? '' : id; IN.aberto = ''; }
-  else if (a === 'inimFecha') { IN.editar = ''; IN.aberto = id; if (e) inimSalvar(e, true); }
+  else if (a === 'inimFecha') { IN.editar = ''; if (e) inimSalvar(e, true); }
   else if (a === 'inimDup' && e) { const c = JSON.parse(JSON.stringify(e)); c.id = uid(); c.n = (e.n || 'Inimigo') + ' (cópia)'; inimSalvar(c); IN.editar = c.id; IN.aberto = ''; }
   else if (a === 'inimApaga') { armDel(b, 'Confirmar', () => { inimApagar(id); keepScroll(render); }); return; }
   else if (a === 'inimEscopo') IN.escopo = b.dataset.v;
   else if (a === 'bestTipo') IN.btipo = b.dataset.v;
-  else if (a === 'bestCopia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); IN.editar = ''; IN.aberto = c.id; ESC.aba = 'inimigos'; IN.escopo = 'camp'; escSave(); toast(bb.nome + ' copiado para os seus inimigos desta campanha. Pode editar à vontade.'); }
+  else if (a === 'bestVer') { abreFicha(id); return; }
+  else if (a === 'bestCopia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); IN.editar = ''; ESC.aba = 'inimigos'; IN.escopo = 'camp'; escSave(); toast(bb.nome + ' copiado para os seus inimigos desta campanha. Pode editar à vontade.'); }
   else if (a === 'inimIni') { const q = ($('#q-' + CSS.escape(id)) || {}).value; poeInimigo(id, q); }
   else if (a === 'inimItemAdd' && e) { (e[b.dataset.k] = e[b.dataset.k] || []).push({n: '', t: ''}); inimSalvar(e); setTimeout(() => { const L = document.querySelectorAll(`[data-iid="${id}"][data-ini^="${b.dataset.k}."][data-ini$=".n"]`); if (L.length) L[L.length - 1].focus(); }, 0); }
   else if (a === 'inimItemDel' && e) { e[b.dataset.k].splice(+b.dataset.i, 1); inimSalvar(e); }
@@ -2231,7 +2243,7 @@ function inimCampo(t, fim) {
   const e = inimLoad().itens[t.dataset.iid]; if (!e) return;
   let v = t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
   setP(e, t.dataset.ini, v); inimSalvar(e);
-  if (t.dataset.rn !== undefined) { const h = t.closest('.inim'); const nb = h && h.querySelector('.ihead>b'); if (nb) nb.textContent = v || 'Sem nome'; }
+  if (t.dataset.rn !== undefined) { const h = t.closest('.inim'); const nb = h && h.querySelector('.ihead b'); if (nb) nb.textContent = v || 'Sem nome'; }
   if (fim && (t.dataset.rc !== undefined || t.tagName === 'SELECT')) keepScroll(render);
 }
 /* ================= IMPORTAR E EXPORTAR INIMIGOS (JSON, .xlsx, .docx, .txt) ================= */
@@ -2411,6 +2423,113 @@ function vImportar() {
     ${IMP.msg ? `<p class="note" role="status" style="margin-top:6px">${esc(IMP.msg)}</p>` : ''}
     ${prev ? `<div class="implist">${prev}</div><button class="sm pri" data-act="impOk" style="margin-top:8px">Importar ${IMP.itens.filter(x => x.ok && !x.erros.length).length} inimigo(s)</button>` : ''}</div>`;
 }
+/* ================= FICHA COMPLETA DO INIMIGO (bloco detalhado, janela e rolagens) ================= */
+const ATR_NOME = {forca: 'FOR', destreza: 'DES', constituicao: 'CON', sabedoria: 'SAB', vontade: 'VON', presenca: 'PRE'};
+const fmtN = v => num(v).toLocaleString('pt-BR');
+// "Golpe (Técnica de Combate – 4º Grau | Custo: 6 PP | 5/dia)" -> nome + etiquetas
+function partesNome(n) {
+  const m = String(n || '').match(/^(.*?)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/);
+  if (!m || !/Técnica|Custo|Recarga|\/dia|Ações Lendárias|Ação/i.test(m[2])) return {nome: n || '', tags: []};
+  return {nome: m[1], tags: m[2].split('|').map(s => s.trim()).filter(Boolean)};
+}
+// lê o texto de uma ação: ataque, alcance, dano, CD, área
+function lerAcao(t) {
+  t = String(t || '');
+  const r = {};
+  const a = t.match(/([+\-−]\d+)\s*para atingir/i); if (a) r.atk = +a[1].replace('−', '-');
+  if (/Ataque\s+Corpo a Corpo(?: com Arma)?:/i.test(t)) r.tipo = 'Corpo a corpo'; else if (/Ataque\s+(?:com Arma\s+)?(?:à|a) Distância(?: com Arma)?:/i.test(t)) r.tipo = 'À distância';
+  const al = t.match(/alcance (?:de )?([\d,]+ metros?)/i); if (al && r.tipo) r.alc = al[1];
+  const di = t.match(/distância ([\d,\/]+ (?:metros?|m))/i); if (di) r.dist = di[1];
+  const alvo = t.match(/\b(um alvo|uma criatura|até \w+ (?:alvos|criaturas)|\w+ alvos)\b/i); if (alvo && r.tipo) r.alvo = alvo[1];
+  const ar = t.match(/Efeito em área,?\s*alcance de ([^.]+?)(?:\.|$)/i); if (ar) r.area = ar[1].trim();
+  r.danos = [...t.matchAll(/(\d+)\s*\((\d+d\d+(?:\s*[+\-]\s*\d+)?)\)\s*(?:pontos\s+)?(?:de\s+dano\s+)?(?:de\s+)?([A-ZÀ-Ú][a-zà-ú]+(?:\s+ou\s+[A-ZÀ-Ú][a-zà-ú]+|,\s*[A-ZÀ-Ú][a-zà-ú]+)*)?/g)]
+    .map(m => ({med: +m[1], dados: m[2].replace(/\s+/g, ''), tipo: m[3] && !/^(Toda|Se|Até|Em|Ao|O|A|Uma|Um)$/.test(m[3]) ? m[3] : ''}));
+  r.cds = [...t.matchAll(/Salvaguarda de ([A-Za-zÀ-ú]+)(?: com [A-Za-zÀ-ú]+)? CD (\d+)/gi)].map(m => ({atr: m[1], cd: +m[2]}));
+  const esc2 = t.match(/CD (\d+) para escapar/i); if (esc2) r.escapar = +esc2[1];
+  return r;
+}
+const linhasAcao = t => esc(t || '').replace(/(^|\n)(Acerto|Efeito|Dano|Falha|Sucesso):/g, '$1<b>$2:</b>').replace(/\n/g, '<br>');
+function rolarDados(expr) {
+  const m = String(expr).replace(/\s+/g, '').match(/^(\d+)d(\d+)([+\-]\d+)?$/); if (!m) return null;
+  const q = Math.min(200, +m[1]), d = +m[2], b = +(m[3] || 0); const rs = Array.from({length: q}, () => 1 + Math.floor(Math.random() * d));
+  return {total: rs.reduce((a, x) => a + x, 0) + b, rs, b};
+}
+function cartaoAcao(x, secao, iid) {
+  const {nome, tags} = partesNome(x.n), r = lerAcao(x.t), id = 'r' + Math.random().toString(36).slice(2, 8);
+  const chips = [];
+  if (r.atk !== undefined) chips.push(`<span class="chip">${sg(r.atk)} para atingir</span>`);
+  if (r.tipo) chips.push(`<span class="chip plain">${esc([r.tipo, r.alc || r.dist, r.alvo].filter(Boolean).join(' · '))}</span>`);
+  if (r.area) chips.push(`<span class="chip plain">Área: ${esc(r.area)}</span>`);
+  r.danos.forEach((d, k) => chips.push(`<span class="chip dano">${k ? '+ ' : ''}${d.med} (${esc(d.dados)})${d.tipo ? ' ' + esc(d.tipo) : ''}</span>`));
+  r.cds.forEach(c => chips.push(`<span class="chip cd">CD ${c.cd} ${esc(c.atr)}</span>`));
+  if (r.escapar) chips.push(`<span class="chip cd">escapar CD ${r.escapar}</span>`);
+  const roll = (r.atk !== undefined ? `<button class="sm ghost" data-roll="atk" data-crit="1" data-v="${r.atk}" data-out="${id}" data-l="${esc(nome)}">Rolar ataque</button>` : '') +
+    r.danos.map((d, k) => `<button class="sm ghost" data-roll="dano" data-v="${esc(d.dados)}" data-out="${id}" data-l="${esc(nome)}${d.tipo ? ' (' + esc(d.tipo) + ')' : ''}">Rolar ${esc(d.dados)}</button>`).join('');
+  return `<div class="acao ${secao}"><div class="acao-h"><b>${esc(nome) || '<i>regra</i>'}</b>${tags.map(t => `<span class="tag ${/Custo/.test(t) ? 'red' : /Recarga|dia/.test(t) ? 'ind' : ''}">${esc(t)}</span>`).join('')}</div>
+    ${chips.length ? `<div class="chips acao-c">${chips.join('')}</div>` : ''}<p>${linhasAcao(x.t)}</p>
+    ${roll ? `<div class="row acao-r">${roll}<output id="${id}" class="rollout" aria-live="polite"></output></div>` : ''}</div>`;
+}
+// bloco completo, igual em todo lugar (lista, combate e janela)
+function blocoInim(e, best) {
+  const nome = best ? e.nome : e.n, org = best ? e : e.origem;
+  const prof = e.prof === '' || e.prof == null ? null : num(String(e.prof).replace('+', ''));
+  const xp = e.xp ?? (e.nd !== '' && e.nd != null ? xpDoND(e.nd) : null);
+  const temAtr = Object.keys(e.atr || {}).length;
+  const car = e.carac || [], achar = re => car.find(x => re.test(x.n));
+  const salvTxt = (achar(/^Salvaguarda/) || {}).t || '', salv = {};
+  salvTxt.split(',').forEach(p => { const m = p.trim().match(/^(\S+)\s*([+\-−]\d+)/); if (m && ATR_NOME[normK(m[1])]) salv[ATR_NOME[normK(m[1])]] = +m[2].replace('−', '-'); });
+  const sentidos = (achar(/^Sentidos/) || {}).t || '', pas = (sentidos.match(/Percep[cç][aã]o [Pp]assiva\s*(\d+)/) || [])[1];
+  const pericias = ((achar(/^Per[ií]cia/) || {}).t || '').replace(/\.$/, '').split(/,\s*/).filter(Boolean);
+  const outrasCar = car.filter(x => !/^(Salvaguarda|Sentidos|Per[ií]cia|Tamanho|Categoria de Tamanho)/.test(x.n));
+  const ini = temAtr ? modA(e.atr.DES) : null;
+  const est = (l, v, s) => v === null || v === undefined || v === '' ? '' : `<div class="est"><small>${l}</small><b>${v}</b>${s ? `<span>${s}</span>` : ''}</div>`;
+  const pvMed = (() => { const m = String(e.pvDados || '').replace(/\s/g, '').match(/^(\d+)d(\d+)([+\-]\d+)?$/); return m ? Math.floor(+m[1] * (+m[2] + 1) / 2) + +(m[3] || 0) : null; })();
+  const secs = SECOES_INIM.slice(1).filter(([k]) => (e[k] || []).length);
+  return `<div class="bloco">
+    <div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho, e.grupo].filter(Boolean).join(' · '))}${org && org.p ? ` · ${LIVROS[org.livro] || ''} ${pg(org.p)}` : ''}${(org && org.livro === 'mi') ? ' <span class="tag">playtest</span>' : ''}</div>
+    <div class="ests">${est('ND', e.nd !== '' && e.nd != null ? esc(e.nd) : null, xp != null ? fmtN(xp) + ' XP' : '')}${est('CR', e.cr !== '' && e.cr != null ? esc(e.cr) : null)}
+      ${est('PV', e.pv !== '' && e.pv != null ? fmtN(e.pv) : null, e.pvDados ? esc(e.pvDados) + (pvMed !== null && pvMed !== num(e.pv) ? ` (média ${pvMed})` : '') : '')}${est('PP', num(e.pp) ? num(e.pp) : null)}
+      ${est('Prof.', prof !== null ? sg(prof) : null)}${est('CD', num(e.cd) ? num(e.cd) : null, 'das técnicas')}${est('Iniciativa', ini !== null ? sg(ini) : null, 'd20 + DES')}
+      ${est('Percepção passiva', pas || null)}</div>
+    ${e.desl || e.outrosDesl ? `<p class="bdesl"><b>Deslocamento:</b> ${esc([e.desl, e.outrosDesl].filter(Boolean).join(', '))}</p>` : ''}
+    ${temAtr ? `<table class="tatr"><tr><th></th>${ATR.map(a => `<th>${a}</th>`).join('')}</tr>
+      <tr><th>Valor</th>${ATR.map(a => `<td><b>${num(e.atr[a])}</b></td>`).join('')}</tr>
+      <tr><th>Mod.</th>${ATR.map(a => `<td>${sg(modA(e.atr[a]))}</td>`).join('')}</tr>
+      <tr><th>Salvag.</th>${ATR.map(a => `<td class="${salv[a] !== undefined ? 'prof' : ''}"><button class="lnk" data-roll="atk" data-v="${salv[a] ?? modA(e.atr[a])}" data-l="Salvaguarda de ${ATRN[a]}" title="Rolar salvaguarda">${sg(salv[a] ?? modA(e.atr[a]))}</button></td>`).join('')}</tr></table>
+      ${Object.keys(salv).length ? '<p class="note">Salvaguardas destacadas: proficientes (texto do livro). As outras usam só o modificador.</p>' : ''}` : ''}
+    ${pericias.length ? `<p><b>Perícias:</b> ${pericias.map(p => { const m = p.match(/^(.*?)\s*([+\-−]\d+)$/); return m ? `<button class="chip plain lnkchip" data-roll="atk" data-v="${+m[2].replace('−', '-')}" data-l="${esc(m[1])}" title="Rolar">${esc(p)}</button>` : `<span class="chip plain">${esc(p)}</span>`; }).join(' ')}</p>` : ''}
+    ${sentidos ? `<p><b>Sentidos:</b> ${esc(sentidos)}</p>` : ''}
+    ${outrasCar.map(x => `<p><b>${esc(x.n)}:</b> ${txt(x.t)}</p>`).join('')}
+    ${secs.map(([k, t]) => `<h4>${t}</h4><div class="acoes">${e[k].map(x => cartaoAcao(x, k)).join('')}</div>`).join('')}
+    ${e.notas ? `<h4>Notas do Narrador</h4><p>${txt(e.notas)}</p>` : ''}
+    <p class="note rollnote">Rolagens aqui são só para consulta rápida: não gastam PP nem mexem no PV.</p></div>`;
+}
+/* ---------- janela ---------- */
+function abreFicha(id) {
+  const e = inimAchar(id); if (!e) return; const best = !inimLoad().itens[id];
+  const d = $('#dlgInim');
+  d.innerHTML = `<div class="dlgtop"><h2>${esc((best ? e.nome : e.n) || 'Sem nome')}</h2><button class="sm ghost" data-fecha aria-label="Fechar ficha">Fechar</button></div>
+    ${blocoInim(e, best)}
+    <div class="row" style="margin-top:10px;align-items:end;gap:6px"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="dlgQtd" aria-label="Quantidade"></label>
+      <button class="sm pri" data-dlg="ini" data-id="${esc(id)}">Pôr no combate</button>
+      ${best ? `<button class="sm ghost" data-dlg="copia" data-id="${esc(id)}">Copiar para meus inimigos</button>` : `<button class="sm ghost" data-dlg="edita" data-id="${esc(id)}">Editar</button>`}</div>`;
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+function rolarDe(b) {
+  const out = b.dataset.out ? document.getElementById(b.dataset.out) : null; let msg;
+  if (b.dataset.roll === 'atk') { const d = 1 + Math.floor(Math.random() * 20), v = +b.dataset.v; msg = `${b.dataset.l}: d20 (${d}) ${sg(v)} = ${d + v}${b.dataset.crit && d === 20 ? ' · CRÍTICO' : b.dataset.crit && d === 1 ? ' · falha crítica' : ''}`; }
+  else { const r = rolarDados(b.dataset.v); if (!r) return; msg = `${b.dataset.l}: ${r.rs.length <= 12 ? '[' + r.rs.join(', ') + ']' : r.rs.length + ' dados'}${r.b ? ' ' + sg(r.b) : ''} = ${r.total}`; }
+  if (out) out.textContent = msg; toast(msg);
+}
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-roll]'); if (r) { e.preventDefault(); rolarDe(r); return; }
+  const d = $('#dlgInim'); if (!d || !d.contains(e.target)) return;
+  if (e.target === d || e.target.closest('[data-fecha]')) { d.close(); return; }
+  const b = e.target.closest('[data-dlg]'); if (!b) return; const id = b.dataset.id;
+  if (b.dataset.dlg === 'ini') { poeInimigo(id, ($('#dlgQtd') || {}).value); d.close(); keepScroll(render); }
+  else if (b.dataset.dlg === 'copia') { const bb = bestiario().find(x => x.id === id); if (!bb) return; const c = inimDoBest(bb, ESC.camp); inimSalvar(c); ESC.aba = 'inimigos'; IN.escopo = 'camp'; IN.aberto = c.id; escSave(); d.close(); toast(bb.nome + ' copiado para os seus inimigos.'); keepScroll(render); }
+  else if (b.dataset.dlg === 'edita') { IN.editar = id; IN.aberto = ''; ESC.aba = 'inimigos'; escSave(); d.close(); render(); setTimeout(() => { const x = document.querySelector(`[data-iid="${CSS.escape(id)}"][data-ini="n"]`); if (x) x.scrollIntoView({block: 'center'}); }, 50); }
+});
 /* ================= EVENTOS ================= */
 const main = $('#main');
 const setEsc = (p, v) => { setP(ESC, p, v); escSave(); };

@@ -319,3 +319,24 @@ tr.fichaini>td{background:color-mix(in srgb,var(--red) 6%,transparent)}
 .implist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:460px;overflow:auto}
 .impi{border:1px solid var(--line);border-left:4px solid var(--ind);border-radius:8px;padding:6px 8px}.impi.ruim{border-left-color:var(--red)}.impi p{margin:2px 0 0 26px}
 a.btnlink{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 9px;min-height:32px;font-size:14px;color:inherit;text-decoration:none;background:var(--paper)}
+/* ficha completa do inimigo */
+dialog.dlgficha{width:min(920px,96vw);max-width:none;max-height:92vh;overflow:auto;padding:16px 18px}
+.dlgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--paper);padding:6px 0;z-index:2;border-bottom:2px solid var(--red)}
+.dlgtop h2{margin:0}
+.ests{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin:8px 0}
+.est{border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column}
+.est small{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.est b{font-size:20px;line-height:1.15}.est span{font-size:12px;color:var(--mute)}
+.tatr{border-collapse:collapse;margin:6px 0;width:100%;max-width:560px;text-align:center}
+.tatr th,.tatr td{border:1px solid var(--line);padding:3px 4px}.tatr th{font-size:12px;color:var(--mute)}.tatr td.prof{background:color-mix(in srgb,var(--red) 12%,transparent);font-weight:700}
+button.lnk{border:0;background:none;padding:0;min-height:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted}
+button.nomebtn{text-decoration:none}button.nomebtn:hover b{text-decoration:underline}
+.lnkchip{cursor:pointer;min-height:0}
+.acoes{display:flex;flex-direction:column;gap:6px}
+.acao{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:6px 9px}
+.acao.aspectos{border-left-color:var(--ind)}.acao.reacoes{border-left-color:#8a5a00}.acao.bonus{border-left-color:#2f7d4f}.acao.poderosas{border-left-color:#7a1d1d;background:color-mix(in srgb,var(--red) 4%,transparent)}.acao.lendarias{border-left-color:#c9a227}
+.acao-h{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}.acao-h b{font-size:15px}
+.acao-c{margin:4px 0}.acao p{margin:4px 0}
+.chip.dano{background:color-mix(in srgb,var(--red) 14%,transparent);color:inherit;border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.chip.cd{background:transparent;color:inherit;border-style:dashed}
+.acao-r{gap:6px;align-items:center}.rollout{font-weight:700;font-size:14px}
+.chips.resumo{margin-top:2px}
