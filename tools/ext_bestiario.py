@@ -1,4 +1,5 @@
-"""Bestiário: as fichas de inimigo que existem de verdade no LJ 2.1 e no Guia do Narrador 2.0.
+"""Bestiário: as fichas de inimigo que existem de verdade no LJ 2.1, no Guia do Narrador 2.0 e no Manual dos Inimigos
+(Prévia 2.0, playtest de 13/04/2026; leitor manual_inimigos no fim deste arquivo).
 
 Os dois livros têm poucas fichas completas (o grosso fica no Manual dos Inimigos, que não está no projeto):
   LJ p23  Cobra Bélica          LJ p146 Robô (do Engenheiro)       GN p91 Planta Carnívora Diabólica
@@ -26,7 +27,7 @@ def _num(s):
 
 def _nome_item(s):
     """'Nome (pode ter: dois-pontos entre parênteses): texto' -> (nome, texto) ou None."""
-    if not re.match(r'^[A-ZÀ-Ü]', s):
+    if not re.match(r'^[“"A-ZÀ-Ü]', s):
         return None
     d = 0
     for k, ch in enumerate(s[:140]):
@@ -39,8 +40,9 @@ def _nome_item(s):
     return None
 
 
-def _itens(linhas):
-    """Junta 'Nome: texto' com as linhas de continuação. 'Acerto:'/'Efeito:' continuam o item anterior."""
+def _itens(linhas, livre=False):
+    """Junta 'Nome: texto' com as linhas de continuação. 'Acerto:'/'Efeito:' continuam o item anterior.
+    livre=True: texto antes do primeiro 'Nome:' vira um item sem nome (introdução das Ações Lendárias)."""
     out = []
     for l in linhas:
         s = re.sub(r'\s{5,}\d{1,3}\s*$', '', l).strip()  # número de página no fim da linha
@@ -51,6 +53,8 @@ def _itens(linhas):
             out.append({'n': m[0], 't': m[1]})
         elif out:
             out[-1]['t'] = (out[-1]['t'] + ('\n' if re.match(r'^(Acerto|Efeito):', s) else ' ') + s).strip()
+        elif livre:
+            out.append({'n': '', 't': s})
     for x in out:
         x['t'] = re.sub(r'(\w)- (\w)', r'\1\2', re.sub(r'[ \t]+', ' ', x['t']))
         x['t'] = re.sub(r' (Acerto|Efeito):', r'\n\1:', x['t'])
@@ -163,3 +167,99 @@ def bestiario(LT, GT):
     return [criatura(LT, 23, 'COBRA BÉLICA', 'Cobra Bélica', 'lj'),
             criatura(LT, 146, 'ROBÔ', 'Robô', 'lj'),
             criatura(GT, 91, 'Planta Carnívora Diabólica', 'Planta Carnívora Diabólica', 'gn')] + objetos_cerco(GT, 119, 120)
+
+
+# ---------------- Manual dos Inimigos (Prévia 2.0, playtest) ----------------
+# O layout é uma tabela: a coluna da esquerda (retângulos) diz a seção; o texto à direita é o conteúdo.
+# Por isso este leitor usa o pdfplumber direto no PDF, e não o texto do pdftotext.
+SEC_MI = {'Características': 'carac', 'Aspectos': 'aspectos', 'Ações': 'acoes', 'Ações Bônus': 'bonus', 'Reações': 'reacoes',
+          'Ações Poderosas': 'poderosas', 'Ações Poderosa': 'poderosas', 'Ações Lendárias': 'lendarias'}
+GRUPOS_MI = [(2, 'Marinheiros'), (13, 'Pacifistas'), (16, 'Cipher Pol'), (20, 'Piratas'), (31, 'Animais')]
+
+
+def _linhas_w(ws, tol=3):
+    ws = sorted(ws, key=lambda w: (round(w['top']), w['x0'])); out = []
+    for w in ws:
+        if out and abs(out[-1][0]['top'] - w['top']) <= tol:
+            out[-1].append(w)
+        else:
+            out.append([w])
+    return [' '.join(x['text'] for x in sorted(l, key=lambda w: w['x0'])) for l in out]
+
+
+def _slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', s.lower().translate(str.maketrans('áâãàéêíóôõúüç', 'aaaaeeiooouuc'))).strip('-')
+
+
+def _titulo_mi(t):
+    t = t.strip()
+    peq = {'de', 'da', 'do', 'das', 'dos', 'e', 'em'}
+    out = []
+    for i, w in enumerate(t.lower().split(' ')):
+        if i and w in peq:
+            out.append(w)
+        elif re.fullmatch(r'(px|ii|iii|iv)', w):
+            out.append(w.upper())
+        else:
+            out.append('-'.join(x[:1].upper() + x[1:] for x in w.split('-')))
+    return ' '.join(out).replace('Mark Iii', 'Mark III')
+
+
+def manual_inimigos(caminho):
+    import pdfplumber
+    pdf = pdfplumber.open(caminho)
+    blocos = []
+    for pn, p in enumerate(pdf.pages, 1):
+        ws = [w for w in p.extract_words() if not (w['text'] == str(pn) and w['x0'] > 500)]  # tira o número da página
+        nds = [w for i, w in enumerate(ws) if w['text'].upper() == 'NÍVEL' and i + 2 < len(ws) and ws[i + 2]['text'].upper().startswith('DESAFIO')]
+        fors = [w for w in ws if w['text'] == 'FOR']
+        for nd in nds:
+            tl = [l for l in _linhas_w([w for w in ws if nd['top'] - 40 < w['top'] < nd['top'] - 3]) if not re.fullmatch(r'\d{1,3}', l.strip())]
+            f = min([w for w in fors if w['top'] > nd['top']], key=lambda w: w['top'])
+            hdr = ' '.join(_linhas_w([w for w in ws if nd['top'] - 2 <= w['top'] < f['top'] - 2]))
+            cab = _linhas_w([w for w in ws if abs(w['top'] - f['top']) < 3])[0].split()
+            atr = ' '.join(_linhas_w([w for w in ws if f['top'] + 4 < w['top'] < f['top'] + 22]))
+            blocos.append({'p': pn, 'y': nd['top'], 'titulo': tl[-1], 'hdr': hdr, 'cab': cab, 'atr': atr, 'secs': []})
+        vistos, rows = set(), []
+        for r in p.rects:
+            if 69 < r['x0'] < 75 and 40 < r['width'] < 110 and r['height'] > 8:
+                k = (round(r['top']), round(r['bottom']))
+                if k not in vistos:
+                    vistos.add(k); rows.append(r)
+        for r in sorted(rows, key=lambda r: r['top']):
+            lab = ' '.join(_linhas_w([w for w in ws if w['x0'] >= r['x0'] - 1 and w['x1'] <= r['x1'] + 1 and r['top'] - 1 <= w['top'] <= r['bottom']]))
+            if lab.startswith('FOR') or lab not in SEC_MI:
+                continue
+            cont = _linhas_w([w for w in ws if w['x0'] > r['x1'] and r['top'] - 1 <= w['top'] <= r['bottom'] - 2])
+            dono = [b for b in blocos if b['p'] == pn and b['y'] < r['top']] or blocos[-1:]
+            dono[-1]['secs'].append((SEC_MI[lab], cont))
+    out = []
+    for b in blocos:
+        h = b['hdr']
+        g = lambda rx: (re.search(rx, h, re.I) or [None, None])[1]
+        grupo = [n for p0, n in GRUPOS_MI if b['p'] >= p0][-1]
+        nome = _titulo_mi(b['titulo'])
+        c = {'id': 'mi-' + _slug(nome), 'nome': nome, 'livro': 'mi', 'p': b['p'], 'tipo': 'criatura', 'grupo': grupo,
+             'nd': g(r'Nível de Desafio:\s*([\d/]+)'), 'xp': _num(g(r'Experiência:\s*([\d\.]+)')),
+             'cr': _num(g(r'Classe de Resistência:\s*(\d+)')), 'pv': _num(g(r'Pontos de Vida:\s*([\d\.]+)')),
+             'pvDados': g(r'Pontos de Vida:\s*[\d\.]+\s*\(([^)]+)\)'), 'pp': _num(g(r'Pontos de Poder:\s*(\d+)')),
+             'prof': g(r'Proficiência:\s*([+\-]\d+)'), 'cd': _num(g(r'Classe de Dificuldade:\s*(\d+)')),
+             'desl': g(r'Deslocamento:\s*([\d,]+ metros)'), 'tamanho': None,
+             'outrosDesl': ', '.join(f'{k} {v}' for k in ('Nado', 'Voo', 'Escalada', 'Escavação') for v in [g(k + r':\s*([\d,]+ metros)')] if v),
+             'atr': {k: int(v) for k, v in zip(b['cab'], re.findall(r'(\d+)\s*\([+\-−]?\d+\)', b['atr']))}}
+        for k in ('carac', 'aspectos', 'bonus', 'acoes', 'reacoes', 'poderosas', 'lendarias'):
+            c[k] = []
+        for k, linhas in b['secs']:
+            its = _itens(linhas, livre=True)
+            c[k].extend(its)
+        tam = next((x['t'].rstrip('.') for x in c['carac'] if x['n'] in ('Tamanho', 'Categoria de Tamanho')), None)
+        c['tamanho'] = tam
+        out.append(c)
+    # nomes repetidos (ex.: duas variantes com o mesmo título): numera
+    vis = {}
+    for c in out:
+        if c['id'] in vis:
+            vis[c['id']] += 1; c['id'] += '-' + str(vis[c['id']])
+        else:
+            vis[c['id']] = 1
+    return out

@@ -69,7 +69,7 @@ function vCamp() {
     ${campMsg && !cur ? `<p class="note">${esc(campMsg)}</p>` : ''}</section>`;
   if (!cur) return `<div class="grid">${top}</div>`;
   const aba = ['inimigos', 'bestiario'].includes(ESC.aba) ? ESC.aba : 'escudo';
-  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário do livro (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
   if (aba === 'inimigos') return `<div class="grid escudo">${top}${tabs}${vInimigos()}</div>`;
   if (aba === 'bestiario') return `<div class="grid escudo">${top}${tabs}${vBestiario()}</div>`;
   const L = ESC.lista.slice().sort((a, b) => num(b.v) - num(a.v));
@@ -88,7 +88,7 @@ function vCamp() {
     <div class="row" style="margin-top:8px;align-items:end">
       <label style="flex:1 1 220px">Pôr inimigo<select id="escPoeInim"><option value="">— escolha —</option>
         ${[['Desta campanha', inimigos()], ['Todas as campanhas', inimGerais()]].filter(([, L]) => L.length).map(([g, L]) => `<optgroup label="${g}">${L.map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${esc(e.cr)})</option>`).join('')}</optgroup>`).join('')}
-        <optgroup label="Bestiário do livro">${bestiario().map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup></select></label>
+        ${GRUPOS_BEST.map(g => `<optgroup label="Bestiário: ${g}">${bestiario().filter(e => grupoBest(e) === g).map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${e.nd ? 'ND ' + e.nd + ', ' : ''}PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="escPoeQtd" aria-label="Quantidade"></label>
       <button class="sm ghost" data-act="escAdd">+ Linha livre</button>
       <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>

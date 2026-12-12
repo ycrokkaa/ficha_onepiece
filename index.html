@@ -1960,7 +1960,7 @@ function vCamp() {
     ${campMsg && !cur ? `<p class="note">${esc(campMsg)}</p>` : ''}</section>`;
   if (!cur) return `<div class="grid">${top}</div>`;
   const aba = ['inimigos', 'bestiario'].includes(ESC.aba) ? ESC.aba : 'escudo';
-  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário do livro (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="row c12" role="tablist" style="gap:6px">${[['escudo', 'Escudo e combate'], ['inimigos', `Inimigos (${inimigos().length + inimGerais().length})`], ['bestiario', `Bestiário (${bestiario().length})`]].map(([k, l]) => `<button class="sm ${aba === k ? 'pri' : 'ghost'}" role="tab" aria-selected="${aba === k}" data-act="escAba" data-v="${k}">${l}</button>`).join('')}</div>`;
   if (aba === 'inimigos') return `<div class="grid escudo">${top}${tabs}${vInimigos()}</div>`;
   if (aba === 'bestiario') return `<div class="grid escudo">${top}${tabs}${vBestiario()}</div>`;
   const L = ESC.lista.slice().sort((a, b) => num(b.v) - num(a.v));
@@ -1979,7 +1979,7 @@ function vCamp() {
     <div class="row" style="margin-top:8px;align-items:end">
       <label style="flex:1 1 220px">Pôr inimigo<select id="escPoeInim"><option value="">— escolha —</option>
         ${[['Desta campanha', inimigos()], ['Todas as campanhas', inimGerais()]].filter(([, L]) => L.length).map(([g, L]) => `<optgroup label="${g}">${L.map(e => `<option value="${esc(e.id)}">${esc(e.n || 'Sem nome')} (PV ${num(e.pv)}, CR ${esc(e.cr)})</option>`).join('')}</optgroup>`).join('')}
-        <optgroup label="Bestiário do livro">${bestiario().map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup></select></label>
+        ${GRUPOS_BEST.map(g => `<optgroup label="Bestiário: ${g}">${bestiario().filter(e => grupoBest(e) === g).map(e => `<option value="${esc(e.id)}">${esc(e.nome)} (${e.nd ? 'ND ' + e.nd + ', ' : ''}PV ${num(e.pv)}, CR ${e.cr})</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="escPoeQtd" aria-label="Quantidade"></label>
       <button class="sm ghost" data-act="escAdd">+ Linha livre</button>
       <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>
@@ -2017,7 +2017,10 @@ const IKEY = 'op-inimigos-v1';
 const IN = {aberto: '', editar: '', escopo: 'camp', q: '', bq: '', btipo: '', msg: ''};
 let INIM_TAB = null; // o banco tem a tabela "inimigos"? (null = ainda não sei)
 const inimTimers = {};
-const SECOES_INIM = [['carac', 'Características', 'ex.: Salvaguarda', 'Característica'], ['aspectos', 'Aspectos', 'ex.: Agarrador', 'Aspecto'], ['acoes', 'Ações', 'ex.: Mordida', 'Ação'], ['poderosas', 'Ações Poderosas', 'ex.: Soco Biônico (Técnica de Combate – 4º Grau | Custo: 7 PP)', 'Ação Poderosa'], ['reacoes', 'Reações', 'ex.: Aparar', 'Reação']];
+const SECOES_INIM = [['carac', 'Características', 'ex.: Salvaguarda', 'Característica'], ['aspectos', 'Aspectos', 'ex.: Agarrador', 'Aspecto'], ['acoes', 'Ações', 'ex.: Mordida', 'Ação'], ['bonus', 'Ações Bônus', 'ex.: Avanço de Território', 'Ação Bônus'], ['reacoes', 'Reações', 'ex.: Redirecionar Ataque', 'Reação'], ['poderosas', 'Ações Poderosas', 'ex.: Golpe Poderoso (Técnica de Combate – 1º Grau | Custo: 1 PP)', 'Ação Poderosa'], ['lendarias', 'Ações Lendárias', 'ex.: Movimento', 'Ação Lendária']];
+const LIVROS = {lj: 'Livro do Jogador', gn: 'Guia do Narrador', mi: 'Manual dos Inimigos (prévia/playtest)'};
+const grupoBest = b => b.grupo || (b.tipo === 'objeto' ? 'Armas de cerco' : 'Livro e Guia');
+const GRUPOS_BEST = ['Marinheiros', 'Pacifistas', 'Cipher Pol', 'Piratas', 'Animais', 'Livro e Guia', 'Armas de cerco'];
 const modA = v => Math.floor((num(v) - 10) / 2);
 function inimLoad() { try { const a = JSON.parse(localStorage.getItem(IKEY) || '{}'); a.itens = a.itens || {}; a.apagados = a.apagados || {}; return a; } catch (e) { return {itens: {}, apagados: {}}; } }
 function inimStore(a) { try { localStorage.setItem(IKEY, JSON.stringify(a)); return true; } catch (e) { toast('O armazenamento do navegador está cheio: o inimigo não foi salvo aqui.'); return false; } }
@@ -2030,14 +2033,14 @@ const xpDoND = nd => (DATA.narrador.xpPorND.linhas.find(x => String(x.nd) === St
 const statsND = nd => (DATA.narrador.statsPorND ? DATA.narrador.statsPorND.linhas : []).find(x => String(x.nd) === String(nd));
 function inimBlank(campId) {
   return {id: uid(), n: '', campId: campId || '', tipo: 'criatura', nd: '1', cr: 14, pv: 40, pvDados: '', pp: '', prof: 2, cd: 13, desl: '9 metros', outrosDesl: '', tamanho: 'Médio',
-    atr: Object.fromEntries(ATR.map(a => [a, 10])), carac: [], aspectos: [], acoes: [], poderosas: [], reacoes: [], notas: '', origem: null, updated: Date.now()};
+    atr: Object.fromEntries(ATR.map(a => [a, 10])), carac: [], aspectos: [], acoes: [], bonus: [], reacoes: [], poderosas: [], lendarias: [], notas: '', origem: null, updated: Date.now()};
 }
 // cópia editável de uma ficha do bestiário
 function inimDoBest(b, campId) {
   const e = inimBlank(campId), c = JSON.parse(JSON.stringify(b));
   Object.assign(e, {n: c.nome, tipo: c.tipo, nd: c.nd || '', cr: c.cr ?? '', pv: c.pv ?? '', pvDados: c.pvDados || '', pp: c.pp ?? '', prof: c.prof ? num(String(c.prof).replace('+', '')) : '', cd: c.cd ?? '',
     desl: c.desl || '', outrosDesl: c.outrosDesl || '', tamanho: c.tamanho || '', atr: Object.keys(c.atr || {}).length ? c.atr : {},
-    carac: c.carac || [], aspectos: c.aspectos || [], acoes: c.acoes || [], poderosas: c.poderosas || [], reacoes: c.reacoes || [], origem: {id: c.id, nome: c.nome, livro: c.livro, p: c.p}});
+    carac: c.carac || [], aspectos: c.aspectos || [], acoes: c.acoes || [], bonus: c.bonus || [], reacoes: c.reacoes || [], poderosas: c.poderosas || [], lendarias: c.lendarias || [], origem: {id: c.id, nome: c.nome, livro: c.livro, p: c.p}});
   return e;
 }
 // a lista simples da versão anterior (ESC.inimigos, por campanha) vira fichas
@@ -2104,11 +2107,11 @@ function blocoInim(e, best) {
     num(e.pp) ? `<span>PP <b>${num(e.pp)}</b></span>` : '', prof ? `<span>Prof. <b>${prof}</b></span>` : '', num(e.cd) ? `<span>CD <b>${num(e.cd)}</b></span>` : '',
     e.desl ? `<span>Desl. <b>${esc(e.desl)}</b>${e.outrosDesl ? ', ' + esc(e.outrosDesl) : ''}</span>` : ''].filter(Boolean).join('');
   const atr = Object.keys(e.atr || {}).length ? `<div class="batr">${ATR.map(a => `<div><small>${a}</small><b>${num((e.atr || {})[a])}</b><span>${sg(modA((e.atr || {})[a]))}</span></div>`).join('')}</div>` : '';
-  const sec = (k, t) => (e[k] || []).length ? `<h4>${t}</h4>${e[k].map(x => `<p><b>${esc(x.n)}.</b> ${txt(x.t)}</p>`).join('')}` : '';
-  return `<div class="bloco"><div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho].filter(Boolean).join(' · '))}${org && org.p ? ` · ${org.livro === 'gn' ? 'Guia do Narrador' : 'Livro do Jogador'} ${pg(org.p)}` : ''}</div>
+  const sec = (k, t) => (e[k] || []).length ? `<h4>${t}</h4>${e[k].map(x => `<p>${x.n ? `<b>${esc(x.n)}.</b> ` : ''}${txt(x.t)}</p>`).join('')}` : '';
+  return `<div class="bloco"><div class="bmeta">${esc([e.tipo === 'objeto' ? 'Objeto' : 'Criatura', e.tamanho].filter(Boolean).join(' · '))}${org && org.p ? ` · ${LIVROS[org.livro] || ''} ${pg(org.p)}` : ''}</div>
     <div class="blin">${linha}</div>${atr}
     ${(e.carac || []).length ? `<div class="bcar">${e.carac.map(x => `<p><b>${esc(x.n)}:</b> ${txt(x.t)}</p>`).join('')}</div>` : ''}
-    ${sec('aspectos', 'Aspectos')}${sec('acoes', 'Ações')}${sec('poderosas', 'Ações Poderosas')}${sec('reacoes', 'Reações')}
+    ${SECOES_INIM.slice(1).map(([k, t]) => sec(k, t)).join('')}
     ${e.notas ? `<h4>Notas do Narrador</h4><p>${txt(e.notas)}</p>` : ''}</div>`;
 }
 /* ---------- editor ---------- */
@@ -2172,14 +2175,14 @@ function vInimigos() {
 }
 function vBestiario() {
   const q = IN.bq.trim().toLowerCase();
-  const L = bestiario().filter(b => (!IN.btipo || b.tipo === IN.btipo) && (!q || b.nome.toLowerCase().includes(q)));
+  const L = bestiario().filter(b => (!IN.btipo || grupoBest(b) === IN.btipo) && (!q || b.nome.toLowerCase().includes(q)));
   return `<section class="p c12"><h2>Bestiário <small>fichas que estão nos livros</small></h2>
     <div class="row" style="align-items:end"><label style="flex:1 1 200px">Procurar<input id="bestQ" value="${esc(IN.bq)}" placeholder="nome"></label>
-      <div class="row" role="group" aria-label="Tipo" style="gap:4px">${[['', 'Tudo'], ['criatura', 'Criaturas'], ['objeto', 'Armas de cerco']].map(([k, l]) => `<button class="sm ${IN.btipo === k ? 'pri' : 'ghost'}" data-act="bestTipo" data-v="${k}" aria-pressed="${IN.btipo === k}">${l}</button>`).join('')}</div></div>
-    <div class="ilist">${L.map(b => `<article class="icard inim"><details data-stop><summary><span class="ihead"><b>${esc(b.nome)}</b><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${pg(b.p)}</span></summary>${blocoInim(b, true)}</details>
+      <div class="row" role="group" aria-label="Tipo" style="gap:4px">${[['', 'Tudo'], ...GRUPOS_BEST.map(g => [g, g])].map(([k, l]) => `<button class="sm ${IN.btipo === k ? 'pri' : 'ghost'}" data-act="bestTipo" data-v="${k}" aria-pressed="${IN.btipo === k}">${l} <small>${k ? bestiario().filter(b => grupoBest(b) === k).length : bestiario().length}</small></button>`).join('')}</div></div>
+    <div class="ilist">${L.map(b => `<article class="icard inim"><details data-stop><summary><span class="ihead"><b>${esc(b.nome)}</b><span class="note">${esc([b.nd ? 'ND ' + b.nd : '', 'CR ' + b.cr, 'PV ' + num(b.pv).toLocaleString('pt-BR'), b.pp ? 'PP ' + b.pp : ''].filter(Boolean).join(' · '))}</span>${b.livro === 'mi' ? '<span class="tag">playtest</span>' : ''}${pg(b.p)}</span></summary>${blocoInim(b, true)}</details>
       <div class="row iacts"><label class="qtd">Qtd.<input type="number" min="1" max="30" value="1" id="q-${esc(b.id)}" aria-label="Quantos ${esc(b.nome)} entram"></label>
       <button class="sm pri" data-act="inimIni" data-id="${esc(b.id)}">Pôr no combate</button><button class="sm ghost" data-act="bestCopia" data-id="${esc(b.id)}">Copiar para meus inimigos</button></div></article>`).join('') || '<p class="note">Nada com esse filtro.</p>'}</div>
-    <p class="note" style="margin-top:8px">O Livro do Jogador 2.1 e o Guia do Narrador 2.0 só trazem estas fichas completas: Cobra Bélica (LJ p23), Robô do Engenheiro (LJ p146), Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). As outras criaturas citadas nos livros (humandrill, sargento major…) ficam no Manual dos Inimigos, que o site não tem. Para criar um inimigo do zero, use “Novo inimigo” e escolha o ND: o site mostra os números da tabela do Guia (p124).</p></section>`;
+    <p class="note" style="margin-top:8px">Fontes: Manual dos Inimigos, <b>versão de prévia (playtest, V 2.0, atualizada em 13/04/2026)</b>, com 74 fichas; os números podem mudar na versão final. Do Livro do Jogador 2.1 e do Guia do Narrador 2.0 vêm a Cobra Bélica (LJ p23), o Robô do Engenheiro (LJ p146), a Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). A Cobra Bélica aparece duas vezes porque o Manual traz uma versão própria dela. Para um inimigo do zero, use “Novo inimigo” e escolha o ND: o site mostra os números da tabela do Guia (p124).</p></section>`;
 }
 /* ---------- combate ---------- */
 function poeInimigo(id, qtd) {
