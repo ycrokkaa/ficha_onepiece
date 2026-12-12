@@ -172,6 +172,7 @@ async function campAct(a, b, i) {
   }
   else if (a === 'campCopy') { const l = $('#campLink').textContent; try { await navigator.clipboard.writeText(l); toast('Link copiado.'); } catch (err) { const r = document.createRange(); r.selectNodeContents($('#campLink')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Link selecionado: copie com Ctrl+C.'); } return; }
   else if (a === 'campRef') { loadCampFichas(); return; }
+  else if (a === 'campTirar') { armDel(b, 'Toque de novo para tirar', () => campTirar(b.dataset.dono, b.dataset.id, b.dataset.n)); return; }
   else if (a === 'campSair') { const id = b.dataset.id; const all = loadLocal(); const f = all.fichas && all.fichas[id]; if (!f) return; f.campId = ''; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all); if (RB) await RB.save(f).catch(() => {}); }
   escSave(); keepScroll(render);
 }
