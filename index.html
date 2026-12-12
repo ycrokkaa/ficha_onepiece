@@ -1954,7 +1954,25 @@ async function loadCampFichas() {
     if (!o || (alheia(r) && !alheia(o)) || (alheia(r) === alheia(o) && +r.updated > +o.updated)) porId.set(r.id, r); }
   CAMP_FICHAS = [...porId.values()].map(r => ({...r.dados, id: r.id, updated: +r.updated, _dono: r.user_id}));
   campMsg = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  const mm = $('#campMem'); if (mm && !mm.querySelector('[data-armed]')) mm.innerHTML = campMembros();
   const g = $('#campGrid'); if (g && !g.querySelector('[data-armed]')) { g.innerHTML = campGrid(); const m = $('#campMsg'); if (m) m.textContent = campMsg; }
+}
+// quem está na campanha: só as fichas que cada jogador escolheu pelo convite (e as do Narrador que ele mesmo puser)
+function campMembros() {
+  const minhas = fichas().filter(f => f.campId !== ESC.camp && !CAMP_FICHAS.some(x => x.id === f.id));
+  const lista = CAMP_FICHAS.length ? `<ul class="joga">${CAMP_FICHAS.map(f => { const minha = f._dono === RB.uid;
+    return `<li><b>${esc(f.nome || 'Sem nome')}</b>${f.jogador ? ` <span class="note">jogador: ${esc(f.jogador)}</span>` : ''}${minha ? ' <span class="tag">ficha sua</span>' : ''}
+      <button class="sm ghost" data-act="campTirar" data-dono="${esc(f._dono || '')}" data-id="${esc(f.id)}" data-n="${esc(f.nome || 'Sem nome')}">Tirar da campanha</button></li>`; }).join('')}</ul>`
+    : '<p class="note">Ninguém ainda. Os jogadores entram pelo link de convite e escolhem a ficha.</p>';
+  return `<h3 style="font-size:15px">Quem está na campanha (${CAMP_FICHAS.length})</h3>${lista}
+    ${minhas.length ? `<div class="row" style="gap:6px;align-items:end;margin-top:6px"><label style="flex:0 1 260px">Pôr uma ficha minha<select id="campPoeMinha">${minhas.map(f => `<option value="${esc(f.id)}">${esc(f.nome || 'Sem nome')}${f.campId ? ' (sai de ' + esc((CINFO[f.campId] || {}).nome || 'outra campanha') + ')' : ''}</option>`).join('')}</select></label><button class="sm ghost" data-act="campPoeMinha">Pôr na campanha</button></div>
+      <p class="note">Suas fichas só entram se você puser aqui. As dos jogadores entram quando eles abrem o convite.</p>` : ''}`;
+}
+async function campPoeMinha(id) {
+  const all = loadLocal(); const f = all.fichas && all.fichas[id]; if (!f || !ESC.camp) return;
+  f.campId = ESC.camp; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all);
+  try { await RB.save(f); } catch (e) { toast('Não consegui salvar: ' + (e.message || e)); return; }
+  toast('“' + (f.nome || 'Sem nome') + '” entrou na campanha.'); await loadCampFichas(); render();
 }
 function campGrid() {
   if (!CAMP_FICHAS.length) return '<p class="note">Nenhum jogador entrou ainda. Mande o link de convite acima.</p>';
@@ -1969,8 +1987,7 @@ function campGrid() {
     <div class="pjs">${ATR.map(a => `<span>${a} <b>${sg(c.salv[a].t)}</b></span>`).join('')}</div>
     ${(s.conds || []).length ? `<p class="note">${esc(s.conds.join(', '))}</p>` : ''}${num(s.exaustao) ? `<p class="warn">Exaustão ${s.exaustao}</p>` : ''}
     ${(s.comp || []).filter(x => x.ativa).map(x => `<p class="note">● ${esc(x.n)} invocado</p>`).join('')}
-    <div class="row" style="gap:6px"><button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button>
-    <button class="sm ghost" data-act="campTirar" data-dono="${esc(f._dono || '')}" data-id="${esc(f.id)}" data-n="${esc(s.nome || 'Sem nome')}" title="Tira esta ficha da campanha. A ficha continua na conta do jogador.">Tirar da campanha</button></div></article>`; }).join('');
+    <button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button></article>`; }).join('');
 }
 // calculadoras do Guia do Narrador: limites de XP (p45), multiplicador (p46), XP por ND (p126)
 function calcs() {
@@ -2016,6 +2033,7 @@ function vCamp() {
   return `<div class="grid escudo">${top}${tabs}
   <section class="p c12 shield"><h2>Escudo do Narrador: ${esc(cur.nome)} <small>PV, PP e números de combate ao vivo</small></h2>
     <p class="note"><span id="campMsg">${esc(campMsg)}</span> · atualiza sozinho a cada 10 segundos <button class="sm ghost" data-act="campRef">Atualizar agora</button></p>
+    <div id="campMem" style="margin-bottom:12px">${campMembros()}</div>
     <div id="campGrid" class="pjgrid">${campGrid()}</div></section>
   <section class="p c7"><h2>Combate</h2>
     <div class="row" style="align-items:end"><label style="flex:0 1 110px">Rodada<input type="number" data-esc="rodada" value="${ESC.rodada}"></label>
@@ -2739,6 +2757,7 @@ async function campAct(a, b, i) {
   }
   else if (a === 'campCopy') { const l = $('#campLink').textContent; try { await navigator.clipboard.writeText(l); toast('Link copiado.'); } catch (err) { const r = document.createRange(); r.selectNodeContents($('#campLink')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Link selecionado: copie com Ctrl+C.'); } return; }
   else if (a === 'campRef') { loadCampFichas(); return; }
+  else if (a === 'campPoeMinha') { const v = ($('#campPoeMinha') || {}).value; if (v) await campPoeMinha(v); return; }
   else if (a === 'campTirar') { armDel(b, 'Toque de novo para tirar', () => campTirar(b.dataset.dono, b.dataset.id, b.dataset.n)); return; }
   else if (a === 'campSair') { const id = b.dataset.id; const all = loadLocal(); const f = all.fichas && all.fichas[id]; if (!f) return; f.campId = ''; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all); if (RB) await RB.save(f).catch(() => {}); }
   escSave(); keepScroll(render);
