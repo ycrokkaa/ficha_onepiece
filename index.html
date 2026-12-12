@@ -1085,11 +1085,15 @@ function supaBackend(sb, uid) {
       if (r.error && r.error.code === '23503') { row.campanha_id = null; r = await T().upsert(row); toast('A campanha desta ficha não existe mais.'); }
       ok(r);
     },
-    del: async f => ok(await T().upsert({user_id: uid, id: f.id, nome: f.nome || '', dados: {id: f.id}, updated: Date.now(), apagada: true, campanha_id: null})),
+    del: async (f, t) => ok(await T().upsert({user_id: uid, id: f.id, nome: f.nome || '', dados: {id: f.id}, updated: t || Date.now(), apagada: true, campanha_id: null})),
+    // Só as fichas DESTA conta. Sem o filtro, o Narrador recebia também as fichas dos jogadores
+    // (a regra "mestre lê as fichas da campanha" soma com "ler as próprias"), e o site as regravava como dele.
     list: async () => {
-      const {data, error} = await T().select('id,dados,updated,apagada'); if (error) throw error;
+      const {data, error} = await T().select('id,dados,updated,apagada').eq('user_id', uid); if (error) throw error;
       return (data || []).map(r => ({f: {...(r.dados || {}), id: r.id}, apagada: !!r.apagada, updated: +r.updated || 0}));
-    }
+    },
+    // ids de fichas de OUTRAS contas que esta conta enxerga (as dos jogadores nas campanhas que ela narra)
+    alheias: async () => { const {data, error} = await T().select('id').neq('user_id', uid); return error ? [] : (data || []).map(r => r.id); }
   };
 }
 async function saveNow() {
@@ -1107,8 +1111,14 @@ async function syncRemote() {
   try {
     const rows = await RB.list();
     const all = loadLocal(); all.fichas = all.fichas || {}; let changed = false; const seen = new Set();
+    // exclusões que não chegaram ao banco (sem internet na hora): manda de novo
+    const pend = all.apagados || {};
+    for (const [id, t] of Object.entries(pend)) { try { await RB.del({id}, t); delete pend[id]; changed = true; } catch (e) {} }
+    // fichas de jogadores que versões antigas do site copiaram para este navegador: não são desta conta
+    const alheias = new Set(await RB.alheias());
+    for (const id of alheias) if (all.fichas[id]) { delete all.fichas[id]; changed = true; }
     for (const x of rows) {
-      const f = x.f; if (!f || !f.id) continue; seen.add(f.id);
+      const f = x.f; if (!f || !f.id || alheias.has(f.id) || pend[f.id]) continue; seen.add(f.id);
       const loc = all.fichas[f.id];
       if (x.apagada) { if (loc && (loc.updated || 0) <= x.updated) { delete all.fichas[f.id]; changed = true; } continue; }
       if (!loc || (f.updated || 0) > (loc.updated || 0)) { all.fichas[f.id] = f; changed = true; }
@@ -1173,7 +1183,10 @@ function refreshChars() {
 function delFicha(id) {
   const all = loadLocal(); all.fichas = all.fichas || {};
   const f = all.fichas[id] || (S.id === id ? S : null); if (!f) return;
-  delete all.fichas[id]; if (RB) RB.del(f).catch(() => {});
+  delete all.fichas[id];
+  // a marca de exclusão fica guardada até o banco confirmar; senão a ficha voltava no próximo login
+  const t = Date.now(); if (RB) { all.apagados = all.apagados || {}; all.apagados[id] = t; }
+  if (RB) RB.del(f, t).then(() => { const a = loadLocal(); if (a.apagados) { delete a.apagados[id]; saveLocal(a); } }).catch(() => {});
   if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : blank(); all.atual = S.id; }
   saveLocal(all); render(); refreshChars(); toast('Ficha “' + (f.nome || 'sem nome') + '” excluída.');
 }
@@ -1932,11 +1945,16 @@ async function loadCamps() {
 }
 async function loadCampFichas() {
   if (!SB || !RB || !ESC.camp) return;
-  const {data, error} = await SB.from('fichas').select('id,dados,updated').eq('campanha_id', ESC.camp).eq('apagada', false);
+  const {data, error} = await SB.from('fichas').select('user_id,id,dados,updated').eq('campanha_id', ESC.camp).eq('apagada', false);
   if (error) { campMsg = 'Erro ao ler as fichas da campanha.'; return; }
-  CAMP_FICHAS = (data || []).map(r => ({...r.dados, id: r.id, updated: +r.updated}));
+  // A mesma ficha (mesmo id) em duas contas é cópia feita por versões antigas do site na conta do Narrador:
+  // mostra uma só, a do jogador (a de outra conta) e, entre iguais, a editada por último.
+  const porId = new Map();
+  for (const r of data || []) { const o = porId.get(r.id); const alheia = x => x.user_id !== RB.uid;
+    if (!o || (alheia(r) && !alheia(o)) || (alheia(r) === alheia(o) && +r.updated > +o.updated)) porId.set(r.id, r); }
+  CAMP_FICHAS = [...porId.values()].map(r => ({...r.dados, id: r.id, updated: +r.updated, _dono: r.user_id}));
   campMsg = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
-  const g = $('#campGrid'); if (g) { g.innerHTML = campGrid(); const m = $('#campMsg'); if (m) m.textContent = campMsg; }
+  const g = $('#campGrid'); if (g && !g.querySelector('[data-armed]')) { g.innerHTML = campGrid(); const m = $('#campMsg'); if (m) m.textContent = campMsg; }
 }
 function campGrid() {
   if (!CAMP_FICHAS.length) return '<p class="note">Nenhum jogador entrou ainda. Mande o link de convite acima.</p>';
@@ -1951,7 +1969,8 @@ function campGrid() {
     <div class="pjs">${ATR.map(a => `<span>${a} <b>${sg(c.salv[a].t)}</b></span>`).join('')}</div>
     ${(s.conds || []).length ? `<p class="note">${esc(s.conds.join(', '))}</p>` : ''}${num(s.exaustao) ? `<p class="warn">Exaustão ${s.exaustao}</p>` : ''}
     ${(s.comp || []).filter(x => x.ativa).map(x => `<p class="note">● ${esc(x.n)} invocado</p>`).join('')}
-    <button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button></article>`; }).join('');
+    <div class="row" style="gap:6px"><button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button>
+    <button class="sm ghost" data-act="campTirar" data-dono="${esc(f._dono || '')}" data-id="${esc(f.id)}" data-n="${esc(s.nome || 'Sem nome')}" title="Tira esta ficha da campanha. A ficha continua na conta do jogador.">Tirar da campanha</button></div></article>`; }).join('');
 }
 // calculadoras do Guia do Narrador: limites de XP (p45), multiplicador (p46), XP por ND (p126)
 function calcs() {
@@ -2012,6 +2031,19 @@ function vCamp() {
       <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>
       ${ESC.lista.some(x => x.inimId && x.nd) ? '<button class="sm ghost" data-act="escCalcIni">Calcular dificuldade deste combate</button>' : ''}</div></section>
   <section class="p c5"><h2>Calculadoras</h2>${calcs()}</section></div>`;
+}
+// o Narrador tira do escudo uma ficha que não deveria estar lá (a ficha continua na conta do jogador)
+async function campTirar(dono, id, nome) {
+  if (!SB || !RB || !ESC.camp) return;
+  if (dono === RB.uid) { // ficha da própria conta do Narrador
+    const all = loadLocal(); const f = all.fichas && all.fichas[id];
+    if (f) { f.campId = ''; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all); try { await RB.save(f); } catch (e) { toast('Não consegui salvar: ' + (e.message || e)); return; } }
+    else { const {error} = await SB.from('fichas').update({campanha_id: null}).eq('user_id', dono).eq('id', id); if (error) { toast('Não consegui tirar: ' + error.message); return; } }
+  } else {
+    const {error} = await SB.rpc('campanha_tirar_ficha', {cid: ESC.camp, dono, fid: id});
+    if (error) { toast(faltaTabela(String(error.message || error.code)) ? 'Para tirar fichas de jogadores, rode o supabase.sql de novo no Supabase.' : 'Não consegui tirar: ' + error.message); return; }
+  }
+  toast('“' + nome + '” saiu da campanha.'); await loadCampFichas(); render();
 }
 function campTimer(on) { clearInterval(campT); campT = null; if (on && SB && RB) campT = setInterval(() => { if (route() === 'campanhas' && !document.hidden && ESC.camp) loadCampFichas(); }, 10000); }
 let campBusy = false;
@@ -2707,6 +2739,7 @@ async function campAct(a, b, i) {
   }
   else if (a === 'campCopy') { const l = $('#campLink').textContent; try { await navigator.clipboard.writeText(l); toast('Link copiado.'); } catch (err) { const r = document.createRange(); r.selectNodeContents($('#campLink')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Link selecionado: copie com Ctrl+C.'); } return; }
   else if (a === 'campRef') { loadCampFichas(); return; }
+  else if (a === 'campTirar') { armDel(b, 'Toque de novo para tirar', () => campTirar(b.dataset.dono, b.dataset.id, b.dataset.n)); return; }
   else if (a === 'campSair') { const id = b.dataset.id; const all = loadLocal(); const f = all.fichas && all.fichas[id]; if (!f) return; f.campId = ''; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all); if (RB) await RB.save(f).catch(() => {}); }
   escSave(); keepScroll(render);
 }

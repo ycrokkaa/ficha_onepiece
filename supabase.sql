@@ -72,6 +72,21 @@ $$;
 revoke all on function public.campanha_info(uuid) from public, anon;
 grant execute on function public.campanha_info(uuid) to authenticated;
 
+-- O Narrador tira uma ficha da campanha dele (ela continua na conta do jogador, só sai do escudo).
+create or replace function public.campanha_tirar_ficha(cid uuid, dono uuid, fid text)
+returns void
+language sql volatile security definer set search_path = ''
+as $$
+  update public.fichas f
+     set campanha_id = null,
+         dados = jsonb_set(f.dados, '{campId}', '""'::jsonb),
+         updated = (extract(epoch from now()) * 1000)::bigint  -- mais nova: o site do jogador aceita a mudança
+  where f.user_id = dono and f.id = fid and f.campanha_id = cid
+    and exists (select 1 from public.campanhas c where c.id = cid and c.mestre_id = auth.uid());
+$$;
+revoke all on function public.campanha_tirar_ficha(uuid, uuid, text) from public, anon;
+grant execute on function public.campanha_tirar_ficha(uuid, uuid, text) to authenticated;
+
 -- ============ OWLBEAR RODEO (barras de PV e PP no token) ============
 -- A ficha grava um resumo (PV/PP já calculados) e, se o jogador pedir, um código secreto aleatório.
 -- A extensão do Owlbear lê SÓ o resumo, e SÓ de quem tem o código. Não precisa de login no Owlbear.

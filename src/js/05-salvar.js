@@ -27,11 +27,15 @@ function supaBackend(sb, uid) {
       if (r.error && r.error.code === '23503') { row.campanha_id = null; r = await T().upsert(row); toast('A campanha desta ficha não existe mais.'); }
       ok(r);
     },
-    del: async f => ok(await T().upsert({user_id: uid, id: f.id, nome: f.nome || '', dados: {id: f.id}, updated: Date.now(), apagada: true, campanha_id: null})),
+    del: async (f, t) => ok(await T().upsert({user_id: uid, id: f.id, nome: f.nome || '', dados: {id: f.id}, updated: t || Date.now(), apagada: true, campanha_id: null})),
+    // Só as fichas DESTA conta. Sem o filtro, o Narrador recebia também as fichas dos jogadores
+    // (a regra "mestre lê as fichas da campanha" soma com "ler as próprias"), e o site as regravava como dele.
     list: async () => {
-      const {data, error} = await T().select('id,dados,updated,apagada'); if (error) throw error;
+      const {data, error} = await T().select('id,dados,updated,apagada').eq('user_id', uid); if (error) throw error;
       return (data || []).map(r => ({f: {...(r.dados || {}), id: r.id}, apagada: !!r.apagada, updated: +r.updated || 0}));
-    }
+    },
+    // ids de fichas de OUTRAS contas que esta conta enxerga (as dos jogadores nas campanhas que ela narra)
+    alheias: async () => { const {data, error} = await T().select('id').neq('user_id', uid); return error ? [] : (data || []).map(r => r.id); }
   };
 }
 async function saveNow() {
@@ -49,8 +53,14 @@ async function syncRemote() {
   try {
     const rows = await RB.list();
     const all = loadLocal(); all.fichas = all.fichas || {}; let changed = false; const seen = new Set();
+    // exclusões que não chegaram ao banco (sem internet na hora): manda de novo
+    const pend = all.apagados || {};
+    for (const [id, t] of Object.entries(pend)) { try { await RB.del({id}, t); delete pend[id]; changed = true; } catch (e) {} }
+    // fichas de jogadores que versões antigas do site copiaram para este navegador: não são desta conta
+    const alheias = new Set(await RB.alheias());
+    for (const id of alheias) if (all.fichas[id]) { delete all.fichas[id]; changed = true; }
     for (const x of rows) {
-      const f = x.f; if (!f || !f.id) continue; seen.add(f.id);
+      const f = x.f; if (!f || !f.id || alheias.has(f.id) || pend[f.id]) continue; seen.add(f.id);
       const loc = all.fichas[f.id];
       if (x.apagada) { if (loc && (loc.updated || 0) <= x.updated) { delete all.fichas[f.id]; changed = true; } continue; }
       if (!loc || (f.updated || 0) > (loc.updated || 0)) { all.fichas[f.id] = f; changed = true; }
@@ -115,7 +125,10 @@ function refreshChars() {
 function delFicha(id) {
   const all = loadLocal(); all.fichas = all.fichas || {};
   const f = all.fichas[id] || (S.id === id ? S : null); if (!f) return;
-  delete all.fichas[id]; if (RB) RB.del(f).catch(() => {});
+  delete all.fichas[id];
+  // a marca de exclusão fica guardada até o banco confirmar; senão a ficha voltava no próximo login
+  const t = Date.now(); if (RB) { all.apagados = all.apagados || {}; all.apagados[id] = t; }
+  if (RB) RB.del(f, t).then(() => { const a = loadLocal(); if (a.apagados) { delete a.apagados[id]; saveLocal(a); } }).catch(() => {});
   if (S.id === id) { const rest = Object.values(all.fichas); S = rest[0] ? migrate(rest[0]) : blank(); all.atual = S.id; }
   saveLocal(all); render(); refreshChars(); toast('Ficha “' + (f.nome || 'sem nome') + '” excluída.');
 }

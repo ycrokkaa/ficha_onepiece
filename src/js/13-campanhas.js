@@ -14,11 +14,16 @@ async function loadCamps() {
 }
 async function loadCampFichas() {
   if (!SB || !RB || !ESC.camp) return;
-  const {data, error} = await SB.from('fichas').select('id,dados,updated').eq('campanha_id', ESC.camp).eq('apagada', false);
+  const {data, error} = await SB.from('fichas').select('user_id,id,dados,updated').eq('campanha_id', ESC.camp).eq('apagada', false);
   if (error) { campMsg = 'Erro ao ler as fichas da campanha.'; return; }
-  CAMP_FICHAS = (data || []).map(r => ({...r.dados, id: r.id, updated: +r.updated}));
+  // A mesma ficha (mesmo id) em duas contas é cópia feita por versões antigas do site na conta do Narrador:
+  // mostra uma só, a do jogador (a de outra conta) e, entre iguais, a editada por último.
+  const porId = new Map();
+  for (const r of data || []) { const o = porId.get(r.id); const alheia = x => x.user_id !== RB.uid;
+    if (!o || (alheia(r) && !alheia(o)) || (alheia(r) === alheia(o) && +r.updated > +o.updated)) porId.set(r.id, r); }
+  CAMP_FICHAS = [...porId.values()].map(r => ({...r.dados, id: r.id, updated: +r.updated, _dono: r.user_id}));
   campMsg = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
-  const g = $('#campGrid'); if (g) { g.innerHTML = campGrid(); const m = $('#campMsg'); if (m) m.textContent = campMsg; }
+  const g = $('#campGrid'); if (g && !g.querySelector('[data-armed]')) { g.innerHTML = campGrid(); const m = $('#campMsg'); if (m) m.textContent = campMsg; }
 }
 function campGrid() {
   if (!CAMP_FICHAS.length) return '<p class="note">Nenhum jogador entrou ainda. Mande o link de convite acima.</p>';
@@ -33,7 +38,8 @@ function campGrid() {
     <div class="pjs">${ATR.map(a => `<span>${a} <b>${sg(c.salv[a].t)}</b></span>`).join('')}</div>
     ${(s.conds || []).length ? `<p class="note">${esc(s.conds.join(', '))}</p>` : ''}${num(s.exaustao) ? `<p class="warn">Exaustão ${s.exaustao}</p>` : ''}
     ${(s.comp || []).filter(x => x.ativa).map(x => `<p class="note">● ${esc(x.n)} invocado</p>`).join('')}
-    <button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button></article>`; }).join('');
+    <div class="row" style="gap:6px"><button class="sm ghost" data-act="escAddPj" data-n="${esc(s.nome || 'Jogador')}" data-v="${c.ini}" data-cr="${c.cr}">+ Iniciativa</button>
+    <button class="sm ghost" data-act="campTirar" data-dono="${esc(f._dono || '')}" data-id="${esc(f.id)}" data-n="${esc(s.nome || 'Sem nome')}" title="Tira esta ficha da campanha. A ficha continua na conta do jogador.">Tirar da campanha</button></div></article>`; }).join('');
 }
 // calculadoras do Guia do Narrador: limites de XP (p45), multiplicador (p46), XP por ND (p126)
 function calcs() {
@@ -94,6 +100,19 @@ function vCamp() {
       <button class="sm ghost" data-act="escAba" data-v="inimigos">Criar inimigo</button>
       ${ESC.lista.some(x => x.inimId && x.nd) ? '<button class="sm ghost" data-act="escCalcIni">Calcular dificuldade deste combate</button>' : ''}</div></section>
   <section class="p c5"><h2>Calculadoras</h2>${calcs()}</section></div>`;
+}
+// o Narrador tira do escudo uma ficha que não deveria estar lá (a ficha continua na conta do jogador)
+async function campTirar(dono, id, nome) {
+  if (!SB || !RB || !ESC.camp) return;
+  if (dono === RB.uid) { // ficha da própria conta do Narrador
+    const all = loadLocal(); const f = all.fichas && all.fichas[id];
+    if (f) { f.campId = ''; f.updated = Date.now(); if (S.id === id) S = migrate(f); saveLocal(all); try { await RB.save(f); } catch (e) { toast('Não consegui salvar: ' + (e.message || e)); return; } }
+    else { const {error} = await SB.from('fichas').update({campanha_id: null}).eq('user_id', dono).eq('id', id); if (error) { toast('Não consegui tirar: ' + error.message); return; } }
+  } else {
+    const {error} = await SB.rpc('campanha_tirar_ficha', {cid: ESC.camp, dono, fid: id});
+    if (error) { toast(faltaTabela(String(error.message || error.code)) ? 'Para tirar fichas de jogadores, rode o supabase.sql de novo no Supabase.' : 'Não consegui tirar: ' + error.message); return; }
+  }
+  toast('“' + nome + '” saiu da campanha.'); await loadCampFichas(); render();
 }
 function campTimer(on) { clearInterval(campT); campT = null; if (on && SB && RB) campT = setInterval(() => { if (route() === 'campanhas' && !document.hidden && ESC.camp) loadCampFichas(); }, 10000); }
 let campBusy = false;
