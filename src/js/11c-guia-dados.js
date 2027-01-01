@@ -25,7 +25,13 @@ const EQ_ESTILO = {
   Ninja: {op: [[['Katana', 1], ['Adaga/Kunai', 5], ['Shuriken', 30]]], d: [6, 10]},
   'Okama Kenpo': {op: [MARCIAL, 40000], d: [15, 10]},
   Rokushiki: {op: [MARCIAL, 40000], d: [15, 10]},
-  Samurai: {op: [[['Katana', 2]]], d: [7, 10]}
+  Samurai: {op: [[['Katana', 2]]], d: [7, 10]},
+  // Estilos Exclusivos (EC4, EC10, EC15, EC23, EC30); mais = Bellys que vêm junto com os itens
+  'Black Leg': {op: [[['Roupa de Gala', 1]]], mais: 90000, d: [15, 10]},
+  Esgrimista: {op: [[['Rapieira', 1], ['Roupa de Gala', 1]], [['Katana', 1], ['Roupa de Gala', 1]]], d: [5, 10]},
+  Herói: {op: [], d: [12, 10]},
+  Solfista: {op: [[['Instrumento Musical', 1], ['Shikomizue', 1]]], d: [5, 10]},
+  'Usuário Ínsito': {op: [], d: [12, 10]}
 };
 // arma favorita (p37): nomes do livro ou {cat}; "Corporal" = os próprios golpes
 const FAVORITA = {
@@ -35,9 +41,12 @@ const FAVORITA = {
   Espadachim: [{cat: 'Cortantes'}], Guerrilheiro: [{cat: '*'}, 'Corporal'], Lutador: [{cat: 'Marciais'}, 'Corporal'],
   Ninja: ['Katana', 'Adaga/Kunai', 'Shuriken', 'Foice', 'Arco/Estilingue'], 'Okama Kenpo': [{cat: 'Marciais'}, 'Corporal'],
   Rokushiki: ['Adaga/Kunai', 'Katana', 'Bastão', 'Corporal'],
-  Samurai: ['Arco/Estilingue', 'Daito Katana', 'Foice', 'Kanabo/Tacape', 'Katana', 'Lança', 'Nodachi', 'Pistola', 'Shikomizue']
+  Samurai: ['Arco/Estilingue', 'Daito Katana', 'Foice', 'Kanabo/Tacape', 'Katana', 'Lança', 'Nodachi', 'Pistola', 'Shikomizue'],
+  'Black Leg': ['Corporal'], Herói: ['Corporal'], 'Usuário Ínsito': ['Corporal'],
+  Esgrimista: ['Rapieira', 'Shikomizue', 'Katana'], Solfista: ['Rapieira', 'Shikomizue', 'Katana']
 };
-const favoritasDe = est => (FAVORITA[est] || []).flatMap(x => typeof x === 'string' ? [x] : DATA.armas.filter(a => a.cat !== 'Munição' && (x.cat === '*' || a.cat === x.cat)).map(a => a.nome));
+// Deus da Arma: a favorita é a Arma Sagrada (EC17)
+const favoritasDe = est => (est === 'Herói' && exTipos(S).includes('arma') && ARMA_SAGRADA[exE(S).arma] ? ARMA_SAGRADA[exE(S).arma].armas : FAVORITA[est] || []).flatMap(x => typeof x === 'string' ? [x] : DATA.armas.filter(a => a.cat !== 'Munição' && (x.cat === '*' || a.cat === x.cat)).map(a => a.nome));
 // benefícios de 1º nível de cada profissão (p133–134): 2 perícias da lista + ferramentas
 const PROF1 = {
   Adestrador: ['Acrobacia, Atuação, Intuição, Percepção, Persuasão, Sobrevivência', '1 Mochila Pequena; 30 Ração para Animais; 1 Livros de veterinária, nutrição e treinamento animal; 1 Chicote; 1 Apito; 1 Kit Médico; 3 Kit de Primeiros Socorros'],
@@ -113,6 +122,8 @@ function fontesBonus(s) {
   const a = DATA.antecedentes.find(x => x.nome === s.antecedente), rec = a && (a.texto.match(/Recomendado: ([^\n.]*)/) || [])[1];
   L.push({k: 'ant', l: 'Antecedente', n: 1, v: 2, p: 170, d: '+2 em um atributo à sua escolha' + (rec ? ` (o livro recomenda ${rec})` : '')});
   if (temHB(s, 'Aprimoramento de Atributo')) L.push({k: 'hb', l: 'Aprimoramento de Atributo', n: 2, v: 1, p: 38, d: 'Habilidade Básica: +1 em dois atributos, ou +2 em um'});
+  // Mestre do Estilo no 18º nível (Estilos Exclusivos): 6 pontos livres, até 24, e dois atributos até 30
+  s.classes.filter(c => estEC(c.est) && num(c.nivel) >= 18).forEach(c => { const m = EST[c.est].caracteristicas.find(x => x.nivel === 18); L.push({k: 'mestre-' + arteSlug(c.est), l: m.nome, n: 6, v: 1, p: m.p, d: '6 pontos livres, até 24; em dois atributos, até 30'}); });
   const nAva = Math.max(avaDevidos(s), ...Object.keys(ob).filter(k => /^ava\d+$/.test(k) && (ob[k] || []).some(Boolean)).map(k => +k.slice(3)), 0);
   for (let i = 1; i <= nAva; i++) L.push({k: 'ava' + i, l: `AVA ${i}º`, n: 2, v: 1, p: (EST[s.classes[0].est] || {}).p, d: 'Aumento no Valor de Atributo: +1 em dois, ou +2 em um'});
   return L.map(f => ({...f, esc: Array.from({length: f.n}, (_, i) => (ob[f.k] || [])[i] || '')}));

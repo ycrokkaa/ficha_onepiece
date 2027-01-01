@@ -528,6 +528,13 @@ def regras(P, faixas, livro):
     return out
 DATA['regras'] = regras(LJ, REGRAS_LJ, 'lj') + regras(GN, REGRAS_GN, 'gn')
 
+# material extra: Estilos de Combate Exclusivos (livro 'ec')
+import ext_exclusivos
+if os.path.exists(ext_exclusivos.PDF):
+    ext_exclusivos.junta(DATA)
+else:
+    print('AVISO: PDF dos Estilos Exclusivos não encontrado; rode tools/ext_exclusivos.py com o caminho dele')
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 js = json.dumps(DATA, ensure_ascii=False, separators=(',', ':'))
 open(f'{REPO}/data.json', 'w', encoding='utf-8').write(js)

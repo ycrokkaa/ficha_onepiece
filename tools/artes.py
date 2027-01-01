@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recorta as ilustrações dos livros e grava em img/ (webp).
 
-Uso: python3 tools/artes.py LJ.pdf GN.pdf MI.pdf [nomes]   (precisa de poppler-utils e Pillow)
+Uso: python3 tools/artes.py LJ.pdf GN.pdf MI.pdf EC.pdf [nomes]   (precisa de poppler-utils e Pillow)
 
 Para trocar uma arte por outra (do Pinterest, por exemplo), basta pôr outro arquivo com o MESMO nome em img/.
 Não precisa mexer no código.
@@ -49,11 +49,17 @@ CENAS = {
     'estilo-lutador': ('lj', 87, 624, 599, 520),
     'estilo-rokushiki': ('gn', 133, 1136, 1238, 520),
     'estilo-samurai': ('gn', 153, 1448, 1086, 560),
+    'estilo-black-leg': ('ec', 9, 420, 425, 520),
+    'estilo-esgrimista': ('ec', 11, 606, 796, 520),
+    'estilo-heroi': ('ec', 16, 312, 238, 520),
+    'estilo-solfista': ('ec', 24, 302, 483, 520),
+    'estilo-usuario-insito': ('ec', 31, 640, 512, 520),
 }
 # emblemas dos Estilos, na página de abertura de cada um
 EMBLEMAS = {'atirador': 41, 'aventureiro': 49, 'brutamontes': 55, 'carateca-homem-peixe': 61, 'ciborgue': 66,
             'espadachim': 72, 'guerrilheiro': 79, 'lutador': 85, 'ninja': 90, 'okama-kenpo': 96,
             'rokushiki': 101, 'samurai': 107}
+EMBLEMAS_EC = {'black-leg': 4, 'esgrimista': 10, 'heroi': 15, 'solfista': 23, 'usuario-insito': 30}
 PDF = {}
 
 
@@ -94,7 +100,8 @@ def cena(item):
 
 def emblema(item):
     nome, pag = item
-    grava('emblema-' + nome, extrai('lj', pag, lambda a, b: 280 < a < 400 and 280 < b < 400), 200)
+    livro = 'ec' if nome in EMBLEMAS_EC else 'lj'
+    grava('emblema-' + nome, extrai(livro, pag, lambda a, b: 280 < a < 400 and 280 < b < 440), 200)
 
 
 def textura():
@@ -110,11 +117,11 @@ def textura():
 
 
 if __name__ == '__main__':
-    PDF.update(zip(('lj', 'gn', 'mi'), sys.argv[1:4]))
-    so = sys.argv[4:]   # opcional: só estes nomes
+    PDF.update(zip(('lj', 'gn', 'mi', 'ec'), sys.argv[1:5]))
+    so = sys.argv[5:]   # opcional: só estes nomes
     os.makedirs(SAI, exist_ok=True)
     with Pool(4) as p:
         p.map(cena, [i for i in CENAS.items() if not so or i[0] in so], chunksize=1)
-        if not so:
-            p.map(emblema, EMBLEMAS.items(), chunksize=1)
-    textura()
+        p.map(emblema, [i for i in {**EMBLEMAS, **EMBLEMAS_EC}.items() if not so or 'emblema-' + i[0] in so], chunksize=1)
+    if not so:
+        textura()

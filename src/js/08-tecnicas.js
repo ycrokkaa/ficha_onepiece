@@ -19,7 +19,7 @@ function custoTec(t) {
   const forma = t.origem === 'akuma' && (t.forma === 'aperfeicoada' || t.forma === 'alternativa') && !aux ? Math.floor(g / 2) : 0;
   const bruto = dados + ef + forma + num(t.extra);
   let red = 0;
-  if (t.origem !== 'akuma') red = aux ? 1 : Math.floor(g / 2);        // p35
+  if (t.origem !== 'akuma' || t.gi || t.uc) red = aux ? 1 : Math.floor(g / 2);        // p35
   const total = Math.max(1, bruto - red);
   const investido = dados + pos + forma + Math.max(0, num(t.extra));
   const max = aux ? (t.desperta ? 15 : 10) : grauInfo(g).maxPP;
@@ -40,17 +40,17 @@ function tecCard(t, i, base) {
   if (t.fixa) {
     return `<details class="hab k-esp" data-fid="${esc(t.id)}" ${openT === t.id ? 'open' : ''}><summary><span class="seal" aria-label="Grau ${t.grau}"><span><small>gr</small>${t.grau}</span></span>
       <span class="ht"><b>${esc(t.n)}</b><span class="hsub">${esc([t.dano, t.alc].filter(Boolean).join(' · '))}</span></span>
-      <span class="hend"><span data-stop>${usarBtn(t.pp, t.n)}<button class="del" data-act="rmTec" data-b="${base}" data-i="${i}" aria-label="Remover ${esc(t.n)}">×</button></span><span class="chev" aria-hidden="true"></span></span>
-      <span class="chips"><span class="chip">${t.tipo === 'auxiliar' ? 'Auxiliar' : 'Combate'}${t.estilo ? ' · ' + esc(t.estilo) : ''}</span><span class="chip pe">${t.pp} PP</span>${t.p ? `<span class="chip plain">p${t.p}</span>` : ''}${t.ac === 'Possível' ? '<span class="chip plain">AC</span>' : ''}</span></summary>
-      <div class="body"><p class="note"><b>Requisito:</b> ${esc(t.req)} · <b>Alcance:</b> ${esc(t.alc)} · <b>Duração:</b> ${esc(t.dur)}${t.dano ? ' · <b>Dano:</b> ' + esc(t.dano) : ''}</p>${txt(t.desc)}</div></details>`;
+      <span class="hend"><span data-stop>${exUsar(t, t.pp, t.n)}<button class="del" data-act="rmTec" data-b="${base}" data-i="${i}" aria-label="Remover ${esc(t.n)}">×</button></span><span class="chev" aria-hidden="true"></span></span>
+      <span class="chips"><span class="chip">${t.tipo === 'auxiliar' ? 'Auxiliar' : 'Combate'}${t.estilo ? ' · ' + esc(t.estilo) : ''}</span><span class="chip pe">${t.pp} PP</span>${t.p ? `${ecChip(t.p)}<span class="chip plain">${pgTx(t.p)}</span>` : ''}${t.ac === 'Possível' ? '<span class="chip plain">AC</span>' : ''}${exChips(t)}</span></summary>
+      <div class="body">${t.nomeavel ? `<label>Nome da sua Técnica${inp(P + '.n', 'text', 'data-rn')}</label>` : ''}<p class="note"><b>Requisito:</b> ${esc(t.req)} · <b>Alcance:</b> ${esc(t.alc)} · <b>Duração:</b> ${esc(t.dur)}${t.dano ? ' · <b>Dano:</b> ' + esc(t.dano) : ''}</p>${txt(t.desc)}</div></details>`;
   }
   const k = custoTec(t), aux = t.tipo === 'auxiliar';
   const efs = (t.efeitos || []).map((e, j) => `<div class="row" style="gap:6px;align-items:end"><span style="flex:2 1 180px">${esc(e.nome)} <span class="note">${esc(e.cat || '')} ${pg(e.p)}</span></span><label style="flex:0 1 80px">PP${inp(P + '.efeitos.' + j + '.pp', 'number', 'data-r')}</label><button class="del" data-act="rmEf" data-b="${base}" data-i="${i}" data-j="${j}" aria-label="Remover efeito">×</button></div>`).join('');
   const efOpts = DATA.efeitosTecnica.map((e, j) => [j, `${e.cat}: ${e.nome}`]);
   return `<details class="hab ${t.origem === 'akuma' ? 'k-dom' : 'k-tal'}" data-fid="${esc(t.id)}" ${openT === t.id ? 'open' : ''}><summary><span class="seal" aria-label="Grau ${t.grau}"><span><small>gr</small>${t.grau}</span></span>
     <span class="ht"><b>${esc(t.n || 'Técnica sem nome')}</b><span class="hsub">${esc([k.dano && k.dano + (t.tipoDano ? ' ' + t.tipoDano : ''), t.alc].filter(Boolean).join(' · ') || 'toque para editar')}</span></span>
-    <span class="hend"><span data-stop>${usarBtn(k.total, t.n || 'Técnica')}<button class="del" data-act="rmTec" data-b="${base}" data-i="${i}" aria-label="Remover técnica">×</button></span><span class="chev" aria-hidden="true"></span></span>
-    <span class="chips"><span class="chip">${aux ? 'Auxiliar' : 'Combate'} · ${t.origem === 'akuma' ? 'Akuma no Mi' : 'criada (Estilo)'}</span><span class="chip pe">${k.total} PP</span>${k.av.length ? '<span class="chip noc">revisar</span>' : '<span class="chip okc">equilibrada</span>'}</span></summary>
+    <span class="hend"><span data-stop>${exUsar(t, k.total, t.n || 'Técnica')}<button class="del" data-act="rmTec" data-b="${base}" data-i="${i}" aria-label="Remover técnica">×</button></span><span class="chev" aria-hidden="true"></span></span>
+    <span class="chips"><span class="chip">${aux ? 'Auxiliar' : 'Combate'} · ${t.origem === 'akuma' ? 'Akuma no Mi' : 'criada (Estilo)'}</span><span class="chip pe">${k.total} PP</span>${k.av.length ? '<span class="chip noc">revisar</span>' : '<span class="chip okc">equilibrada</span>'}${exChips(t)}</span></summary>
     <div class="body" style="white-space:normal">
       <div class="row"><label style="flex:2 1 200px">Nome${inp(P + '.n', 'text', 'data-rn')}</label>
         <label style="flex:0 1 110px">Tipo${sel(P + '.tipo', [['combate', 'Combate'], ['auxiliar', 'Auxiliar']], 'data-r')}</label>
@@ -71,19 +71,22 @@ function tecCard(t, i, base) {
 }
 function vTec() {
   const est = S.classes.map(c => c.est);
-  const doEstilo = DATA.estilos.filter(e => est.includes(e.nome)).flatMap(e => (e.tecnicas || []).map(t => ({...t, estilo: e.nome})));
+  // Herói e Ínsito não escolhem da lista: aprendem pela Genialidade Inusitada
+  const doEstilo = DATA.estilos.filter(e => est.includes(e.nome) && !exGenio(S).includes(e.nome)).flatMap(e => (e.tecnicas || []).map(t => ({...t, estilo: e.nome})));
   const tem = new Set(S.tecnicas.map(t => t.n));
   return `<div class="grid">${lembrete()}
   <section class="p c12"><h2>Minhas Técnicas do Estilo <small>CD ${C.cd} · ataque ${sg(C.atkTec)} · PP ${cv('ppAtual', C.ppAtual)}/${C.ppMax}</small></h2>
     <div class="hlist">${S.tecnicas.map((t, i) => tecCard(t, i, 'tecnicas')).join('') || '<p class="note">Nenhuma Técnica ainda. Pegue uma do seu Estilo abaixo ou crie a sua.</p>'}</div>
-    <div class="row" style="margin-top:10px"><button class="sm pri" data-act="novaTec" data-o="estilo" data-t="combate">+ Criar Técnica de Combate</button><button class="sm ghost" data-act="novaTec" data-o="estilo" data-t="auxiliar">+ Criar Técnica Auxiliar</button></div>
+    ${exGenHtml()}
+    ${!est.every(e => exGenio(S).includes(e)) ? `<div class="row" style="margin-top:10px"><button class="sm pri" data-act="novaTec" data-o="estilo" data-t="combate">+ Criar Técnica de Combate</button><button class="sm ghost" data-act="novaTec" data-o="estilo" data-t="auxiliar">+ Criar Técnica Auxiliar</button></div>` : ''}
     <p class="note" style="margin-top:6px">Criar no lugar da predefinida é permitido, com aprovação do Narrador: Combate tem redução igual à metade do grau e Auxiliar −1 PP, sempre no mínimo 1 PP ${pg(35)}. Grau máximo pelo seu nível: ${grauMax(Math.min(20, C.N))}º.</p></section>
-  <section class="p c12"><h2>Técnicas do livro para ${esc(est.join(' / '))}</h2>
+  ${exDadasHtml()}
+  ${doEstilo.length ? `<section class="p c12"><h2>Técnicas do livro para ${esc(est.filter(e => !exGenio(S).includes(e)).join(' / '))}</h2>
     <div class="hlist">${doEstilo.map(t => { const nv = (S.classes.find(c => c.est === t.estilo) || {}).nivel || 0; const ok = grauMax(+nv) >= t.grau;
       return `<details class="hab k-esp ${tem.has(t.nome) ? 'have' : ''}"><summary><span class="seal" aria-label="Grau ${t.grau}"><span><small>gr</small>${t.grau}</span></span><span class="ht"><b>${esc(t.nome)}</b><span class="hsub">${esc([t.dano, t.alc].filter(Boolean).join(' · '))}</span></span>
         <span class="hend"><span data-stop><button class="sm ${tem.has(t.nome) ? 'ghost' : 'pri'}" data-act="pegaTec" data-e="${esc(t.estilo)}" data-n="${esc(t.nome)}">${tem.has(t.nome) ? 'Já tenho' : 'Adicionar'}</button></span><span class="chev" aria-hidden="true"></span></span>
-        <span class="chips"><span class="chip">${t.tipo === 'auxiliar' ? 'Auxiliar' : 'Combate'} · ${esc(t.estilo)}</span><span class="chip pe">${t.pp} PP</span><span class="chip plain">p${t.p}</span>${ok ? '' : `<span class="chip noc">grau acima do seu nível</span>`}</span></summary>
-        <div class="body"><p class="note"><b>Requisito:</b> ${esc(t.req)} · <b>Alcance:</b> ${esc(t.alc)} · <b>Duração:</b> ${esc(t.dur)}${t.dano ? ' · <b>Dano:</b> ' + esc(t.dano) : ''}</p>${txt(t.desc)}</div></details>`; }).join('')}</div></section>
+        <span class="chips"><span class="chip">${t.tipo === 'auxiliar' ? 'Auxiliar' : 'Combate'} · ${esc(t.estilo)}</span><span class="chip pe">${t.pp} PP</span>${ecChip(t.p)}<span class="chip plain">${pgTx(t.p)}</span>${ok ? '' : `<span class="chip noc">grau acima do seu nível</span>`}</span></summary>
+        <div class="body"><p class="note"><b>Requisito:</b> ${esc(t.req)} · <b>Alcance:</b> ${esc(t.alc)} · <b>Duração:</b> ${esc(t.dur)}${t.dano ? ' · <b>Dano:</b> ' + esc(t.dano) : ''}</p>${txt(t.desc)}</div></details>`; }).join('')}</div></section>` : ''}
   ${hbHtml('tecnicas')}</div>`;
 }
 
@@ -92,12 +95,13 @@ const AK_TIPOS = ['Paramecia', 'Logia', 'Zoan', 'Zoan Ancestral', 'Zoan Mítica'
 const REQ_MP = ['Passiva', 'Inação', 'Ação Bônus', 'Reação', 'Ação Poderosa'];
 function mpCard(m, i) {
   const pv = DATA.akuma.pontoVirtual, lin = pv.linhas.find(l => l.requisito === m.req) || {ajuste: 0};
-  const orc = Math.min(pv.maxEfeitos, pv.base + lin.ajuste), usado = num(m.pts);
+  const parBonus = exNv(S, 'Usuário Ínsito') && exFruto(S) === 'Paramecia', mais = parBonus && m.ins ? 2 : 0, orc = Math.min(pv.maxEfeitos, pv.base + lin.ajuste) + mais, usado = num(m.pts);
   return `<details class="hab k-dom" ${m.aberta ? 'open' : ''}><summary><span class="seal" aria-hidden="true">M</span><span class="ht"><b>${esc(m.n || 'Manifestação sem nome')}</b><span class="hsub">${esc(m.req || '')} · ${usado}/${orc} Pontos Virtuais</span></span>
     <span class="hend"><span data-stop><button class="del" data-act="rmMP" data-i="${i}" aria-label="Remover manifestação">×</button></span><span class="chev" aria-hidden="true"></span></span>
     <span class="chips"><span class="chip">Manifestação de Poder</span>${usado > orc ? '<span class="chip noc">passou do orçamento</span>' : ''}</span></summary>
     <div class="body" style="white-space:normal"><div class="row"><label style="flex:2 1 200px">Nome${inp('akuma.mps.' + i + '.n', 'text', 'data-rn')}</label><label>Requisito ${pg(208)}${sel('akuma.mps.' + i + '.req', REQ_MP, 'data-r')}</label><label style="flex:0 1 130px">Pontos usados${inp('akuma.mps.' + i + '.pts', 'number', 'min="0" data-r')}</label></div>
-    <p class="note">Orçamento: ${pv.base} base ${sg(lin.ajuste)} (${esc(m.req || '—')}) = <b>${orc}</b> Pontos Virtuais; máximo de ${pv.maxEfeitos} em efeitos ${pg(208)}.</p>
+    <p class="note">Orçamento: ${pv.base} base ${sg(lin.ajuste)} (${esc(m.req || '—')})${mais ? ' +2 (Ínsito)' : ''} = <b>${orc}</b> Pontos Virtuais; máximo de ${pv.maxEfeitos} em efeitos ${pg(208)}.</p>
+    ${parBonus ? `<label class="chk">${inp('akuma.mps.' + i + '.ins', 'checkbox', 'data-r' + (!m.ins && S.akuma.mps.some(x => x.ins) ? ' disabled' : ''))} +2 Pontos Virtuais do Usuário Ínsito (só em uma Manifestação) ${pg('EC32')}</label>` : ''}
     <label>Descrição${ta('akuma.mps.' + i + '.d')}</label></div></details>`;
 }
 function vAkuma() {
@@ -165,6 +169,6 @@ function vHaki() {
   ${grupos.map(g => `<section class="p c12"><h2>${esc(g)}</h2><div class="hlist">${DATA.hakiTalentos.filter(t => t.haki === g).map(t => { const f = (h.tal || {})[t.nome] || ''; const ok = pode(t.estagio);
     return `<details class="hab ${f ? 'have k-tal' : 'k-gen'}"><summary><span class="seal" aria-hidden="true">${t.pa ?? '★'}</span><span class="ht"><b>${esc(t.nome)}</b><span class="hsub">${esc(preview(t.texto, t.nome))}</span></span>
       <span class="hend"><span data-stop><select data-act-sel="talHaki" data-n="${esc(t.nome)}" aria-label="Forma de ${esc(t.nome)}">${FORMAS.map(([v, l]) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span><span class="chev" aria-hidden="true"></span></span>
-      <span class="chips"><span class="chip">${esc(t.estagio)}</span>${t.pa != null ? `<span class="chip pe">${t.pa} PA</span>` : ''}<span class="chip plain">p${t.p}</span>${ok ? '' : '<span class="chip noc">estágio acima do seu</span>'}</span></summary>
+      <span class="chips"><span class="chip">${esc(t.estagio)}</span>${t.pa != null ? `<span class="chip pe">${t.pa} PA</span>` : ''}${ecChip(t.p)}<span class="chip plain">${pgTx(t.p)}</span>${ok ? '' : '<span class="chip noc">estágio acima do seu</span>'}</span></summary>
       <div class="body">${txt(t.texto)}</div></details>`; }).join('')}</div></section>`).join('')}</div>`;
 }

@@ -15,7 +15,7 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  wzSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
+  wzSinc(); exSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
@@ -39,7 +39,7 @@ function flat() {
     pvNeg: Math.max(0, num(S.pv.dano) - C.pvMax), cr: C.cr, cd: C.cd, atkTec: sg(C.atkTec), cdAk: C.cdAk, atkAk: sg(C.atkAk), cdHaki: C.cdHaki,
     ini: sg(C.ini), desl: fmtM(C.desl), nado: fmtM(C.nado), carga: String(+C.carga.toFixed(1)).replace('.', ','), cargaMax: C.cargaMax, oficio: sg(C.oficio),
     dvLiv: C.dvLivres, ptTotal: C.ptTotal, ptGasto: C.ptGasto, paTotal: C.paTotal, paLivre: C.paLivre, paGasto: C.paGasto, hakiEst: C.hakiEstagio,
-    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano, xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
+    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano + (C.desarmado.extra ? ' + ' + C.desarmado.extra : ''), xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
     pvSrc: partsTxt(C.pvParts), ppSrc: partsTxt(C.ppParts), crSrc: partsTxt(C.crParts), cdSrc: partsTxt(C.cdParts),
     pvW: pct(C.pvAtual, C.pvMax), ppW: pct(C.ppAtual, C.ppMax), negW: pct(Math.max(0, num(S.pv.dano) - C.pvMax), C.pvMax)};
   for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); }
@@ -56,11 +56,14 @@ function upd() {
 
 /* ---------- aba Ficha ---------- */
 const GRADS = ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'];
+// Estilos separados por livro, para deixar claro o que é material extra
+const estGrupos = () => [['Livro do Jogador 2.1', DATA.estilos.filter(e => e.livro !== 'ec')], [EC_NOME + ' (material extra)', DATA.estilos.filter(e => e.livro === 'ec')]];
+const selEstilo = i => `<select data-p="classes.${i}.est" data-r>${estGrupos().map(([g, L]) => `<optgroup label="${esc(g)}">${L.map(e => `<option ${S.classes[i].est === e.nome ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+const antOpcoes = () => DATA.antecedentes.map(a => a.livro === 'ec' ? [a.nome, `${a.nome} (${EC_NOME}, só Hito-Hito no Mi)`] : a.nome);
 function vFicha() {
   const m = flat();
-  const estNomes = DATA.estilos.map(e => e.nome);
   const cls = S.classes.map((c, i) => `<div class="row" style="margin-bottom:6px;align-items:end">
-    <label style="flex:2 1 170px">${i === 0 ? 'Estilo de Combate' : 'Multiestilo'}${sel('classes.' + i + '.est', estNomes, 'data-r')}</label>
+    <label style="flex:2 1 170px">${i === 0 ? 'Estilo de Combate' : 'Multiestilo'}${selEstilo(i)}</label>
     <label style="flex:0 1 80px">Nível${inp('classes.' + i + '.nivel', 'number', 'min="1" max="20" data-r')}</label>
     <label style="flex:1 1 120px">Atributo primário${sel('classes.' + i + '.prim', atrsPrimarios(c.est).map(a => [a, ATRN[a]]), 'data-r')}</label>
     ${i > 0 ? `<button class="del" data-act="delClass" data-i="${i}" aria-label="Remover multiestilo">×</button>` : ''}</div>`).join('');
@@ -81,12 +84,12 @@ function vFicha() {
       <label style="flex:0 1 170px">Experiência (XP)${inp('xp', 'text', 'inputmode="numeric" autocomplete="off"')}<small class="note" style="display:block;margin-top:2px">${cv('xpInfo', xpInfo())}</small></label></div>
     <div style="margin-top:12px">${cls}
       <button class="sm ghost" data-act="addClass">+ Multiestilo</button>
-      <p class="note" style="margin-top:6px"><b>${esc(S.classes[0].est)}</b> ${pg(e1.p)}: dado de vida d${e1.dv}; salvaguardas ${esc((e1.salvaguardas || []).join(' e '))}; ${esc(e1.pericias || '')} Equipamentos: ${esc(e1.equipProf || '')} Arma favorita: ${esc(e1.armaFavorita || '')}</p></div>
+      <p class="note" style="margin-top:6px"><b>${esc(S.classes[0].est)}</b> ${pg(e1.p)}: dado de vida d${dvDe(S.classes[0].est, S)}; salvaguardas ${esc((e1.salvaguardas || []).join(' e '))}; ${esc(e1.pericias || '')} Equipamentos: ${esc(e1.equipProf || '')} Arma favorita: ${esc(e1.armaFavorita || '')}</p></div>
     <div class="row" style="margin-top:8px">
       ${S.profissoes.map((p, i) => `<label style="flex:2 1 170px">Profissão ${i + 1}${sel('profissoes.' + i + '.n', profs)}</label><label style="flex:1 1 120px">Graduação${sel('profissoes.' + i + '.grad', GRADS, 'data-r')}</label>`).join('')}
       <button class="sm ghost" data-act="addProf" style="align-self:end">+ Profissão</button></div>
     <div class="row" style="margin-top:8px">
-      <label>Antecedente ${pg(170)}${sel('antecedente', [['', '— escolha —'], ...DATA.antecedentes.map(a => a.nome)])}</label>
+      <label>Antecedente ${pg(170)}${sel('antecedente', [['', '— escolha —'], ...antOpcoes()])}</label>
       <label>Tripulação${inp('tripulacao')}</label><label>Função a bordo${inp('funcao')}</label></div>
     <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Sonho${inp('sonho')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', '— escolha —'], ...CAMINHOS])}</label><label>Código de honra${inp('codigo')}</label></div>
   </section>
@@ -120,6 +123,7 @@ function vFicha() {
       <div class="row" style="gap:6px;margin-top:6px">${Object.entries(C.dvs).map(([d, n]) => `<button class="sm" data-act="gastaDV" data-d="${d}" title="Rola 1d${d} + mod. CON e cura">Gastar d${d} <small>(${n})</small></button>`).join('')}</div>
       <label style="margin-top:6px">Gastos${inp('dvGastos', 'number', 'min="0" data-r')}</label></div>
   </section>
+  ${exPainel()}
   ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
@@ -143,7 +147,7 @@ function vFicha() {
     <div class="p"><h2>Salvaguardas ${pg(11)}</h2><table><thead><tr><th>Atributo</th><th>Prof.</th><th class="n">Outros</th><th class="n">Total</th></tr></thead><tbody>
       ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}</td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
     </tbody></table><p class="note">Multiestilo não dá salvaguardas novas: valem as do 1º Estilo ${pg(113)}.</p></div>
-    <div class="p"><h2>Ataque desarmado ${pg(290)}</h2><p><b>${cv('desAtk', sg(C.desarmado.atk))}</b> para acertar · dano <b>${cv('desDano', C.desarmado.dano)}</b> Contundente <span class="note">(${esc(C.desarmado.atr)}; ${esc(C.desarmado.fonte)})</span></p>
+    <div class="p"><h2>Ataque desarmado ${pg(290)}</h2><p><b>${cv('desAtk', sg(C.desarmado.atk))}</b> para acertar · dano <b>${cv('desDano', m.desDano)}</b> Contundente <span class="note">(${esc(C.desarmado.atr)}; ${esc(C.desarmado.fonte)})</span></p>
       <label class="chk">${inp('corporal', 'checkbox', 'data-r')} Arma favorita: corpo (usa o atributo primário)</label></div>
   </section>
 
@@ -156,7 +160,7 @@ function vFicha() {
       ${S.akuma.tem ? `<div class="stat"><span>CD da Akuma no Mi ${pg(192)}</span><b>${cv('cdAk', C.cdAk)}</b>${inp('outros.cdAk', 'number', 'aria-label="Outros bônus de CD da Akuma"')}<small class="src">8 + proficiência + mod. ${esc(C.akAtr)} · ataque ${cv('atkAk', sg(C.atkAk))}</small></div>` : ''}
       ${C.hakiDesperto ? `<div class="stat"><span>CD do Haki ${pg(233)}</span><b>${cv('cdHaki', C.cdHaki)}</b><small class="src">8 + proficiência + mod. VON</small></div>` : ''}
       <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small></div>
-      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}</small></div>
+      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small></div>
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
 

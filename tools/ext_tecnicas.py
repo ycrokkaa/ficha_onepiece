@@ -51,6 +51,11 @@ def tecnicas_da_pagina(ws, pagina):
         if any(w[6] == 'Auxiliar' and w[0] < 115 for w in bloco):
             info['aux'] = True
         pp = [w for w in bloco if w[4] and re.fullmatch(r'\d+', w[6]) and 115 < w[0] < 195 and w[2] > ytop - 25]
+        # o custo é o número logo acima de "Pontos de Poder"; a descrição também pode citar PP em negrito
+        rot = [w for w in bloco if w[4] and w[6] in ('Pontos', 'Ponto') and 115 < w[0] < 195 and w[2] > ytop - 5]
+        if rot:
+            perto = [w for w in pp if 0 < rot[0][2] - w[2] < 16 and w[1] > rot[0][0]]
+            pp = perto or pp
         if pp:
             info['pp'] = int(pp[0][6])
         ac = [l for l in linhas(bloco) if junta(l).startswith('Ataque Combinado')]

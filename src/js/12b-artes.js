@@ -2,7 +2,7 @@
    Todas as imagens ficam em img/ e saem dos livros por tools/artes.py.
    Para trocar uma arte, ponha outro arquivo com o mesmo nome em img/. */
 const arteSlug = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const ARTE_ESTILOS = ['atirador', 'aventureiro', 'brutamontes', 'carateca-homem-peixe', 'ciborgue', 'espadachim', 'guerrilheiro', 'lutador', 'rokushiki', 'samurai'];
+const ARTE_ESTILOS = ['atirador', 'aventureiro', 'brutamontes', 'carateca-homem-peixe', 'ciborgue', 'espadachim', 'guerrilheiro', 'lutador', 'rokushiki', 'samurai', 'black-leg', 'esgrimista', 'heroi', 'solfista', 'usuario-insito'];
 const ARTE_EMBLEMAS = [...ARTE_ESTILOS, 'ninja', 'okama-kenpo'];
 const ARTE_ESPECIES = ['anoes', 'celestiais', 'gigantes', 'humanos', 'lunarianos', 'mesticos', 'minks', 'povo-do-mar'];
 function arteEmblema(nome) { const s = arteSlug(nome); return ARTE_EMBLEMAS.includes(s) ? `img/emblema-${s}.webp` : ''; }
