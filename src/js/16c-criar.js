@@ -13,7 +13,7 @@ const wzSt = () => S.wz || (S.wz = {met: '', b: {}, ob: {}, esp: true, est: true
 const wzAberta = () => !!S.wz && !S.wz.fim;
 function wzNova() { const b = blank(); b.nome = ''; b.wz = {met: 'fixo', b: {}, ob: {}, esp: false, est: false, vis: {}, eq: {}}; ATR.forEach((a, i) => { b.atr[a].base = FIXOS[i]; }); return b; }
 async function wzComeca() {
-  await saveNow(); S = wzNova(); wzQ = ''; await saveNow(); refreshChars();
+  await saveNow(); S = wzNova(); wzQ = wzInd = ''; await saveNow(); refreshChars();
   if (location.hash === '#criar') { render(); scrollTo(0, 0); } else location.hash = '#criar';
 }
 // um passo está pronto quando foi visto e não tem pendência; "Ignorar" também vale
@@ -94,7 +94,7 @@ const wzArte = (fn, n) => { const s = typeof fn === 'function' ? fn(n) : ''; ret
 const wzCard = (act, n, tx, on, img) => `<button class="wzcard ${on ? 'on' : ''}" data-act="${act}" data-k="${esc(n)}" aria-pressed="${!!on}">${img}<b>${esc(n)}</b><small>${esc(tx)}</small><span class="wztag">Escolhido</span></button>`;
 const wzFalta = p => { const L = C.pend.filter(x => x.passo === p); return L.length ? `<ul class="wzfalta" role="status">${L.map(x => `<li><span><b>${esc(x.nome)}</b>: ${x.k === 'base' ? 'confira e passe para o próximo passo' : faltaTx(x)}</span><small>${esc(x.dica)}</small></li>`).join('')}</ul>` : ''; };
 const wzMore = (t, c) => `<details class="regra"><summary>${t}</summary><p>${txt(c)}</p></details>`;
-let wzQ = '';
+let wzQ = '', wzInd = ''; // wzInd: lista aberta em História ('ori' Singularidades, 'oni' Defeitos)
 const WZ = {
   especie() {
     const w = wzSt(), e = w.esp ? ESPC[S.especie] : null, V = e && VAR_ESP[S.especie], sub = DATA.especies.map(x => x.nome).filter(x => x !== 'Mestiços');
@@ -130,8 +130,9 @@ const WZ = {
     ${x && !S.semProf ? `<div class="wzdet"><h3>${esc(x.nome)} ${pg(x.p)}</h3><p>Perícias: 2 entre ${esc(perDaProf(x.nome).join(', '))}.</p>${wzMore('O que a profissão faz', x.texto)}</div>` : ''}`;
   },
   historia() {
-    const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small></div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
-    const op = (L, k) => `<select data-wz="indiv" aria-label="Adicionar ${k}"><option value="">Adicionar ${k}…</option>${[...new Set(L.map(x => x.cat))].map(c => `<optgroup label="${esc(c)}">${L.filter(x => x.cat === c && !S.habs.some(h => h.n === x.nome && h.cat === c)).map(x => `<option value="${esc((k === 'Singularidade' ? 'ori:' : 'oni:') + x.nome)}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small>${resInd(h) ? `<p class="wzres1">${esc(resInd(h))}</p>` : ''}</div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
+    const tem = x => S.habs.some(h => h.n === x.nome && h.cat === x.cat), custo = c => /Suaves/.test(c) ? '1 espaço' : /Médi/.test(c) ? '3 espaços' : '4 espaços';
+    const catInd = k => { const L = k === 'ori' ? DATA.singularidades : DATA.defeitos; return [...new Set(L.map(x => x.cat))].map(c => `<h4 class="wzniv">${esc(c)} <small>${custo(c)}</small></h4><div class="wzlist wzind">${L.filter(x => x.cat === c).map(x => `<div class="wzit ${tem(x) ? 'on' : ''}"><div><b>${esc(x.nome)}</b><small>${esc(resInd(x))}</small>${wzMore(`Texto do livro ${pg(x.p)}`, textoInd(x.texto))}</div><button data-act="wzInd" data-k="${k}:${esc(x.nome)}" ${tem(x) ? 'class="ghost"' : ''} aria-label="${tem(x) ? 'Remover' : 'Adicionar'} ${esc(x.nome)}">${tem(x) ? 'Remover' : 'Adicionar'}</button></div>`).join('')}</div>`).join(''); };
     return `${wzHead('De onde você vem?', 'O antecedente vem antes dos atributos porque ele dá +2 em um deles.', 170)}
     <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...antOpcoes()], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
       ${a ? `<p>${esc((a.texto.match(/Perícia: [^\n]*/) || [''])[0])}</p>${wzMore('Texto do antecedente', a.texto)}` : ''}
@@ -139,8 +140,9 @@ const WZ = {
       <label style="margin-top:10px">Código de honra (opcional)${inp('codigo')}</label></div>
     <h3 class="wzh">Singularidades e defeitos <small>regra opcional</small></h3><p>Você tem ${I.lim} espaços: Suave ocupa 1, Média 3 e Forte 4. Cada Singularidade pede um Defeito do mesmo nível. ${pg(161)}</p>
     <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados.</p>
-    <div class="row"><label>Singularidade${op(DATA.singularidades, 'Singularidade')}</label><label>Defeito${op(DATA.defeitos, 'Defeito')}</label></div>
-    <div class="wzlist" style="margin-top:10px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
+    <div class="wzlist" style="margin-bottom:12px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
+    <div class="wzseg" role="group" aria-label="Ver a lista">${[['ori', 'Ver Singularidades'], ['oni', 'Ver Defeitos']].map(([k, l]) => `<button data-act="wzIndVer" data-k="${k}" class="${wzInd === k ? 'on' : ''}" aria-expanded="${wzInd === k}">${l}</button>`).join('')}</div>
+    ${wzInd ? catInd(wzInd) : ''}
     <h3 class="wzh">Aparência e jeito <small>opcional</small></h3><div class="wzdet" style="margin-top:0"><div class="row"><label>Idade${inp('reg.idade')}</label><label>Altura${inp('reg.altura')}</label><label>Peso${inp('reg.peso')}</label></div>
       <div class="row" style="margin-top:8px"><label>Aparência${ta('reg.aparencia')}</label><label>Personalidade${ta('reg.personalidade')}</label></div><label style="margin-top:8px">História${ta('reg.historia')}</label></div>`;
   },
@@ -306,6 +308,8 @@ main.addEventListener('click', e => {
       const i = S.tecnicas.findIndex(t => t.n === k); if (i >= 0) { S.tecnicas.splice(i, 1); return; }
       const x = (EST[S.classes[0].est].tecnicas || []).find(y => y.nome === k); if (x) S.tecnicas.push(tecDoLivro(x, S.classes[0].est));
     },
+    wzIndVer() { wzInd = wzInd === k ? '' : k; },
+    wzInd() { const i = S.habs.findIndex(h => h.id === k && ehInd(h.cat)); if (i >= 0) S.habs.splice(i, 1); else addDoCatalogo(k); },
     wzEqPega() { eqPega(); }, wzEqTira() { eqDevolve(k); },
     wzEqProf() { itensDaProf(S.profissoes[0].n).forEach(([n, q]) => eqLinha(n, q, 'prof')); S.wz.eq.prof = true; },
     wzBel() { const [n, d] = EQ_ESTILO[S.classes[0].est].d; let s = 0; for (let i = 0; i < n; i++) s += dado(d); eqBelly(s); },
@@ -320,7 +324,6 @@ main.addEventListener('change', e => {
   else if (z === 'prim') { S.classes[0].prim = v; wzSugere(); }
   else if (z === 'fav') { S.corporal = v === 'Corporal'; S.armaFav = v === 'Corporal' ? '' : v; }
   else if (z === 'ob') bonusPoe(t.dataset.k, +t.dataset.i, v);
-  else if (z === 'indiv') { if (v) addDoCatalogo(v); }
   else if (z === 'eqop') { w.eq.op = +v; w.eq.arma = []; }
   else if (z === 'eqarma') { w.eq.arma = w.eq.arma || []; w.eq.arma[+t.dataset.i] = v; }
   else return;

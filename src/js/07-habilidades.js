@@ -34,10 +34,10 @@ function habCard(h, o = {}) {
   if (o.usos) chips.push(`<span class="chip plain">usos ${esc(o.usos)}</span>`);
   const seal = h.nv ? `<span class="seal" aria-label="Nível ${h.nv}"><span><small>nv</small>${h.nv}</span></span>` : `<span class="seal" aria-hidden="true">${esc((h.n || '?').trim()[0] || '?')}</span>`;
   return `<details class="hab k-${h.k || 'gen'} ${o.ribbon ? 'has-ribbon' : ''} ${o.have ? 'have' : ''}"${o.open ? ' open' : ''}><summary>${o.ribbon ? `<span class="ribbon">${esc(o.ribbon)}</span>` : ''}${seal}
-    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(preview(h.d, h.n))}</span></span>
+    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || preview(h.d, h.n))}</span></span>
     <span class="hend">${o.end ? `<span data-stop>${o.end}</span>` : ''}<span class="chev" aria-hidden="true"></span></span>
     <span class="chips">${chips.join('')}</span></summary>
-    <div class="body">${o.ctl || ''}${o.custom || txt(h.d)}</div></details>`;
+    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : txt(h.d))}</div></details>`;
 }
 function usarBtn(n, l, extra = '') { n = parseInt(n, 10); if (!n) return ''; return `<button class="sm usar" data-act="usarPP" data-n="${n}" data-l="${esc(l || '')}" ${extra} title="Gastar ${n} PP">Usar · ${n}</button>`; }
 function habList(withAuto) {
