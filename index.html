@@ -599,6 +599,7 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 .wzniv{margin:16px 0 8px;font-size:17px}.wzniv small{font-weight:400;color:var(--mute)}.indfl{display:block;color:var(--red);font-size:12.5px;line-height:1.3}.indfl:empty{display:none}.wzres1{margin:4px 0 0}.wzlist.wzind{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
 .wzind .wzit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
 .wzind .wzit .regra{border:0;background:none;padding:0;margin:4px 0 0}.wzind .wzit .regra summary{font-size:14px;font-weight:500;padding:4px 0;min-height:0}
+.indexp{border-left:3px solid var(--gold,var(--red));padding:2px 0 2px 14px;margin:0 0 14px}.indexp p{margin:4px 0}.indexp ul{margin:4px 0;padding-left:18px}.indexp li{margin:3px 0}
 /* ===== VISUAL 2027 (estrutura trazida do ficha_f-M, do próprio usuário): cabeçalho compacto, home com arte e criação guiada (valem para todos os temas) ===== */
 [data-tema]{--redf:var(--red);--num:var(--display);--okc:light-dark(#2c7a4b,#7fd1a6);--bgink:var(--ink);--bgmute:var(--mute)}
 /* cabeçalho: uma linha no desktop, barra de fichas discreta embaixo */
@@ -2197,7 +2198,7 @@ function catFilter() {
 function renderCatalog() {
   const el = $('#cat'); if (!el) return;
   const list = catFilter(), mine = new Set(S.habs.map(h => h.id).concat(S.treinos.map(t => 'desp:' + t.n)));
-  el.innerHTML = list.slice(0, lim).map(h => habCard(h, {have: mine.has(h.id),
+  el.innerHTML = (ehInd(F.cat) ? expInd(S) : '') + list.slice(0, lim).map(h => habCard(h, {have: mine.has(h.id),
     end: `<button class="sm ${mine.has(h.id) ? 'ghost' : 'pri'}" data-act="addHab" data-id="${esc(h.id)}">${mine.has(h.id) ? 'Adicionar de novo' : 'Adicionar'}</button>`})).join('') || '<p class="note">Nada encontrado com esses filtros.</p>';
   $('#catMore').innerHTML = list.length > lim ? `Mostrando ${lim} de ${list.length}. <button class="sm ghost" data-act="more">Mostrar mais</button>` : `${list.length} resultado(s).`;
 }
@@ -3123,6 +3124,17 @@ const ehInd = cat => /^(Singularidades|Defeitos) /.test(cat || '');
 const resInd = h => ehInd(h.cat) ? RES_IND[h.n || h.nome] || '' : '';
 // o leitor do PDF colou a abertura da seção seguinte no fim do último item de cada nível
 const textoInd = t => String(t || '').replace(/\s*(Essas características (definem|representam)|Esses defeitos (refletem|representam))[\s\S]*$/, '').replace('sofrer 168 penalidades', 'sofrer penalidades').replace('várias฿ semanas', 'várias semanas').replace('1d10 × 200.000', '1d10 × ฿ 200.000');
+// como funcionam os espaços (p161): aparece no guia e no catálogo, onde se escolhe
+function expInd(s) {
+  const I = individualidades(s), cl = s.variante === 'Clone', sobra = I.lim - I.esp;
+  return `<div class="indexp"><p><b>Como funciona</b> ${pg(161)}</p><ul>
+    <li>Você tem <b>${I.lim} espaços</b>, e só as Singularidades ocupam: Suave 1, Média 3, Forte 4.</li>
+    <li>O Defeito é o preço da Singularidade: cada uma pede 1 Defeito do mesmo nível.${cl ? ' Por ser Clone, você deixa de escolher 1 Defeito Médio ou até 3 Suaves.' : ''}</li>
+    <li><b>Defeito não devolve espaço.</b> O limite continua ${I.lim}, não importa quantos Defeitos você pegue.</li>
+    <li>Exemplo: uma Singularidade Forte ocupa 4, pede 1 Defeito Forte e deixa ${I.lim - 4} espaço${I.lim - 4 > 1 ? 's' : ''}.</li>
+    <li>Se o Narrador aceitar a regra alternativa do livro, os Defeitos só precisam somar os mesmos espaços: 1 Médio e 1 Suave pagam uma Forte. A ficha não cobra nada nesse caso, mas o limite de espaços é o mesmo.</li></ul>
+    <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados${sobra > 0 ? `, ${sobra > 1 ? 'sobram' : 'sobra'} ${sobra}` : sobra < 0 ? `: passou em ${-sobra}` : ''}.</p></div>`;
+}
 /* ================= INÍCIO ================= */
 function vHome() {
   const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
@@ -4498,14 +4510,13 @@ const WZ = {
   historia() {
     const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small>${resInd(h) ? `<p class="wzres1">${esc(resInd(h))}</p>` : ''}</div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
     const tem = x => S.habs.some(h => h.n === x.nome && h.cat === x.cat), custo = c => /Suaves/.test(c) ? '1 espaço' : /Médi/.test(c) ? '3 espaços' : '4 espaços';
-    const catInd = k => { const L = k === 'ori' ? DATA.singularidades : DATA.defeitos; return [...new Set(L.map(x => x.cat))].map(c => `<h4 class="wzniv">${esc(c)} <small>${custo(c)}</small></h4><div class="wzlist wzind">${L.filter(x => x.cat === c).map(x => `<div class="wzit ${tem(x) ? 'on' : ''}"><div><b>${esc(x.nome)}</b><small>${esc(resInd(x))}</small>${wzMore(`Texto do livro ${pg(x.p)}`, textoInd(x.texto))}</div><button data-act="wzInd" data-k="${k}:${esc(x.nome)}" ${tem(x) ? 'class="ghost"' : ''} aria-label="${tem(x) ? 'Remover' : 'Adicionar'} ${esc(x.nome)}">${tem(x) ? 'Remover' : 'Adicionar'}</button></div>`).join('')}</div>`).join(''); };
+    const catInd = k => { const L = k === 'ori' ? DATA.singularidades : DATA.defeitos; return [...new Set(L.map(x => x.cat))].map(c => `<h4 class="wzniv">${esc(c)} <small>${k === 'ori' ? 'ocupa ' + custo(c) : 'paga uma Singularidade ' + (/Suaves/.test(c) ? 'Suave' : /Médi/.test(c) ? 'Média' : 'Forte')}</small></h4><div class="wzlist wzind">${L.filter(x => x.cat === c).map(x => `<div class="wzit ${tem(x) ? 'on' : ''}"><div><b>${esc(x.nome)}</b><small>${esc(resInd(x))}</small>${wzMore(`Texto do livro ${pg(x.p)}`, textoInd(x.texto))}</div><button data-act="wzInd" data-k="${k}:${esc(x.nome)}" ${tem(x) ? 'class="ghost"' : ''} aria-label="${tem(x) ? 'Remover' : 'Adicionar'} ${esc(x.nome)}">${tem(x) ? 'Remover' : 'Adicionar'}</button></div>`).join('')}</div>`).join(''); };
     return `${wzHead('De onde você vem?', 'O antecedente vem antes dos atributos porque ele dá +2 em um deles.', 170)}
     <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...antOpcoes()], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
       ${a ? `<p>${esc((a.texto.match(/Perícia: [^\n]*/) || [''])[0])}</p>${wzMore('Texto do antecedente', a.texto)}` : ''}
       <label style="margin-top:10px">Sonho ${pg(160)}${inp('sonho', 'text', 'placeholder="o que faz você ir para o mar"')}</label>
       <label style="margin-top:10px">Código de honra (opcional)${inp('codigo')}</label></div>
-    <h3 class="wzh">Singularidades e defeitos <small>regra opcional</small></h3><p>Você tem ${I.lim} espaços: Suave ocupa 1, Média 3 e Forte 4. Cada Singularidade pede um Defeito do mesmo nível. ${pg(161)}</p>
-    <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados.</p>
+    <h3 class="wzh">Singularidades e defeitos <small>regra opcional</small></h3>${expInd(S)}
     <div class="wzlist" style="margin-bottom:12px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
     <div class="wzseg" role="group" aria-label="Ver a lista">${[['ori', 'Ver Singularidades'], ['oni', 'Ver Defeitos']].map(([k, l]) => `<button data-act="wzIndVer" data-k="${k}" class="${wzInd === k ? 'on' : ''}" aria-expanded="${wzInd === k}">${l}</button>`).join('')}</div>
     ${wzInd ? catInd(wzInd) : ''}

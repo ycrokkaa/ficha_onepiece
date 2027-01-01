@@ -82,3 +82,14 @@ const ehInd = cat => /^(Singularidades|Defeitos) /.test(cat || '');
 const resInd = h => ehInd(h.cat) ? RES_IND[h.n || h.nome] || '' : '';
 // o leitor do PDF colou a abertura da seção seguinte no fim do último item de cada nível
 const textoInd = t => String(t || '').replace(/\s*(Essas características (definem|representam)|Esses defeitos (refletem|representam))[\s\S]*$/, '').replace('sofrer 168 penalidades', 'sofrer penalidades').replace('várias฿ semanas', 'várias semanas').replace('1d10 × 200.000', '1d10 × ฿ 200.000');
+// como funcionam os espaços (p161): aparece no guia e no catálogo, onde se escolhe
+function expInd(s) {
+  const I = individualidades(s), cl = s.variante === 'Clone', sobra = I.lim - I.esp;
+  return `<div class="indexp"><p><b>Como funciona</b> ${pg(161)}</p><ul>
+    <li>Você tem <b>${I.lim} espaços</b>, e só as Singularidades ocupam: Suave 1, Média 3, Forte 4.</li>
+    <li>O Defeito é o preço da Singularidade: cada uma pede 1 Defeito do mesmo nível.${cl ? ' Por ser Clone, você deixa de escolher 1 Defeito Médio ou até 3 Suaves.' : ''}</li>
+    <li><b>Defeito não devolve espaço.</b> O limite continua ${I.lim}, não importa quantos Defeitos você pegue.</li>
+    <li>Exemplo: uma Singularidade Forte ocupa 4, pede 1 Defeito Forte e deixa ${I.lim - 4} espaço${I.lim - 4 > 1 ? 's' : ''}.</li>
+    <li>Se o Narrador aceitar a regra alternativa do livro, os Defeitos só precisam somar os mesmos espaços: 1 Médio e 1 Suave pagam uma Forte. A ficha não cobra nada nesse caso, mas o limite de espaços é o mesmo.</li></ul>
+    <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados${sobra > 0 ? `, ${sobra > 1 ? 'sobram' : 'sobra'} ${sobra}` : sobra < 0 ? `: passou em ${-sobra}` : ''}.</p></div>`;
+}

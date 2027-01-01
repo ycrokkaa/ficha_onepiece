@@ -87,7 +87,7 @@ function catFilter() {
 function renderCatalog() {
   const el = $('#cat'); if (!el) return;
   const list = catFilter(), mine = new Set(S.habs.map(h => h.id).concat(S.treinos.map(t => 'desp:' + t.n)));
-  el.innerHTML = list.slice(0, lim).map(h => habCard(h, {have: mine.has(h.id),
+  el.innerHTML = (ehInd(F.cat) ? expInd(S) : '') + list.slice(0, lim).map(h => habCard(h, {have: mine.has(h.id),
     end: `<button class="sm ${mine.has(h.id) ? 'ghost' : 'pri'}" data-act="addHab" data-id="${esc(h.id)}">${mine.has(h.id) ? 'Adicionar de novo' : 'Adicionar'}</button>`})).join('') || '<p class="note">Nada encontrado com esses filtros.</p>';
   $('#catMore').innerHTML = list.length > lim ? `Mostrando ${lim} de ${list.length}. <button class="sm ghost" data-act="more">Mostrar mais</button>` : `${list.length} resultado(s).`;
 }
