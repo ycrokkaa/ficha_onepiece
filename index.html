@@ -596,7 +596,7 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 .wzbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:clamp(10px,4vw,34px);padding:8px 12px;background:var(--hd);color:var(--hdink)}.wzbar span{text-align:center}.wzbar small{display:block;font-size:11px}.wzbar b{font-size:19px}
 @media(max-width:600px){.wzconc,.wzcampos{grid-template-columns:minmax(0,1fr)}.wzret{width:140px}.wzroda{grid-template-columns:repeat(3,1fr)}}
 [id^="sec-"]{scroll-margin-top:120px}
-.wzniv{margin:16px 0 8px;font-size:17px}.wzniv small{font-weight:400;color:var(--mute)}.wzres1{margin:4px 0 0}.wzlist.wzind{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
+.wzniv{margin:16px 0 8px;font-size:17px}.wzniv small{font-weight:400;color:var(--mute)}.indfl{display:block;color:var(--red);font-size:12.5px;line-height:1.3}.indfl:empty{display:none}.wzres1{margin:4px 0 0}.wzlist.wzind{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
 .wzind .wzit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
 .wzind .wzit .regra{border:0;background:none;padding:0;margin:4px 0 0}.wzind .wzit .regra summary{font-size:14px;font-weight:500;padding:4px 0;min-height:0}
 /* ===== VISUAL 2027 (estrutura trazida do ficha_f-M, do próprio usuário): cabeçalho compacto, home com arte e criação guiada (valem para todos os temas) ===== */
@@ -1051,14 +1051,14 @@ function calc(s) {
   C.A = {};
   for (const a of ATR) {
     const x = s.atr[a] || {};
-    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0);
+    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0) + indAtr(s, a);
     C.A[a] = {v, m: mod(v)};
     if (v > 30) C.avisos.push(`${ATRN[a]} ${v} passa de 30, o máximo das Bênçãos Épicas (p116).`);
     else if (v > 20 && N < 12 && !C.epico) C.avisos.push(`${ATRN[a]} ${v} passa de 20: o AVA só leva acima de 20 a partir do 12º nível (p41 e seguintes).`);
   }
   const M = a => C.A[a].m;
   // ---------- proficiência e exaustão ----------
-  const ex = Math.max(0, Math.min(6, num(s.exaustao)));
+  const ex = indLig(s, 'Zona') ? 0 : Math.max(0, Math.min(6, num(s.exaustao)));   // Zona ignora a exaustão (p165)
   C.exD20 = EXAUSTAO[ex][0] || 0;
   C.exDesl = EXAUSTAO[ex][1] || 0;
   C.desmaio = ex >= 6;
@@ -1074,7 +1074,8 @@ function calc(s) {
     if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
-    C.salv[a] = {t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente};
+    parts.push(...indD20(s, 'salv'));
+    C.salv[a] = {fl: indSalv(s, a), t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente};
   }
   // ---------- perícias (p260) ----------
   C.per = {};
@@ -1088,12 +1089,15 @@ function calc(s) {
     if (((varDe(s) || {}).per || {})[n]) parts.push(pt(s.varEsp, varDe(s).per[n], (ESPC[s.especie] || {}).p));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
+    if (x.p && !x.e && !som && (indHab(s, 'Estudioso') || {}).esc === n) parts.push(pt('Estudioso (proficiência em dobro)', C.prof, 164));
+    if (n === 'Intimidação' && indHab(s, 'Aparência Inofensiva')) parts.push(pt('Aparência Inofensiva', -5, 164));
+    parts.push(...indD20(s, 'teste'));
     const t = soma(parts);
-    C.per[n] = {t, parts, atr, pas: 10 + t};
+    C.per[n] = {fl: indPer(s, n, atr, !!(x.p || x.e)), t, parts, atr, pas: 10 + t};
   }
   // Treinado em Haki dá proficiência na perícia Haki (p232) — calculado depois do Haki
   // ---------- teste de profissão (p131/p132): atributo + proficiência ----------
-  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20;
+  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20 + soma(indD20(s, 'teste'));
   // ---------- Pontos de Vida ----------
   const pvp = [];
   const dv1 = Math.max(dvDe(c1.est, s), 0);
@@ -1142,7 +1146,7 @@ function calc(s) {
   const ppp = [];
   if (C.epico) ppp.push(pt(`Nível Épico ${C.epico}`, DATA.epicos.linhas.find(r => r.nivel === C.epico).pp, 116));
   else ppp.push(pt(`4 × nível (${N})`, 4 * N, 36));
-  ppp.push(...exPPParts(s));
+  ppp.push(...exPPParts(s), ...indPP(s));
   for (const h of s.habs) if (h.on !== false && num(h.ppb)) ppp.push(pt(h.n, num(h.ppb), h.p));
   if (num(s.outros.pp)) ppp.push(pt('outros', num(s.outros.pp)));
   C.ppParts = ppp;
@@ -1152,15 +1156,17 @@ function calc(s) {
   const crp = [pt('base', 10, 12)];
   const armadura = !!s.togs.armadura;
   const cg = temHB(s, 'Corpo de Guerreiro'), dofs = temHB(s, 'Defesa Ofensiva');
+  // Armadura de Músculos (p162): a Força pode entrar no lugar do atributo que a CR usaria
+  const musc = a => a !== 'FOR' && indHab(s, 'Armadura de Músculos') && M('FOR') > M(a);
   if (cg && !armadura) {
-    crp.push(pt(`mod. ${C.prim} (Atributo Primário, mín. +1) — Corpo de Guerreiro`, Math.max(1, M(C.prim)), 38));
+    crp.push(musc(C.prim) ? pt(`mod. FOR no lugar de ${C.prim} (mín. +1), Armadura de Músculos e Corpo de Guerreiro`, Math.max(1, M('FOR')), 162) : pt(`mod. ${C.prim} (Atributo Primário, mín. +1) — Corpo de Guerreiro`, Math.max(1, M(C.prim)), 38));
     const lim = N === 1 ? 1 : Math.floor(N / 2);
     const con = Math.min(M('CON'), lim);
     crp.push(pt(`mod. CON (limite ${lim}) — Corpo de Guerreiro`, con, 38));
   } else if (dofs) {
-    crp.push(pt(`mod. ${C.prim} no lugar de DES — Defesa Ofensiva`, M(C.prim), 38));
+    crp.push(musc(C.prim) ? pt(`mod. FOR no lugar de ${C.prim}, Armadura de Músculos`, M('FOR'), 162) : pt(`mod. ${C.prim} no lugar de DES — Defesa Ofensiva`, M(C.prim), 38));
     if (s.togs.armaFav) crp.push(pt('Em Guarda (½ proficiência, empunhando a Arma Favorita)', Math.floor(C.prof / 2), 38));
-  } else crp.push(pt('mod. DES', M('DES'), 12));
+  } else crp.push(musc('DES') ? pt('mod. FOR no lugar de DES, Armadura de Músculos', M('FOR'), 162) : pt('mod. DES', M('DES'), 12));
   // Tanker (EC17): a até 3 m dele a CR se torna 10 + proficiência + VON
   if (exTipos(s).includes('harem') && exT(s).tanker && s.comp.some(x => x.tipo === 'heroi' && x.modelo === 'Tanker')) crp.splice(1, crp.length, pt('proficiência (perto do Tanker)', C.prof, 'EC17'), pt('mod. VON (perto do Tanker)', M('VON'), 'EC17'));
   crp.push(...exCRParts(s));
@@ -1177,12 +1183,13 @@ function calc(s) {
   if (num(s.outros.cd)) cdp.push(pt('outros', num(s.outros.cd)));
   C.cdParts = cdp;
   C.cd = soma(cdp);
-  C.atkTec = C.prof + M(C.cdAtr) + num(s.outros.atk);
+  C.indAtk = indD20(s, 'atk'); const ia = soma(C.indAtk);
+  C.atkTec = C.prof + M(C.cdAtr) + num(s.outros.atk) + ia;
   // Akuma no Mi (p192): 8 + proficiência + atributo apropriado
   const akA = s.akuma.cdAtr || C.cdAtr;
   C.akAtr = akA;
   C.cdAk = 8 + C.prof + M(akA) + num(s.outros.cdAk) + (temHB(s, 'Dificuldade Inefável') ? Math.max(Math.floor(C.prof / 2), N >= 9 ? 3 : N >= 6 ? 2 : 0) : 0);
-  C.atkAk = C.prof + M(akA);
+  C.atkAk = C.prof + M(akA) + ia;
   // Haki do Rei (p233)
   C.cdHaki = 8 + C.prof + M('VON');
   // ---------- ataque desarmado (p290 e Corpo de Guerreiro p38) ----------
@@ -1193,9 +1200,10 @@ function calc(s) {
   if (exZoan(s)) dado = PASSO_DADO[Math.min(PASSO_DADO.length - 1, PASSO_DADO.indexOf(dado) + 1)];   // +1 passo (EC32)
   if (exNv(s, 'Herói') >= 7 && exT(s).super && dado !== '2d6') dado = '1d12';   // Super Hero (EC20)
   const exDn = exDanoAtaque(s, true);
-  C.desarmado = {atk: M(atrD) + C.prof, dano: dado === '1' ? Math.max(1, 1 + Math.max(0, M(atrD))) + '' : dado + (M(atrD) ? ' ' + sg(M(atrD)) : ''), extra: exDn.join(' + '), atr: atrD, fonte: cg ? 'Corpo de Guerreiro p38' : 'p290'};
+  C.desarmado = {atk: M(atrD) + C.prof + ia, dano: dado === '1' ? Math.max(1, 1 + Math.max(0, M(atrD))) + '' : dado + (M(atrD) ? ' ' + sg(M(atrD)) : ''), extra: exDn.join(' + '), atr: atrD, fonte: cg ? 'Corpo de Guerreiro p38' : 'p290'};
   // ---------- iniciativa (teste de Destreza, p289) e deslocamento ----------
-  C.ini = M('DES') + num(s.outros.ini) + C.exD20;
+  C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste'));
+  C.iniFl = indIni(s);
   const de = deslEspecie(s), dx = exDesl(s);
   C.deslFonte = dx && dx.v > de.d ? dx : null;
   if (C.deslFonte) de.d = dx.v;
@@ -1211,7 +1219,7 @@ function calc(s) {
   // ---------- Pontos de Treinamento (p176) ----------
   const ptp = [pt('3 PT a cada nível par até o 10º', Math.min(15, 3 * Math.floor(Math.min(N, 10) / 2)), 176)];
   if (/Traços Culturais/.test(especieTxt(s)) && M('SAB') > 0) ptp.push(pt('Traços Culturais da espécie (mod. SAB)', M('SAB'), (ESPC[s.especie] || {}).p));
-  if (s.habs.some(h => h.n === 'Disciplinado')) ptp.push(pt('Disciplinado (1 por nível par)', Math.floor(N / 2), 162));
+  if (indHab(s, 'Disciplinado')) ptp.push(pt('Disciplinado (1 por nível par)', Math.floor(N / 2), 162));
   if (num(s.outros.pt)) ptp.push(pt('recompensas do Narrador / outros', num(s.outros.pt), 176));
   ptp.push(...exPT(s).parts);
   C.ptParts = ptp;
@@ -1226,6 +1234,7 @@ function calc(s) {
     if (N > 8) pap.push(pt(`12 PA por nível após o 8º (${N - 8})`, 12 * (N - 8), 231));
   } else if (h.prematuro) pap.push(pt('Despertar Prematuro: 2 + 2 por nível', 2 + 2 * Math.max(0, N - num(h.premNivel || N)), 231));
   if ((N >= 8 || h.prematuro) && h.aptidao) pap.push(pt('Aptidão para Haki (' + h.aptidao + ')', 2, 232));
+  if ((N >= 8 || h.prematuro) && indHab(s, 'Haki da Observação Inato')) pap.push(pt('Haki da Observação Inato', 5, 165));
   if (num(h.extra)) pap.push(pt('recompensas do Narrador / outros', num(h.extra), 234));
   C.paParts = pap;
   C.paTotal = soma(pap);
@@ -1256,7 +1265,7 @@ function calc(s) {
     const req = pre[c.est];
     if (req && !requisitoAtr(req, C)) C.avisos.push(`Multiestilo em ${c.est} pede ${req} (p113).`);
   });
-  exAvisos(s, C);
+  exAvisos(s, C); indAvisos(s, C);
   if (s.classes.length > 1 && new Set(s.classes.map(c => c.est)).size < s.classes.length) C.avisos.push('O mesmo Estilo aparece duas vezes na lista de Estilos.');
   if (num(s.pv.dano) > C.pvMax + C.pvNegMax) C.avisos.push('Dano acumulado passa dos PV negativos: pelas regras o personagem morreu (p293).');
   lembretes(s, C);
@@ -1302,9 +1311,9 @@ function lembretes(s, C) {
   const grads = ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'], nProf = s.profissoes.filter(p => p.n).length;
   if (s.semProf) add('prof', 'Profissão', 1, 1, 134, 'sem profissão, por escolha', {passo: 'profissao'});
   else {
-    const dev = 1 + NIVEIS_PROFISSAO.filter(l => N >= l).length;
+    const pau = !!indHab(s, 'Pau-Para-Toda-Obra'), dev = indHab(s, 'Ignorante') ? 1 : 1 + (pau ? 1 : 0) + NIVEIS_PROFISSAO.filter(l => N >= l).length;
     add('prof', N >= 5 ? 'Profissões e graduações' : 'Profissão', nProf + s.profissoes.reduce((a, p) => a + (p.n ? Math.max(0, grads.indexOf(p.grad || 'Profissional')) : 0), 0), dev, 131,
-      N >= 5 ? 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor; Grandes Feitos podem passar disso)' : 'a função que você exerce a bordo', {passo: nProf ? '' : 'profissao', semTeto: true, ...PERS});
+      N >= 5 ? 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor; Grandes Feitos podem passar disso)' : pau ? 'Pau-Para-Toda-Obra: escolha duas; só uma delas dá perícias e ferramentas' : 'a função que você exerce a bordo', {passo: nProf ? '' : 'profissao', semTeto: true, ...PERS});
   }
   // ---------- história ----------
   add('ant', 'Antecedente', sim(s.antecedente), 1, 170, s.antecedente || 'dá 1 perícia, +2 num atributo e uma característica', {passo: 'historia', ...PERS});
@@ -1315,6 +1324,7 @@ function lembretes(s, C) {
     add('sing', 'Espaços de Singularidade', I.esp, I.lim, 161, 'Suave 1, Média 3, Forte 4', {passo: 'historia', aba: 'habilidades', livre: true});
     add('def', 'Defeitos', I.falta ? I.nSing - I.falta : I.nSing, I.nSing, 161, '1 Defeito do mesmo nível para cada Singularidade', {passo: 'historia', aba: 'habilidades'});
   }
+  if (indHab(s, 'Estudioso')) { const x = indHab(s, 'Estudioso').esc; add('estudo', 'Perícia do Estudioso', sim(x && (s.per[x] || {}).p), 1, 164, x ? `${x} precisa estar proficiente` : 'escolha uma perícia em que você já é proficiente', {aba: 'ficha', sec: 'sec-ind'}); }
   // ---------- atributos ----------
   add('base', 'Valores de atributo', sim(w ? w.vis.atributos : ATR.some(a => num((s.atr[a] || {}).base) !== 10)), 1, 11, '15, 14, 13, 12, 10 e 8, ou 4d6 sem o menor', {passo: 'atributos', ...(w ? {} : {aba: 'ficha', sec: 'sec-atr'})});
   const fb = fontesBonus(s), pts = fs => fs.reduce((a, f) => a + f.esc.filter(Boolean).length * f.v, 0), max = fs => fs.reduce((a, f) => a + f.n * f.v, 0);
@@ -1611,6 +1621,114 @@ function exSinc() {
   if (!S || S._vazia) return;
   if (exNv(S, 'Usuário Ínsito') && !S.akuma.tem) { S.akuma.tem = true; queueSave(); }
 }
+/* ================= SINGULARIDADES E DEFEITOS NA CONTA (p161–169) =================
+   Só entra na conta o que o livro define em número ou em regra fixa; o resto fica no resumo.
+   Cada habilidade guarda o próprio estado em S.habs[i]:
+   lig: a situação está valendo agora · qt: contador · esc: escolha · usd: usos gastos · on: false = fora da conta */
+const indHab = (s, n) => (s.habs || []).find(h => h.n === n && ehInd(h.cat) && h.on !== false);
+const indLig = (s, n) => !!(indHab(s, n) || {}).lig;
+// Álter Ego Heroico ligado: "ignora quaisquer efeitos negativos dos seus defeitos" (p164)
+const indDef = (s, n) => indLig(s, 'Álter Ego Heroico') ? null : indHab(s, n);
+const indQt = h => Math.max(0, Math.floor(num((h || {}).qt)));
+const ESTUDO = ['História', 'Investigação', 'Medicina', 'Natureza', 'Sobrevivência'];
+const NEG_IMUNE = ['Empoderado', 'Enfeitiçado', 'Enfurecido', 'Letárgico', 'Sonolento'];
+const PER_FALA = ['Atuação', 'Enganação', 'Intimidação', 'Persuasão', 'Provocação'];
+// pontos de atributo já perdidos: não voltam quando o Álter Ego liga
+const indAtr = (s, a) => -(a === 'CON' ? indQt(indHab(s, 'Doença Terminal')) : a === 'VON' ? indQt(indHab(s, 'Teimoso')) : 0);
+/* parcelas em d20. tipo: 'teste' (perícias, iniciativa, profissão), 'salv' ou 'atk' */
+function indD20(s, tipo) {
+  const L = [], h = n => { const x = indDef(s, n); return x && x.lig; };
+  if (h('Dependente')) L.push(pt('Dependente (sem companheiro à vista)', -2, 168));
+  if (h('Ganancioso')) L.push(pt('Ganancioso', -2, 168));
+  if (h('Trauma Profundo/fobia')) L.push(pt('Trauma Profundo', -5, 169));
+  if (tipo === 'teste' && h('Narcisista')) L.push(pt('Narcisista (sujo ou desalinhado)', -3, 167));
+  return L;
+}
+// avisos curtos que aparecem ao lado do número: desvantagem, falha automática…
+function indPer(s, n, atr, prof) {
+  const L = [], f = (nome, per) => { if (per === n && indDef(s, nome)) L.push(`falha automática (${nome})`); };
+  f('Falta de Higiene', 'Persuasão'); f('Voz Fina', 'Intimidação'); f('Sinceridade Excessiva', 'Enganação');
+  if (indDef(s, 'Mudo') && PER_FALA.includes(n)) L.push('falha automática se depender da fala (Mudo)');
+  if (indDef(s, 'Churriado') && atr === 'FOR') L.push('desvantagem (Churriado)');
+  if ((indDef(s, 'Dupla Personalidade') || {}).lig && prof) L.push('desvantagem (Dupla Personalidade)');
+  return L.join(' · ');
+}
+function indSalv(s, a) {
+  const L = [];
+  if (a === 'FOR' && indDef(s, 'Churriado')) L.push('desvantagem (Churriado)');
+  if ((a === 'SAB' || a === 'VON') && (indDef(s, 'Dupla Personalidade') || {}).lig) L.push('falha automática (Dupla Personalidade)');
+  return L.join(' · ');
+}
+function indIni(s) {
+  const L = [];
+  if (indLig(s, 'Álter Ego Heroico')) L.push('vantagem; se for o último, age primeiro (Álter Ego)');
+  if (indDef(s, 'Medroso')) L.push('sempre o último (Medroso)');
+  if (indQt(indDef(s, 'Vício')) >= 1) L.push('desvantagem (Vício)');
+  return L.join(' · ');
+}
+// a partir do 3º dia sem a substância, −1 PP máximo por dia (p167)
+function indPP(s) { const d = indQt(indDef(s, 'Vício')) - 2; return d > 0 ? [pt(`Vício (${d + 2} dias sem consumir)`, -d, 167)] : []; }
+function indAvisos(s, C) {
+  const A = C.avisos;
+  for (const a of ['CON', 'VON']) if (indAtr(s, a) && C.A[a].v <= 0) A.push(a === 'CON' ? 'Doença Terminal: a Constituição chegou a 0 e o personagem morre (p169).' : 'Teimoso: a Vontade chegou a 0 (p167).');
+  const atk = soma(indD20(s, 'atk')); if (atk && s.armas.length) A.push(`Os ataques com arma são digitados à mão: aplique ${atk} neles enquanto durar.`);
+  const im = indHab(s, 'Negativo') ? s.conds.filter(c => NEG_IMUNE.includes(c)) : []; if (im.length) A.push(`Negativo: você é imune a ${im.join(', ')} (p164).`);
+  const ig = indHab(s, 'Ignorante'); if (ig && (s.profissoes.filter(p => p.n).length > 1 || s.profissoes.some(p => p.n && (p.grad || 'Profissional') !== 'Profissional'))) A.push('Ignorante: só uma profissão, e a graduação dela não sobe (p169).');
+}
+
+/* ---------- usos por descanso longo ---------- */
+const IND_USOS = {'Ambiente Familiar': () => 3, 'Chefe': () => 1, 'Corpo Fechado': C => C.prof, 'Determinação': () => 10, 'Rotina Tranquila': () => 1, 'Tesouro Precioso': () => 1, 'Álter Ego Heroico': () => 1, 'Zona': () => 1};
+// situação que liga e desliga; 'uso' = ligar gasta um uso
+const IND_LIG = {
+  'Álter Ego Heroico': 'uso', 'Zona': 'uso',
+  'Dependente': 'Sem companheiro à vista', 'Ganancioso': 'Perdi dinheiro ou a chance de ganhar', 'Trauma Profundo/fobia': 'Falhei na salvaguarda (1 minuto)',
+  'Narcisista': 'Sujo ou desalinhado', 'Dupla Personalidade': 'A outra personalidade está no controle', 'Recuperação Espantosa': 'Vou descansar só 4 horas (sem a exaustão extra)'
+};
+const IND_QT = {'Vício': 'Dias sem consumir', 'Doença Terminal': 'Pontos de CON perdidos', 'Teimoso': 'Pontos de VON perdidos'};
+// o que já está na conta sem precisar tocar em nada
+const IND_AUTO = {
+  'Armadura de Músculos': 'na CR, quando a Força é maior', 'Disciplinado': 'nos Pontos de Treinamento', 'Corpo Vigoroso': 'no descanso curto e ao rolar a vida no guia', 'Aparência Inofensiva': '−5 em Intimidação',
+  'Estudioso': 'na perícia escolhida', 'Haki da Observação Inato': 'nos Pontos de Ambição, quando o Haki desperta', 'Pau-Para-Toda-Obra': 'na lista de pendências', 'Ignorante': 'na lista de pendências', 'Negativo': 'avisa se marcar uma condição a que você é imune',
+  'Recuperação Espantosa': 'no descanso longo', 'Churriado': 'nas perícias e na salvaguarda de Força', 'Falta de Higiene': 'em Persuasão', 'Voz Fina': 'em Intimidação', 'Sinceridade Excessiva': 'em Enganação', 'Mudo': 'nas perícias de fala', 'Medroso': 'na iniciativa'
+};
+const indMax = (h, C) => IND_USOS[h.n] ? IND_USOS[h.n](C) : 0;
+function indDescanso(s, longo) {
+  const r = {ex: 0, tx: ''};
+  if (!longo) {
+    if (indHab(s, 'Corpo Vigoroso')) { if (num(s.dvGastos) > 0) { s.dvGastos = num(s.dvGastos) - 1; r.tx = ' Corpo Vigoroso devolveu 1 dado de vida.'; } else r.tx = ' Corpo Vigoroso: você tem 1 dado de vida extra para gastar agora.'; }
+    return r;
+  }
+  if (indHab(s, 'Recuperação Espantosa') && !indLig(s, 'Recuperação Espantosa')) r.ex = 1;
+  s.habs.forEach(h => { if (!ehInd(h.cat)) return; if (h.usd) h.usd = 0; if (['Álter Ego Heroico', 'Zona', 'Dupla Personalidade', 'Recuperação Espantosa'].includes(h.n)) h.lig = false; });
+  return r;
+}
+
+/* ---------- painel na aba Ficha ---------- */
+function indPainel() {
+  const L = S.habs.map((h, i) => [h, i]).filter(([h]) => ehInd(h.cat)); if (!L.length) return '';
+  const ego = indLig(S, 'Álter Ego Heroico');
+  const cart = ([h, i]) => {
+    const mx = indMax(h, C), us = Math.min(mx, num(h.usd)), lg = IND_LIG[h.n], b = [], P = 'habs.' + i, fora = h.on === false, aut = h.n === 'Estudioso' && !h.esc ? '' : IND_AUTO[h.n];
+    if (!fora) {
+      if (lg === 'uso') b.push(h.lig ? `<button class="sm pri" data-act="indFim" data-i="${i}">Encerrar</button>` : `<button class="sm pri" data-act="indUsa" data-i="${i}" ${us < mx ? '' : 'disabled'}>Ativar</button>`);
+      else if (lg) b.push(`<label class="tog chk ${h.lig ? 'on' : ''}">${inp(P + '.lig', 'checkbox', 'data-r')} ${esc(lg)}</label>`);
+      if (mx && lg !== 'uso') b.push(`<button class="sm pri" data-act="indUsa" data-i="${i}" ${us < mx ? '' : 'disabled'}>${h.n === 'Determinação' ? 'Gastar 1' : 'Usar'}</button>`);
+      if (us) b.push(`<button class="sm ghost" data-act="indDev" data-i="${i}">Devolver 1</button>`);
+      if (IND_QT[h.n]) b.push(`<label>${IND_QT[h.n]}${inp(P + '.qt', 'number', 'min="0" data-r')}</label>`);
+      if (h.n === 'Estudioso') b.push(`<label>Perícia${sel(P + '.esc', [['', 'Escolha'], ...ESTUDO], 'data-r')}</label>`);
+    }
+    return `<div class="exr ${h.lig && !fora ? 'on' : ''}"><div class="exh"><b>${esc(h.n)}</b> ${pg(h.p)}${mx ? `<span class="exn">${mx - us} / ${mx}</span>` : ''}</div>
+      <small>${esc(resInd(h))}</small>${fora ? '<small><b>Fora da conta:</b> “somar agora” está desmarcado em Habilidades.</small>' : ego && /^Defeitos/.test(h.cat) ? '<small><b>Ignorado</b> enquanto o Álter Ego estiver ativo.</small>' : aut ? `<small><b>Já aplicado:</b> ${esc(aut)}.</small>` : ''}${b.length ? `<div class="row">${b.join('')}</div>` : ''}</div>`;
+  };
+  return `<section class="p c12" id="sec-ind"><h2>Singularidades e Defeitos ${pg(161)} <small>ligue a situação quando ela acontecer</small></h2><div class="exg">${L.map(cart).join('')}</div></section>`;
+}
+function indAct(a, h) {
+  if (a === 'indFim') { h.lig = false; return; }
+  if (a === 'indDev') { h.usd = Math.max(0, num(h.usd) - 1); return; }
+  if (num(h.usd) >= indMax(h, C)) return;
+  h.usd = num(h.usd) + 1; if (IND_LIG[h.n] === 'uso') h.lig = true;
+  if (h.n === 'Tesouro Precioso') { S.exaustao = Math.min(6, num(S.exaustao) + 1); toast('A falha virou sucesso, e você ganhou 1 Nível de Exaustão.'); }
+}
 /* ================= UTIL ================= */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const $ = q => document.querySelector(q);
@@ -1854,8 +1972,8 @@ function flat() {
     desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano + (C.desarmado.extra ? ' + ' + C.desarmado.extra : ''), xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
     pvSrc: partsTxt(C.pvParts), ppSrc: partsTxt(C.ppParts), crSrc: partsTxt(C.crParts), cdSrc: partsTxt(C.cdParts),
     pvW: pct(C.pvAtual, C.pvMax), ppW: pct(C.ppAtual, C.ppMax), negW: pct(Math.max(0, num(S.pv.dano) - C.pvMax), C.pvMax)};
-  for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); }
-  for (const [n] of PERICIAS) { m['p' + n] = sg(C.per[n].t); m['pp' + n] = C.per[n].pas; m['ps' + n] = partsTxt(C.per[n].parts); }
+  for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); m['sf' + a] = C.salv[a].fl; }
+  for (const [n] of PERICIAS) { m['p' + n] = sg(C.per[n].t); m['pp' + n] = C.per[n].pas; m['ps' + n] = partsTxt(C.per[n].parts); m['pf' + n] = C.per[n].fl; }
   return m;
 }
 function upd() {
@@ -1936,6 +2054,7 @@ function vFicha() {
       <label style="margin-top:6px">Gastos${inp('dvGastos', 'number', 'min="0" data-r')}</label></div>
   </section>
   ${exPainel()}
+  ${indPainel()}
   ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
@@ -1949,7 +2068,7 @@ function vFicha() {
 
   <section class="p c7" id="sec-per"><h2>Perícias ${pg(260)} <small>P proficiente · E expertise (dobra) · passiva = 10 + total</small></h2>
     <div class="scroll"><table><thead><tr><th>Perícia</th><th>Atr.</th><th>P</th><th>E</th><th class="n">Outros</th><th class="n">Total</th><th class="n">Pas.</th></tr></thead><tbody>
-    ${PERICIAS.map(([n, a]) => `<tr title="${esc(partsTxt(C.per[n].parts))}"><td>${esc(n)}</td><td>${sel('per.' + n + '.a', [['', a], ...ATR.filter(x => x !== a)], 'aria-label="Atributo de ' + esc(n) + '" style="padding:2px;width:auto" data-r')}</td>
+    ${PERICIAS.map(([n, a]) => `<tr title="${esc(partsTxt(C.per[n].parts))}"><td>${esc(n)}<small class="indfl" data-k="pf${esc(n)}">${esc(C.per[n].fl)}</small></td><td>${sel('per.' + n + '.a', [['', a], ...ATR.filter(x => x !== a)], 'aria-label="Atributo de ' + esc(n) + '" style="padding:2px;width:auto" data-r')}</td>
       <td>${inp('per.' + n + '.p', 'checkbox', 'aria-label="Proficiente em ' + esc(n) + '"')}</td><td>${inp('per.' + n + '.e', 'checkbox', 'aria-label="Expertise em ' + esc(n) + '"')}</td>
       <td class="n">${inp('per.' + n + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('p' + n, sg(C.per[n].t))}</td><td class="n muted">${cv('pp' + n, C.per[n].pas)}</td></tr>`).join('')}
     <tr><td>Teste de profissão ${pg(131)}</td><td>${sel('oficio.atr', ATR, 'style="padding:2px;width:auto" aria-label="Atributo do teste de profissão"')}</td><td class="muted" colspan="2">sempre</td><td class="n">${inp('oficio.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('oficio', sg(C.oficio))}</td><td></td></tr>
@@ -1957,7 +2076,7 @@ function vFicha() {
 
   <section class="c5" style="display:flex;flex-direction:column;gap:14px">
     <div class="p"><h2>Salvaguardas ${pg(11)}</h2><table><thead><tr><th>Atributo</th><th>Prof.</th><th class="n">Outros</th><th class="n">Total</th></tr></thead><tbody>
-      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}</td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
+      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
     </tbody></table><p class="note">Multiestilo não dá salvaguardas novas: valem as do 1º Estilo ${pg(113)}.</p></div>
     <div class="p"><h2>Ataque desarmado ${pg(290)}</h2><p><b>${cv('desAtk', sg(C.desarmado.atk))}</b> para acertar · dano <b>${cv('desDano', m.desDano)}</b> Contundente <span class="note">(${esc(C.desarmado.atr)}; ${esc(C.desarmado.fonte)})</span></p>
       <label class="chk">${inp('corporal', 'checkbox', 'data-r')} Arma favorita: corpo (usa o atributo primário)</label></div>
@@ -1968,10 +2087,10 @@ function vFicha() {
       <div class="stat"><span>Classe de Resistência ${pg(12)}</span><b>${cv('cr', C.cr)}</b>${inp('outros.cr', 'number', 'aria-label="Outros bônus de CR"')}${partsHtml(C.crParts, 'crSrc')}
         <label class="chk">${inp('togs.armadura', 'checkbox', 'data-r')} de armadura</label>${temHB(S, 'Defesa Ofensiva') ? `<label class="chk">${inp('togs.armaFav', 'checkbox', 'data-r')} empunhando a arma favorita</label>` : ''}</div>
       <div class="stat"><span>CD das Técnicas ${pg(36)}</span><b>${cv('cd', C.cd)}</b><div class="row" style="gap:4px;flex-wrap:nowrap">${sel('cdAtr', atrsCD(S.classes[0].est).map(a => [a, a]), 'data-r style="padding:3px;font-size:13px" aria-label="Atributo da CD"')}${inp('outros.cd', 'number', 'style="width:60px" aria-label="Outros bônus de CD"')}</div>${partsHtml(C.cdParts, 'cdSrc')}</div>
-      <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}</small></div>
+      <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}${C.indAtk.length ? ' · ' + esc(partsTxt(C.indAtk)) : ''}</small></div>
       ${S.akuma.tem ? `<div class="stat"><span>CD da Akuma no Mi ${pg(192)}</span><b>${cv('cdAk', C.cdAk)}</b>${inp('outros.cdAk', 'number', 'aria-label="Outros bônus de CD da Akuma"')}<small class="src">8 + proficiência + mod. ${esc(C.akAtr)} · ataque ${cv('atkAk', sg(C.atkAk))}</small></div>` : ''}
       ${C.hakiDesperto ? `<div class="stat"><span>CD do Haki ${pg(233)}</span><b>${cv('cdHaki', C.cdHaki)}</b><small class="src">8 + proficiência + mod. VON</small></div>` : ''}
-      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small></div>
+      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
       <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small></div>
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
@@ -2092,6 +2211,7 @@ function addDoCatalogo(id) {
   if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }
   if (h.cat === 'Antecedente') { S.antecedente = h.n; toast('Antecedente: ' + h.n); return; }
   S.habs.push({id: h.id, n: h.n, cat: h.cat, k: h.k, p: h.p, nv: h.nv || '', d: h.d, on: true, custo: ppDe(h.d), ua: '', um: ''});
+  if (h.n === 'Ambição do Rei') S.haki.rei = true;   // libera o Haki do Rei (p231)
   toast('Adicionada: ' + h.n);
 }
 // treinamento: uma etapa por dia/semana do tempo do livro, até 10 caixas
@@ -2513,7 +2633,7 @@ function vHaki() {
       ${h.prematuro ? `<label style="flex:0 1 160px">Nível em que despertou${inp('haki.premNivel', 'number', 'min="1" max="8" data-r')}</label>` : ''}
       <label class="chk">${inp('haki.rei', 'checkbox', 'data-r')} Tem Haki do Rei</label></div>
     <div class="row" style="margin-top:8px"><label>Aptidão para Haki ${pg(232)}${sel('haki.aptidao', HAKIS.filter(x => x !== 'Haki do Rei' || h.rei), 'data-r')}</label>
-      <label>Haki Principal ${pg(232)}${sel('haki.principal', ['Haki do Armamento', 'Haki da Observação'])}</label>
+      <label>Haki Principal ${pg(232)}${indHab(S, 'Haki da Observação Inato') ? '<br><b>Haki da Observação</b> <small>(Inato, p165)</small>' : sel('haki.principal', ['Haki do Armamento', 'Haki da Observação'])}</label>
       <label style="flex:0 1 150px">PA extras (Narrador, Superando-se)${inp('haki.extra', 'number', 'data-r')}</label>
       <label style="flex:0 1 150px">PA gastos fora de talentos${inp('haki.usado', 'number', 'data-r')}</label></div>
     <p class="note" style="margin-top:8px">${partsTxt(C.paParts) || 'Sem PA ainda: chegam no 8º nível.'}</p></section>
@@ -3861,6 +3981,7 @@ main.addEventListener('click', async e => {
   if (a === 'impOk') { impConfirma(); return; }
   if (a === 'impExporta') { inimExportar(); return; }
   if (/^ex[A-Z]/.test(a)) { exAct(a, b); queueSave(); keepScroll(render); return; }
+  if (/^ind[A-Z]/.test(a)) { indAct(a, S.habs[i]); queueSave(); keepScroll(render); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { const [x] = getP(S, b.dataset.b).splice(i, 1); if (x && x.gi) S.treinos = S.treinos.filter(t => t.gi !== x.id); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -3879,13 +4000,14 @@ main.addEventListener('click', async e => {
     gastaPP() { gastaPP(num(($('#qPP') || {}).value), 'gasto manual'); },
     recPP() { const v = num(($('#qPP') || {}).value); S.pp.gasto = Math.max(0, num(S.pp.gasto) - v); toast(`+${v} PP.`); },
     usarPP() { const n = +b.dataset.n, l = b.dataset.l || 'Técnica', id = b.dataset.t; if (exPagaPV(n, l, id)) return; if (gastaPP(n, l)) exPagou(id, n, l); },
-    descCurto() { exDescanso(false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).'); },
+    descCurto() { if (indQt(indDef(S, 'Vício')) >= 2) { toast('Vício: com 2 dias ou mais sem consumir, o descanso curto não dá benefício.'); return; }
+      exDescanso(false); const r = indDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
     descLongo() { exDescanso(true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
       S.pp.gasto = num(S.exaustao) > 0 ? Math.max(0, num(S.pp.gasto) - Math.floor(c.ppMax / 2)) : 0; S.pp.temp = 0;
       S.dvGastos = Math.max(0, num(S.dvGastos) - Math.max(1, Math.floor(c.N / 2)));
-      const ex = num(S.exaustao) > 0; if (ex) S.exaustao = num(S.exaustao) - 1;
+      const ex = num(S.exaustao) > 0, menos = Math.min(num(S.exaustao), 1 + indDescanso(S, true).ex); if (ex) S.exaustao = num(S.exaustao) - menos;
       S.habs.forEach(h => { if (h.um !== '' && h.um != null) h.ua = h.um; }); S.comp.forEach(x => { x.dano = 0; });
-      toast('Descanso longo: PV cheios' + (ex ? ', metade dos PP (estava exausto), exaustão −1' : ', PP cheios') + ', metade dos dados de vida de volta.'); },
+      toast('Descanso longo: PV cheios' + (ex ? ', metade dos PP (estava exausto), exaustão −' + menos : ', PP cheios') + ', metade dos dados de vida de volta.'); },
     gastaDV() { const c = calc(S); if (c.dvLivres <= 0) { toast('Sem dados de vida sobrando.'); return; } const d = +b.dataset.d, r = 1 + Math.floor(Math.random() * d), cura = Math.max(0, r + c.A.CON.m);
       S.dvGastos = num(S.dvGastos) + 1; S.pv.dano = Math.max(0, num(S.pv.dano) - cura); toast(`d${d} rolou ${r} ${sg(c.A.CON.m)} CON = +${cura} PV.`); },
     addArma() { S.armas.push({nome: '', bonus: '', dano: '', props: ''}); }, rmArma() { S.armas.splice(i, 1); },
@@ -4544,7 +4666,7 @@ main.addEventListener('click', e => {
     },
     wzMet() { wzMet(k); }, wzRola() { const r = wzRola(); ATR.forEach(x => { S.atr[x].base = r[x]; }); },
     wzAt() { const o = wzTroca(k, +b.dataset.n); if (!o) return; const v = S.atr[k].base; S.atr[k].base = S.atr[o].base; S.atr[o].base = v; },
-    wzPv() { C.niveisSeg.forEach((x, i) => { const r = S.pvRol[i]; if (r === '' || r == null || isNaN(+r)) S.pvRol[i] = dado(x.d); }); },
+    wzPv() { C.niveisSeg.forEach((x, i) => { const r = S.pvRol[i]; if (r === '' || r == null || isNaN(+r)) S.pvRol[i] = indHab(S, 'Corpo Vigoroso') ? Math.max(dado(x.d), dado(x.d)) : dado(x.d); }); },
     wzPer() { const x = S.per[k] = S.per[k] || {}; if (x.e) { x.e = false; x.p = false; } else if (x.p && (varDe(S) || {}).exp) x.e = true; else x.p = !x.p; },
     wzInata() { S.hbInata = S.hbInata === k ? '' : k; S.hbs = S.hbs.map(h => h === k ? '' : h); },
     wzHb() { const i = S.hbs.indexOf(k); if (i >= 0) { S.hbs[i] = ''; return; } const v = [0, 1, 2].find(j => j < C.N && !S.hbs[j]); if (v === undefined) { toast(`No nível ${C.N} você escolhe ${Math.min(3, C.N)}. Remova uma para trocar.`); return; } S.hbs[v] = k; },

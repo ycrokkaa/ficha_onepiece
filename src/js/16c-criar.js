@@ -300,7 +300,7 @@ main.addEventListener('click', e => {
     },
     wzMet() { wzMet(k); }, wzRola() { const r = wzRola(); ATR.forEach(x => { S.atr[x].base = r[x]; }); },
     wzAt() { const o = wzTroca(k, +b.dataset.n); if (!o) return; const v = S.atr[k].base; S.atr[k].base = S.atr[o].base; S.atr[o].base = v; },
-    wzPv() { C.niveisSeg.forEach((x, i) => { const r = S.pvRol[i]; if (r === '' || r == null || isNaN(+r)) S.pvRol[i] = dado(x.d); }); },
+    wzPv() { C.niveisSeg.forEach((x, i) => { const r = S.pvRol[i]; if (r === '' || r == null || isNaN(+r)) S.pvRol[i] = indHab(S, 'Corpo Vigoroso') ? Math.max(dado(x.d), dado(x.d)) : dado(x.d); }); },
     wzPer() { const x = S.per[k] = S.per[k] || {}; if (x.e) { x.e = false; x.p = false; } else if (x.p && (varDe(S) || {}).exp) x.e = true; else x.p = !x.p; },
     wzInata() { S.hbInata = S.hbInata === k ? '' : k; S.hbs = S.hbs.map(h => h === k ? '' : h); },
     wzHb() { const i = S.hbs.indexOf(k); if (i >= 0) { S.hbs[i] = ''; return; } const v = [0, 1, 2].find(j => j < C.N && !S.hbs[j]); if (v === undefined) { toast(`No nível ${C.N} você escolhe ${Math.min(3, C.N)}. Remova uma para trocar.`); return; } S.hbs[v] = k; },

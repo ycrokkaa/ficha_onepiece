@@ -82,6 +82,16 @@ Não é automático, por depender da mesa: condições impostas aos inimigos, re
 - O que o guia usa e não está no `data.js` (variantes de espécie, equipamento inicial, perícias da 1ª profissão) fica em `src/js/11c-guia-dados.js`, com a página do livro.
 - O resumo de uma linha de cada Singularidade e Defeito (p161–169) foi escrito à mão em `src/js/11d-individualidades.js`. O texto completo do livro aparece junto e vale em caso de dúvida.
 
+## Singularidades e Defeitos na conta
+
+`src/js/03c-individualidades.js` aplica o que o livro define em número ou regra fixa (p161–169). O resto fica só no resumo. O painel *Singularidades e Defeitos*, na aba Ficha, liga as situações (ex.: Dependente sem companheiro), conta usos e dias e diz o que já está aplicado. Para tirar uma habilidade da conta, desmarque “somar agora” na aba Habilidades. Leituras onde o livro deixa dúvida:
+
+- **Armadura de Músculos** com Corpo de Guerreiro ou Defesa Ofensiva: a Força entra no lugar do Atributo Primário, só quando for maior.
+- **Álter Ego Heroico** ignora os defeitos enquanto dura, mas não devolve pontos de CON ou VON já perdidos.
+- **Haki da Observação Inato:** os 5 PA entram quando o Haki desperta (mesmo critério da Aptidão para Haki).
+- **Mudo:** a ficha marca as cinco perícias de fala; quem decide se o teste depende da voz é o Narrador.
+- **Ataques com arma** são digitados à mão, então a ficha só avisa a penalidade.
+
 ## Testes antes de cada push
 
 Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG. Estilos Exclusivos: os cinco no 1º, 7º, 11º e 20º nível em todas as abas, mais os usos, descansos, contadores e custos de cada um.

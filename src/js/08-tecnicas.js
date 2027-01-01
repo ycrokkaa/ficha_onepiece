@@ -158,7 +158,7 @@ function vHaki() {
       ${h.prematuro ? `<label style="flex:0 1 160px">Nível em que despertou${inp('haki.premNivel', 'number', 'min="1" max="8" data-r')}</label>` : ''}
       <label class="chk">${inp('haki.rei', 'checkbox', 'data-r')} Tem Haki do Rei</label></div>
     <div class="row" style="margin-top:8px"><label>Aptidão para Haki ${pg(232)}${sel('haki.aptidao', HAKIS.filter(x => x !== 'Haki do Rei' || h.rei), 'data-r')}</label>
-      <label>Haki Principal ${pg(232)}${sel('haki.principal', ['Haki do Armamento', 'Haki da Observação'])}</label>
+      <label>Haki Principal ${pg(232)}${indHab(S, 'Haki da Observação Inato') ? '<br><b>Haki da Observação</b> <small>(Inato, p165)</small>' : sel('haki.principal', ['Haki do Armamento', 'Haki da Observação'])}</label>
       <label style="flex:0 1 150px">PA extras (Narrador, Superando-se)${inp('haki.extra', 'number', 'data-r')}</label>
       <label style="flex:0 1 150px">PA gastos fora de talentos${inp('haki.usado', 'number', 'data-r')}</label></div>
     <p class="note" style="margin-top:8px">${partsTxt(C.paParts) || 'Sem PA ainda: chegam no 8º nível.'}</p></section>
