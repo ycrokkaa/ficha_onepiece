@@ -95,6 +95,7 @@ main.addEventListener('click', async e => {
   if (a === 'impOk') { impConfirma(); return; }
   if (a === 'impExporta') { inimExportar(); return; }
   if (/^ex[A-Z]/.test(a)) { exAct(a, b); queueSave(); keepScroll(render); return; }
+  if (/^ind[A-Z]/.test(a)) { indAct(a, S.habs[i]); queueSave(); keepScroll(render); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { const [x] = getP(S, b.dataset.b).splice(i, 1); if (x && x.gi) S.treinos = S.treinos.filter(t => t.gi !== x.id); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -113,13 +114,14 @@ main.addEventListener('click', async e => {
     gastaPP() { gastaPP(num(($('#qPP') || {}).value), 'gasto manual'); },
     recPP() { const v = num(($('#qPP') || {}).value); S.pp.gasto = Math.max(0, num(S.pp.gasto) - v); toast(`+${v} PP.`); },
     usarPP() { const n = +b.dataset.n, l = b.dataset.l || 'Técnica', id = b.dataset.t; if (exPagaPV(n, l, id)) return; if (gastaPP(n, l)) exPagou(id, n, l); },
-    descCurto() { exDescanso(false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).'); },
+    descCurto() { if (indQt(indDef(S, 'Vício')) >= 2) { toast('Vício: com 2 dias ou mais sem consumir, o descanso curto não dá benefício.'); return; }
+      exDescanso(false); const r = indDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
     descLongo() { exDescanso(true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
       S.pp.gasto = num(S.exaustao) > 0 ? Math.max(0, num(S.pp.gasto) - Math.floor(c.ppMax / 2)) : 0; S.pp.temp = 0;
       S.dvGastos = Math.max(0, num(S.dvGastos) - Math.max(1, Math.floor(c.N / 2)));
-      const ex = num(S.exaustao) > 0; if (ex) S.exaustao = num(S.exaustao) - 1;
+      const ex = num(S.exaustao) > 0, menos = Math.min(num(S.exaustao), 1 + indDescanso(S, true).ex); if (ex) S.exaustao = num(S.exaustao) - menos;
       S.habs.forEach(h => { if (h.um !== '' && h.um != null) h.ua = h.um; }); S.comp.forEach(x => { x.dano = 0; });
-      toast('Descanso longo: PV cheios' + (ex ? ', metade dos PP (estava exausto), exaustão −1' : ', PP cheios') + ', metade dos dados de vida de volta.'); },
+      toast('Descanso longo: PV cheios' + (ex ? ', metade dos PP (estava exausto), exaustão −' + menos : ', PP cheios') + ', metade dos dados de vida de volta.'); },
     gastaDV() { const c = calc(S); if (c.dvLivres <= 0) { toast('Sem dados de vida sobrando.'); return; } const d = +b.dataset.d, r = 1 + Math.floor(Math.random() * d), cura = Math.max(0, r + c.A.CON.m);
       S.dvGastos = num(S.dvGastos) + 1; S.pv.dano = Math.max(0, num(S.pv.dano) - cura); toast(`d${d} rolou ${r} ${sg(c.A.CON.m)} CON = +${cura} PV.`); },
     addArma() { S.armas.push({nome: '', bonus: '', dano: '', props: ''}); }, rmArma() { S.armas.splice(i, 1); },

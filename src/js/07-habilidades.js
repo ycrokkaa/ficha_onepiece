@@ -101,6 +101,7 @@ function addDoCatalogo(id) {
   if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }
   if (h.cat === 'Antecedente') { S.antecedente = h.n; toast('Antecedente: ' + h.n); return; }
   S.habs.push({id: h.id, n: h.n, cat: h.cat, k: h.k, p: h.p, nv: h.nv || '', d: h.d, on: true, custo: ppDe(h.d), ua: '', um: ''});
+  if (h.n === 'Ambição do Rei') S.haki.rei = true;   // libera o Haki do Rei (p231)
   toast('Adicionada: ' + h.n);
 }
 // treinamento: uma etapa por dia/semana do tempo do livro, até 10 caixas
