@@ -816,6 +816,18 @@ body[data-route=ficha] .grid>section{scroll-margin-top:140px}
 [data-tema=novomundo] .tcard:not([data-tema=novomundo]) .bar{background-color:var(--line)}
 [data-tema=novomundo].tcard .tprev b{text-transform:none;text-shadow:none}
 @media(max-width:760px){[data-tema=novomundo] .hero.heroimg{padding-bottom:40px}[data-tema=novomundo] .hero.heroimg h2{font-size:clamp(56px,18vw,96px)}}
+/* ===== Guia de criação: acabamento, depois de ver o guia pronto (a estrutura fica em 25-guia.css) ===== */
+.wzsteps{position:relative}
+.wzsteps li:not(:last-child)::after{flex-basis:8px;min-width:8px;margin:0 7px}
+.wzret{width:auto;min-width:0}
+.wz :is(.wzcard,.wzp)>small{font-weight:500}
+/* pronto é dourado; vermelho fica só para o que falta */
+.wzit.on{border-color:var(--gold);border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--paper))}
+[data-tema=novomundo] .wzret{background:radial-gradient(ellipse 80% 70% at 50% 100%,#2f6c99,#163a5a 70%);border:1px solid #47658a}
+[data-tema=novomundo] .wzcard.on .wztag{background:var(--gold);color:#091523}
+[data-tema=novomundo] .wzrow .m{color:var(--gold)}
+[data-tema=novomundo] .wzp.t{border-color:var(--gold);background:#2c2a26}
+[data-tema=novomundo] .wzp.t>i{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1547,6 +1559,7 @@ function render_() {
   // o painel de pendências aparece em todas as abas da ficha
   if (daFicha && !S._vazia && !/class="p c12 lemb"/.test(h)) h = `<div class="grid" style="margin-bottom:14px">${lembrete()}</div>` + h;
   $('#main').innerHTML = semFicha ? h : capa(r) + (r === 'ficha' ? fichaTopo() : '') + h;
+  const passo = $('.wzs.on'); if (passo) passo.closest('.wzsteps').scrollLeft = passo.offsetLeft - 40; // no celular o passo atual fica à vista
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
@@ -3301,7 +3314,7 @@ document.addEventListener('paste', e => {
   e.preventDefault(); imgComp(it.getAsFile(), +z.dataset.pastei, z.dataset.k);
 });
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'), s = $('.wzs.on'); if (s) s.parentElement.parentElement.scrollLeft = s.offsetLeft - 40; if (t) t.focus({preventScroll: true}); } pendFoca(); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'); if (t) t.focus({preventScroll: true}); } pendFoca(); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
 $('#bNew').addEventListener('click', wzComeca);
 $('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });

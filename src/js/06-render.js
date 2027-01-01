@@ -24,6 +24,7 @@ function render_() {
   // o painel de pendências aparece em todas as abas da ficha
   if (daFicha && !S._vazia && !/class="p c12 lemb"/.test(h)) h = `<div class="grid" style="margin-bottom:14px">${lembrete()}</div>` + h;
   $('#main').innerHTML = semFicha ? h : capa(r) + (r === 'ficha' ? fichaTopo() : '') + h;
+  const passo = $('.wzs.on'); if (passo) passo.closest('.wzsteps').scrollLeft = passo.offsetLeft - 40; // no celular o passo atual fica à vista
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();

@@ -195,7 +195,7 @@ document.addEventListener('paste', e => {
   e.preventDefault(); imgComp(it.getAsFile(), +z.dataset.pastei, z.dataset.k);
 });
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'), s = $('.wzs.on'); if (s) s.parentElement.parentElement.scrollLeft = s.offsetLeft - 40; if (t) t.focus({preventScroll: true}); } pendFoca(); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'); if (t) t.focus({preventScroll: true}); } pendFoca(); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
 $('#bNew').addEventListener('click', wzComeca);
 $('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
