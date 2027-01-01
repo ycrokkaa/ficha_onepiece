@@ -596,6 +596,9 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 .wzbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:clamp(10px,4vw,34px);padding:8px 12px;background:var(--hd);color:var(--hdink)}.wzbar span{text-align:center}.wzbar small{display:block;font-size:11px}.wzbar b{font-size:19px}
 @media(max-width:600px){.wzconc,.wzcampos{grid-template-columns:minmax(0,1fr)}.wzret{width:140px}.wzroda{grid-template-columns:repeat(3,1fr)}}
 [id^="sec-"]{scroll-margin-top:120px}
+.wzniv{margin:16px 0 8px;font-size:17px}.wzniv small{font-weight:400;color:var(--mute)}.wzres1{margin:4px 0 0}.wzlist.wzind{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}
+.wzind .wzit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+.wzind .wzit .regra{border:0;background:none;padding:0;margin:4px 0 0}.wzind .wzit .regra summary{font-size:14px;font-weight:500;padding:4px 0;min-height:0}
 /* ===== VISUAL 2027 (estrutura trazida do ficha_f-M, do próprio usuário): cabeçalho compacto, home com arte e criação guiada (valem para todos os temas) ===== */
 [data-tema]{--redf:var(--red);--num:var(--display);--okc:light-dark(#2c7a4b,#7fd1a6);--bgink:var(--ink);--bgmute:var(--mute)}
 /* cabeçalho: uma linha no desktop, barra de fichas discreta embaixo */
@@ -2022,10 +2025,10 @@ function habCard(h, o = {}) {
   if (o.usos) chips.push(`<span class="chip plain">usos ${esc(o.usos)}</span>`);
   const seal = h.nv ? `<span class="seal" aria-label="Nível ${h.nv}"><span><small>nv</small>${h.nv}</span></span>` : `<span class="seal" aria-hidden="true">${esc((h.n || '?').trim()[0] || '?')}</span>`;
   return `<details class="hab k-${h.k || 'gen'} ${o.ribbon ? 'has-ribbon' : ''} ${o.have ? 'have' : ''}"${o.open ? ' open' : ''}><summary>${o.ribbon ? `<span class="ribbon">${esc(o.ribbon)}</span>` : ''}${seal}
-    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(preview(h.d, h.n))}</span></span>
+    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || preview(h.d, h.n))}</span></span>
     <span class="hend">${o.end ? `<span data-stop>${o.end}</span>` : ''}<span class="chev" aria-hidden="true"></span></span>
     <span class="chips">${chips.join('')}</span></summary>
-    <div class="body">${o.ctl || ''}${o.custom || txt(h.d)}</div></details>`;
+    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : txt(h.d))}</div></details>`;
 }
 function usarBtn(n, l, extra = '') { n = parseInt(n, 10); if (!n) return ''; return `<button class="sm usar" data-act="usarPP" data-n="${n}" data-l="${esc(l || '')}" ${extra} title="Gastar ${n} PP">Usar · ${n}</button>`; }
 function habList(withAuto) {
@@ -2916,6 +2919,90 @@ function individualidades(s) {
   r.falta = r.espD >= r.esp ? 0 : f[0] + f[1] + f[2];
   return r;
 }
+/* ================= O QUE CADA SINGULARIDADE E DEFEITO FAZ (p161–169) =================
+   Resumo de uma linha do efeito; o texto do livro aparece inteiro logo abaixo, na tela. */
+const RES_IND = {
+  // Singularidades Suaves
+  'Amante': 'Informações ou pequenos favores de alguém importante, com aprovação do Narrador. Demoram 3d6 dias para chegar.',
+  'Ambiente Familiar': 'Escolha um ambiente. Nele, refaça qualquer d20 e fique com o resultado que quiser, 3 vezes por descanso longo.',
+  'Armadura de Músculos': 'Sua CR pode usar Força no lugar de Destreza.',
+  'Beleza Natural': 'Preconceito severo vira medíocre, e medíocre vira débil.',
+  'Bom Senso': 'O Narrador pode avisar quando você vai fazer uma burrice.',
+  'Chefe': '1 vez por dia, fora de combate, ao ferir alguém sem usar Técnica: Intimidação CD 16 para não começar briga e ter vantagem em testes de Presença contra a criatura até o fim do dia.',
+  'Corpo Fechado': 'Transforma falha em sucesso contra Sangramento e Queimado. Usos iguais à proficiência, por descanso longo.',
+  'Corpo Vigoroso': 'Ao subir de nível, role o Dado de Vida duas vezes e fique com o maior. Ganha 1 Dado de Vida extra no descanso curto.',
+  'Determinação': '10 pontos por descanso longo: cada um soma +1 num teste ou salvaguarda ligado às suas ambições.',
+  'Disciplinado': '+1 Ponto de Treinamento a cada nível par.',
+  'Equilíbrio Perfeito': 'Fica em pé em cordas, mastros e tremores. Vantagem na salvaguarda para não cair.',
+  'Forasteiro': 'Começa com itens raros: uma Planta Mãe, ou 6 dials aleatórios, ou um Clima-Tact.',
+  'Indomável': 'Preso de qualquer forma, dobra o modificador de Força para se soltar. Agarrado, causa 1 dado de dano a mais no ataque comum.',
+  'Instintos Animais': 'Intuição CD 15 para saber se um inimigo é ameaça. Percebe e localiza quem quer atacar você a até 18 m.',
+  'Integrante Fantasma': 'Fora de combate, pode aparecer numa cena dos outros jogadores a até 1 km, como se já estivesse lá.',
+  'Má Fama': 'Começa com uma alcunha, e os inimigos evitam matar você quando o derrotam.',
+  'Metabolismo Anormal': 'Depois de comer muito, fique 1 minuto Paralisado e recupere 1 PV por refeição.',
+  'Rotina Tranquila': 'Depois de um descanso longo, 1 jogada cotidiana fora de combate é rolada duas vezes e vale a melhor.',
+  'Sono Seguro': 'Dormindo, você conta como consciente: percebe, testa e acorda quando quiser.',
+  'Tesouro Precioso': 'Com o objeto em mãos, troca 1 Nível de Exaustão por sucesso numa salvaguarda que falhou, 1 vez por descanso longo. Perder o objeto deixa você Letárgico por 2d6 meses.',
+  // Singularidades Médias
+  'Álter Ego Heroico': 'Vestido de herói, por até 5 minutos: vantagem na iniciativa, o último a agir vira o primeiro e seus defeitos são ignorados. 1 vez por descanso longo.',
+  'Aparência Inofensiva': '+5 para acertar quem não desconfia de você e preconceito 1 nível menor. Em troca, −5 em Intimidação.',
+  'Ator': 'Atuação contra cada pessoa: 1º teste é sucesso automático, 2º tem vantagem, 3º ganha +2. Volta em 24 horas.',
+  'Aura Assassina': 'Com os PV cheios, o primeiro ataque comum contra você no combate tem desvantagem.',
+  'Estudioso': 'Proficiência em dobro em História, Investigação, Medicina, Natureza ou Sobrevivência, numa que você já tenha.',
+  'Físico Perfeito': 'Seu descanso curto leva só 15 minutos.',
+  'Negativo': 'Imune a Empoderado, Enfeitiçado, Enfurecido, Letárgico e Sonolento.',
+  'Vocação': 'Ao concluir uma obra importante, recupere 1 de Exaustão, ou PV iguais a 3× o nível, ou PP iguais ao nível. 1 vez a cada 7 dias.',
+  // Singularidades Fortes
+  'Ambição do Rei': 'Pode manifestar o Haki do Rei no estágio Inexperiente. Só com aprovação do Narrador.',
+  'Grande Planejador': 'Provoca grandes eventos à distância: 1 dia por semana de preparo e 1d10 × ฿ 200.000 por semana, no prazo do Narrador.',
+  'Haki da Observação Inato': 'Fora de batalha, percebe emoções, presenças e desafios. A Observação vira seu Haki principal e dá 5 Pontos de Ambição quando você a controla.',
+  'Pau-Para-Toda-Obra': 'Começa com duas profissões. Perícias e ferramentas vêm só de uma delas.',
+  'Recuperação Espantosa': 'Descanso longo em 4 horas, ou em 8 horas recuperando 1 Nível de Exaustão a mais.',
+  'Voz de Todas As Coisas': 'Pode sentir o que seres, objetos e textos misteriosos querem passar, com teste de Sobrenatural.',
+  'Zona': 'Um 20 natural dá 1 minuto sem efeitos de Exaustão e com mais de uma concentração ao mesmo tempo, sem testes. 1 vez por descanso longo.',
+  // Defeitos Suaves
+  'Casamento Marcado': 'A cada dia de navio ou ilha nova, Sorte CD 18. Se falhar, aparecem emissários para capturar você.',
+  'Chantagem': 'Alguém poderoso tem algo seu e de tempos em tempos manda você cumprir ordens perigosas.',
+  'Churriado': 'Desvantagem em testes e salvaguardas de Força.',
+  'Dupla Personalidade': 'Outra personalidade pode assumir: desvantagem nas perícias proficientes e falha automática em salvaguardas de Sabedoria e Vontade.',
+  'Falta de Higiene': 'Falha automática em Persuasão.',
+  'Falta de Sorte': '1 vez por dia, o Narrador transforma um sucesso em falha para atrapalhar você.',
+  'Hipocondríaco': 'Ao ouvir falar de doença desconhecida, Constituição CD 16. Se falhar, sente os sintomas por 1d4 dias.',
+  'Medroso': 'É sempre o último na iniciativa.',
+  'Monstruoso': 'Ganha 1 nível de Preconceito, ou aumenta 1 nível do que já tem.',
+  'Mudo': 'Falha automática em testes que dependem da fala.',
+  'Narcisista': 'Sujo ou desalinhado, −3 em todos os Testes de Atributo.',
+  'Orgulho Cego': 'Falha automática contra Provocação e não pode ser acalmado.',
+  'Rosto Debochado': 'Na dúvida, os inimigos atacam você. Sua recompensa sobe no máximo ฿ 1.000 por vez.',
+  'Sedutor Incorrigível': 'Perto de quem atrai você, não consegue manter concentração.',
+  'Senso de Direção Ruim': 'Ao se deslocar fora de encontros, role 1d6: com 3 ou menos, você se perde a até 500 m.',
+  'Sinceridade Excessiva': 'Falha automática em Enganação.',
+  'Vício': 'Sem a substância: 1 dia, desvantagem na iniciativa; 2 dias, descanso curto sem benefício; do 3º em diante, −1 PP máximo por dia.',
+  'Voz Fina': 'Falha automática em Intimidação.',
+  'Teimoso': 'Perde 1 ponto de Vontade sempre que volta atrás numa decisão. Cada ponto volta em 1d4 semanas.',
+  'Trapalhão': 'Falha crítica no ataque comum também fere você ou um aliado (até 5), derruba a arma ou deixa você Caído.',
+  // Defeitos Médios
+  'Coração Mole': 'Desvantagem para atacar ou prejudicar quem desperta sua empatia.',
+  'Dependente': 'Sem um companheiro à vista, −2 em todas as jogadas de d20.',
+  'Dívida de Jogo': 'Toda semana cobram 10d10 milhões de Bellys. Sem pagar, Vontade CD nível + semanas em atraso; falhar pode custar o personagem.',
+  'Ferida Fantasma': 'Em momentos decisivos, Vontade CD 16 (até 3 por descanso longo). Se falhar, perde as ações até o próximo turno e sofre 10 de dano Psíquico.',
+  'Ganancioso': 'Recusar ou perder dinheiro dá −2 em ataques, testes e salvaguardas por até 1d6 dias.',
+  'Linhagem Demoníaca': 'Preconceito severo de quem odeia o seu antepassado.',
+  'Paranoico': 'Precisa de 2 horas para se acalmar antes de qualquer descanso e não aceita ajuda.',
+  'Preguiçoso': 'Role 1d4 por dia: passar desse número de tarefas corta seus PP atuais pela metade.',
+  // Defeitos Fortes
+  'Consumidor Compulsivo': 'Em cada loja, Vontade CD 18 para não gastar metade do seu dinheiro.',
+  'Doença Terminal': 'Cada vez que cai a 0 PV, perde 1 de Constituição para sempre. Em 0, o personagem morre.',
+  'Ignorante': 'Só uma profissão para sempre, e ela nunca sobe de graduação.',
+  'Medíocre': 'Seus acertos críticos naturais não dão nenhum benefício.',
+  'Pacifista': 'Só causa dano se um aliado estiver abaixo de 50% dos PV ou se um inocente correr risco de vida.',
+  'Sonolência': 'No início do combate, role 1d6: com 3 ou menos, passa a primeira rodada Inconsciente.',
+  'Trauma Profundo/fobia': 'Diante do gatilho, Vontade CD 17. Se falhar, −5 em todo d20 por 1 minuto.'
+};
+const ehInd = cat => /^(Singularidades|Defeitos) /.test(cat || '');
+const resInd = h => ehInd(h.cat) ? RES_IND[h.n || h.nome] || '' : '';
+// o leitor do PDF colou a abertura da seção seguinte no fim do último item de cada nível
+const textoInd = t => String(t || '').replace(/\s*(Essas características (definem|representam)|Esses defeitos (refletem|representam))[\s\S]*$/, '').replace('sofrer 168 penalidades', 'sofrer penalidades').replace('várias฿ semanas', 'várias semanas').replace('1d10 × 200.000', '1d10 × ฿ 200.000');
 /* ================= INÍCIO ================= */
 function vHome() {
   const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
@@ -4170,7 +4257,7 @@ const wzSt = () => S.wz || (S.wz = {met: '', b: {}, ob: {}, esp: true, est: true
 const wzAberta = () => !!S.wz && !S.wz.fim;
 function wzNova() { const b = blank(); b.nome = ''; b.wz = {met: 'fixo', b: {}, ob: {}, esp: false, est: false, vis: {}, eq: {}}; ATR.forEach((a, i) => { b.atr[a].base = FIXOS[i]; }); return b; }
 async function wzComeca() {
-  await saveNow(); S = wzNova(); wzQ = ''; await saveNow(); refreshChars();
+  await saveNow(); S = wzNova(); wzQ = wzInd = ''; await saveNow(); refreshChars();
   if (location.hash === '#criar') { render(); scrollTo(0, 0); } else location.hash = '#criar';
 }
 // um passo está pronto quando foi visto e não tem pendência; "Ignorar" também vale
@@ -4251,7 +4338,7 @@ const wzArte = (fn, n) => { const s = typeof fn === 'function' ? fn(n) : ''; ret
 const wzCard = (act, n, tx, on, img) => `<button class="wzcard ${on ? 'on' : ''}" data-act="${act}" data-k="${esc(n)}" aria-pressed="${!!on}">${img}<b>${esc(n)}</b><small>${esc(tx)}</small><span class="wztag">Escolhido</span></button>`;
 const wzFalta = p => { const L = C.pend.filter(x => x.passo === p); return L.length ? `<ul class="wzfalta" role="status">${L.map(x => `<li><span><b>${esc(x.nome)}</b>: ${x.k === 'base' ? 'confira e passe para o próximo passo' : faltaTx(x)}</span><small>${esc(x.dica)}</small></li>`).join('')}</ul>` : ''; };
 const wzMore = (t, c) => `<details class="regra"><summary>${t}</summary><p>${txt(c)}</p></details>`;
-let wzQ = '';
+let wzQ = '', wzInd = ''; // wzInd: lista aberta em História ('ori' Singularidades, 'oni' Defeitos)
 const WZ = {
   especie() {
     const w = wzSt(), e = w.esp ? ESPC[S.especie] : null, V = e && VAR_ESP[S.especie], sub = DATA.especies.map(x => x.nome).filter(x => x !== 'Mestiços');
@@ -4287,8 +4374,9 @@ const WZ = {
     ${x && !S.semProf ? `<div class="wzdet"><h3>${esc(x.nome)} ${pg(x.p)}</h3><p>Perícias: 2 entre ${esc(perDaProf(x.nome).join(', '))}.</p>${wzMore('O que a profissão faz', x.texto)}</div>` : ''}`;
   },
   historia() {
-    const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small></div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
-    const op = (L, k) => `<select data-wz="indiv" aria-label="Adicionar ${k}"><option value="">Adicionar ${k}…</option>${[...new Set(L.map(x => x.cat))].map(c => `<optgroup label="${esc(c)}">${L.filter(x => x.cat === c && !S.habs.some(h => h.n === x.nome && h.cat === c)).map(x => `<option value="${esc((k === 'Singularidade' ? 'ori:' : 'oni:') + x.nome)}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small>${resInd(h) ? `<p class="wzres1">${esc(resInd(h))}</p>` : ''}</div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
+    const tem = x => S.habs.some(h => h.n === x.nome && h.cat === x.cat), custo = c => /Suaves/.test(c) ? '1 espaço' : /Médi/.test(c) ? '3 espaços' : '4 espaços';
+    const catInd = k => { const L = k === 'ori' ? DATA.singularidades : DATA.defeitos; return [...new Set(L.map(x => x.cat))].map(c => `<h4 class="wzniv">${esc(c)} <small>${custo(c)}</small></h4><div class="wzlist wzind">${L.filter(x => x.cat === c).map(x => `<div class="wzit ${tem(x) ? 'on' : ''}"><div><b>${esc(x.nome)}</b><small>${esc(resInd(x))}</small>${wzMore(`Texto do livro ${pg(x.p)}`, textoInd(x.texto))}</div><button data-act="wzInd" data-k="${k}:${esc(x.nome)}" ${tem(x) ? 'class="ghost"' : ''} aria-label="${tem(x) ? 'Remover' : 'Adicionar'} ${esc(x.nome)}">${tem(x) ? 'Remover' : 'Adicionar'}</button></div>`).join('')}</div>`).join(''); };
     return `${wzHead('De onde você vem?', 'O antecedente vem antes dos atributos porque ele dá +2 em um deles.', 170)}
     <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...antOpcoes()], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
       ${a ? `<p>${esc((a.texto.match(/Perícia: [^\n]*/) || [''])[0])}</p>${wzMore('Texto do antecedente', a.texto)}` : ''}
@@ -4296,8 +4384,9 @@ const WZ = {
       <label style="margin-top:10px">Código de honra (opcional)${inp('codigo')}</label></div>
     <h3 class="wzh">Singularidades e defeitos <small>regra opcional</small></h3><p>Você tem ${I.lim} espaços: Suave ocupa 1, Média 3 e Forte 4. Cada Singularidade pede um Defeito do mesmo nível. ${pg(161)}</p>
     <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados.</p>
-    <div class="row"><label>Singularidade${op(DATA.singularidades, 'Singularidade')}</label><label>Defeito${op(DATA.defeitos, 'Defeito')}</label></div>
-    <div class="wzlist" style="margin-top:10px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
+    <div class="wzlist" style="margin-bottom:12px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
+    <div class="wzseg" role="group" aria-label="Ver a lista">${[['ori', 'Ver Singularidades'], ['oni', 'Ver Defeitos']].map(([k, l]) => `<button data-act="wzIndVer" data-k="${k}" class="${wzInd === k ? 'on' : ''}" aria-expanded="${wzInd === k}">${l}</button>`).join('')}</div>
+    ${wzInd ? catInd(wzInd) : ''}
     <h3 class="wzh">Aparência e jeito <small>opcional</small></h3><div class="wzdet" style="margin-top:0"><div class="row"><label>Idade${inp('reg.idade')}</label><label>Altura${inp('reg.altura')}</label><label>Peso${inp('reg.peso')}</label></div>
       <div class="row" style="margin-top:8px"><label>Aparência${ta('reg.aparencia')}</label><label>Personalidade${ta('reg.personalidade')}</label></div><label style="margin-top:8px">História${ta('reg.historia')}</label></div>`;
   },
@@ -4463,6 +4552,8 @@ main.addEventListener('click', e => {
       const i = S.tecnicas.findIndex(t => t.n === k); if (i >= 0) { S.tecnicas.splice(i, 1); return; }
       const x = (EST[S.classes[0].est].tecnicas || []).find(y => y.nome === k); if (x) S.tecnicas.push(tecDoLivro(x, S.classes[0].est));
     },
+    wzIndVer() { wzInd = wzInd === k ? '' : k; },
+    wzInd() { const i = S.habs.findIndex(h => h.id === k && ehInd(h.cat)); if (i >= 0) S.habs.splice(i, 1); else addDoCatalogo(k); },
     wzEqPega() { eqPega(); }, wzEqTira() { eqDevolve(k); },
     wzEqProf() { itensDaProf(S.profissoes[0].n).forEach(([n, q]) => eqLinha(n, q, 'prof')); S.wz.eq.prof = true; },
     wzBel() { const [n, d] = EQ_ESTILO[S.classes[0].est].d; let s = 0; for (let i = 0; i < n; i++) s += dado(d); eqBelly(s); },
@@ -4477,7 +4568,6 @@ main.addEventListener('change', e => {
   else if (z === 'prim') { S.classes[0].prim = v; wzSugere(); }
   else if (z === 'fav') { S.corporal = v === 'Corporal'; S.armaFav = v === 'Corporal' ? '' : v; }
   else if (z === 'ob') bonusPoe(t.dataset.k, +t.dataset.i, v);
-  else if (z === 'indiv') { if (v) addDoCatalogo(v); }
   else if (z === 'eqop') { w.eq.op = +v; w.eq.arma = []; }
   else if (z === 'eqarma') { w.eq.arma = w.eq.arma || []; w.eq.arma[+t.dataset.i] = v; }
   else return;

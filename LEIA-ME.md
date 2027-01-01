@@ -80,6 +80,7 @@ Não é automático, por depender da mesa: condições impostas aos inimigos, re
 - O progresso do guia fica em `S.wz`, dentro da ficha. Os bônus de atributo escolhidos no guia ficam em `S.wz.ob`, separados por origem (espécie, antecedente, Habilidade Básica, AVA), para poder trocar sem refazer a conta.
 - Fichas de antes do guia e planilhas importadas não têm bônus nem equipamento inicial cobrados, porque a ficha não sabe de onde vieram os valores já digitados.
 - O que o guia usa e não está no `data.js` (variantes de espécie, equipamento inicial, perícias da 1ª profissão) fica em `src/js/11c-guia-dados.js`, com a página do livro.
+- O resumo de uma linha de cada Singularidade e Defeito (p161–169) foi escrito à mão em `src/js/11d-individualidades.js`. O texto completo do livro aparece junto e vale em caso de dúvida.
 
 ## Testes antes de cada push
 
