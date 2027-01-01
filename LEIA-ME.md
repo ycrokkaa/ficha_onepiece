@@ -90,7 +90,24 @@ Não é automático, por depender da mesa: condições impostas aos inimigos, re
 - **Álter Ego Heroico** ignora os defeitos enquanto dura, mas não devolve pontos de CON ou VON já perdidos.
 - **Haki da Observação Inato:** os 5 PA entram quando o Haki desperta (mesmo critério da Aptidão para Haki).
 - **Mudo:** a ficha marca as cinco perícias de fala; quem decide se o teste depende da voz é o Narrador.
-- **Ataques com arma** são digitados à mão, então a ficha só avisa a penalidade.
+- **Ataques:** a penalidade entra sozinha nos calculados; nos digitados à mão, a ficha só avisa.
+
+## Ataques calculados
+
+`src/js/03d-ataques.js` monta o ataque desarmado e o de cada arma do inventário. As habilidades que mudam ataques ficam numa tabela só (`REGRAS_ATK`), cada uma com a página. O que depende da situação ou de uma escolha que a ficha não guarda vira um botão em *Situações e escolhas*. Cada ataque tem “outros” no acerto e no dano. Os digitados à mão continuam em `S.armas`: a cópia que o site criava ao pegar uma arma fica escondida, sem ser apagada, enquanto o ataque calculado for igual ou melhor.
+
+Leituras onde o livro deixa dúvida:
+
+- **Atributo:** entre os que o personagem pode usar, vale o de maior modificador.
+- **Dado:** primeiro o maior “o dado se torna”, depois os aumentos de passo. Fora da escala da p39 (2d8, 3d10), o passo não muda nada. O d12 do Super Hero entra por último.
+- **Armas Marciais** contam como desarmado para habilidades (p251), inclusive o benefício de “Corporal”.
+- **Mãos Letais (p86):** “os mesmos benefícios de uma arma marcial” pode ou não incluir o passo no dado. Vem desligado, com botão para ligar.
+- **Arma Assimilada (p69):** o bônus igual à proficiência é lido como a proficiência da arma, sem dobrar.
+- **Multiestilo:** soma as armas proficientes de todos os Estilos. Dá para desmarcar em cada arma.
+- **Exaustão (p37)** reduz todo d20, então entra nos ataques, inclusive nos das Técnicas.
+- **Munição:** usa a melhor do inventário; sem nenhuma, a comum, com aviso.
+
+Não entram na conta: modos de postura que só mudam alcance, vantagem ou ataques extras de ação bônus, Nindo Honrado, Impacto Puro (Hasshoken) e as outras Maestrias com dano próprio. Use os campos “outros”.
 
 ## Testes antes de cada push
 

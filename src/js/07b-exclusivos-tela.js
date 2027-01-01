@@ -115,13 +115,12 @@ function exBloco(est) {
     if (L >= 19) inf.push('Poder Sem Limites: Técnicas sem custo em PP e 2 ações poderosas por turno.');
     if (L >= 1 && ['Logia', 'Zoan Mítica'].includes(exFruto(S))) inf.push(`${L >= 10 ? '1d8' : '1d4'} de dano do fruto em todo ataque e Técnica; Técnicas de Combate causam ao menos metade do dano possível.`);
   }
-  const A = exArmas(S, C).filter(a => (est === 'Herói') === /Arma Sagrada/.test(a.nome) && (est === 'Herói' || est === 'Usuário Ínsito'));
-  A.forEach((a, j) => caixa(esc(a.nome), a.p, esc(a.props), exBt('exArma', 'Pôr nos ataques', `data-k="${esc(a.nome)}"`), esc(a.bonus + ' · ' + a.dano)));
+  C.ataques.filter(a => (est === 'Herói' && a.sag) || (est === 'Usuário Ínsito' && a.obj)).forEach(a => caixa(esc(a.nome), a.sag ? 'EC18' : 'EC32', 'Já está em Ataques, com todos os bônus.', '', esc(a.acerto + ' · ' + a.dano)));
   return `<h3 class="exest">${esc(est)} ${L}</h3>${tg.length ? `<div class="cgrid">${tg.join('')}</div>` : ''}<div class="exg">${R.map(exCartao).join('')}${ex.join('')}</div>${inf.length ? `<ul class="exi">${inf.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
 }
 function exPainel() {
   if (!exTem(S)) return '';
-  const n = exAtaques(S), E = exEscolhas();
+  const n = atkQtd(S), E = exEscolhas();
   return `<section class="p c12" id="sec-ex"><h2>Poderes do Estilo <span class="chip ec">${EC_NOME}</span> <small>${n > 1 ? n + ' ataques na ação Atacar' : 'material extra, fora do Livro do Jogador'}</small></h2>${E}
     ${exLog ? `<p class="exlog" role="status">${esc(exLog)}</p>` : ''}${S.classes.map(c => c.est).filter((c, i, L) => estEC(c) && L.indexOf(c) === i).map(exBloco).join('')}</section>`;
 }
@@ -249,7 +248,6 @@ function exAct(a, b) {
     exSobreReac() { delete e.sobrePend; exLog = 'Descontrole: perdeu a reação'; toast(exLog); },
     exSobreUsa() { if (num(e.sobreN) < 2) return; exRola(num(e.sobre), 6, 'Sobrecarga na Técnica'); delete e.sobre; delete e.sobreN; },
     exSobreZera() { delete e.sobre; delete e.sobreN; },
-    exArma() { const x = exArmas(S, C).find(y => y.nome === k); if (!x) return; const o = {nome: x.nome, bonus: x.bonus, dano: x.dano, props: x.props}, i = S.armas.findIndex(y => y.nome === k); if (i >= 0) S.armas[i] = {...S.armas[i], ...o}; else S.armas.push(o); toast(x.nome + (i >= 0 ? ' atualizada nos ataques.' : ' foi para os ataques.')); },
     exTec() { if (k && (!r || r.livre <= 0)) return; if (n && !gastaPP(n, b.dataset.l)) return; if (k) exGasta(k); if (!n) toast(b.dataset.l + ': sem gastar PP.'); exPagou(b.dataset.t, n, b.dataset.l); },
     exAprende() { exAprende(b.dataset.n === 'uc'); }
   };
