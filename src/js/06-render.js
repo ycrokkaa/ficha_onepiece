@@ -1,7 +1,7 @@
 /* ================= RENDER ================= */
 let C = {};
 const route = () => (location.hash || '#inicio').slice(1).split('?')[0];
-const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
+const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas, criar: vCriar});
 let rendering = false;
 function render() {
   if (rendering || !DATA) return; rendering = true;
@@ -15,11 +15,16 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
+  wzSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
-  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : capa(r) + (r === 'ficha' ? fichaTopo() : '') + (VIEWS()[r] || vHome)();
+  const semFicha = S._vazia && (daFicha || r === 'criar');
+  let h = semFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
+  // o painel de pendências aparece em todas as abas da ficha
+  if (daFicha && !S._vazia && !/class="p c12 lemb"/.test(h)) h = `<div class="grid" style="margin-bottom:14px">${lembrete()}</div>` + h;
+  $('#main').innerHTML = semFicha ? h : capa(r) + (r === 'ficha' ? fichaTopo() : '') + h;
+  const passo = $('.wzs.on'); if (passo) passo.closest('.wzsteps').scrollLeft = passo.offsetLeft - 40; // no celular o passo atual fica à vista
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
@@ -34,7 +39,7 @@ function flat() {
     pvNeg: Math.max(0, num(S.pv.dano) - C.pvMax), cr: C.cr, cd: C.cd, atkTec: sg(C.atkTec), cdAk: C.cdAk, atkAk: sg(C.atkAk), cdHaki: C.cdHaki,
     ini: sg(C.ini), desl: fmtM(C.desl), nado: fmtM(C.nado), carga: String(+C.carga.toFixed(1)).replace('.', ','), cargaMax: C.cargaMax, oficio: sg(C.oficio),
     dvLiv: C.dvLivres, ptTotal: C.ptTotal, ptGasto: C.ptGasto, paTotal: C.paTotal, paLivre: C.paLivre, paGasto: C.paGasto, hakiEst: C.hakiEstagio,
-    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano, xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp),
+    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano, xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
     pvSrc: partsTxt(C.pvParts), ppSrc: partsTxt(C.ppParts), crSrc: partsTxt(C.crParts), cdSrc: partsTxt(C.cdParts),
     pvW: pct(C.pvAtual, C.pvMax), ppW: pct(C.ppAtual, C.ppMax), negW: pct(Math.max(0, num(S.pv.dano) - C.pvMax), C.pvMax)};
   for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); }
@@ -43,19 +48,10 @@ function flat() {
 }
 function upd() {
   C = calc(S); const m = flat();
-  document.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k; if (k in m) el.textContent = m[k]; });
+  document.querySelectorAll('[data-k]:not([data-act]):not([data-wz])').forEach(el => { const k = el.dataset.k; if (k in m) el.textContent = m[k]; });
   document.querySelectorAll('[data-w]').forEach(el => { const k = el.dataset.w; if (k in m) el.style.width = m[k]; });
+  avisaPend();
   const nb = $('#negBox'); if (nb) nb.classList.toggle('hidden', !(num(S.pv.dano) > C.pvMax));
-}
-
-/* ---------- lembrete do nível ---------- */
-function lembrete() {
-  const chip = (cls, html) => `<div class="lchip ${cls}">${html}</div>`;
-  const L = C.lembretes.map(l => chip(l.st, `<span>${esc(l.nome)} ${pg(l.p)}</span><b>${l.tem} / ${l.dev}</b><small>${l.st === 'over' ? 'passou do que o nível dá' : l.st === 'falta' ? `falta${l.dev - l.tem > 1 ? 'm' : ''} ${l.dev - l.tem}` : 'tudo certo'} · ${esc(l.dica)}</small>`)).join('');
-  return `<section class="p c12 lemb" aria-label="Lembrete do nível"><div class="lrow">
-    ${chip('', `<span>Nível · ${esc(C.estagio)}</span><b>${cv('N', C.N)}</b><small>${cv('xpInfo', xpInfo())}</small>`)}
-    ${chip('', `<span>Proficiência ${pg(13)}</span><b>${cv('prof', sg(C.prof))}</b><small>grau de Técnica até ${grauMax(Math.min(20, C.N))}º</small>`)}
-    ${L}</div>${C.avisos.length ? `<div class="list" style="margin-top:8px">${C.avisos.map(a => `<p class="warn">${esc(a)}</p>`).join('')}</div>` : ''}</section>`;
 }
 
 /* ---------- aba Ficha ---------- */
@@ -73,11 +69,13 @@ function vFicha() {
   const especies = DATA.especies.map(e => e.nome);
   const profs = [['', '— escolha —'], ...DATA.profissoes.map(p => p.nome)];
   return `<div class="grid">${lembrete()}
-  <section class="p c8"><h2>Personagem</h2>
+  <section class="p c8" id="sec-pers"><h2>Personagem</h2>
     <div class="row"><label style="flex:2 1 200px">Nome${inp('nome', 'text', 'data-r="names"')}</label><label>Alcunha${inp('alcunha')}</label><label>Jogador${inp('jogador')}</label></div>
     <div class="row" style="margin-top:8px">
       <label>Espécie ${pg(esp.p)}${sel('especie', especies, 'data-r')}</label>
       ${S.especie === 'Mestiços' ? `<label>1ª espécie${sel('especie2', [['', '—'], ...especies.filter(x => x !== 'Mestiços')], 'data-r')}</label><label>2ª espécie${sel('especie2b', [['', '—'], ...especies.filter(x => x !== 'Mestiços')], 'data-r')}</label>` : ''}
+      ${VAR_ESP[S.especie] ? `<label>Variante${sel('varEsp', [['', '— escolha —'], ...Object.keys(VAR_ESP[S.especie])], 'data-r')}</label>` : ''}
+      ${S.especie === 'Humanos' ? `<label>Falha de caráter ${pg(22)}${sel('falha', [['', '— escolha —'], ...FALHAS_HUMANAS], 'data-r')}</label>` : ''}
       <label>Variação rara ${pg(32)}${sel('variante', [['', 'Nenhuma'], ...DATA.variacoesRaras.map(v => v.nome)])}</label>
       <label style="flex:0 1 120px">Tamanho${sel('tamanho', TAMANHOS, 'data-r')}</label>
       <label style="flex:0 1 170px">Experiência (XP)${inp('xp', 'text', 'inputmode="numeric" autocomplete="off"')}<small class="note" style="display:block;margin-top:2px">${cv('xpInfo', xpInfo())}</small></label></div>
@@ -90,7 +88,7 @@ function vFicha() {
     <div class="row" style="margin-top:8px">
       <label>Antecedente ${pg(170)}${sel('antecedente', [['', '— escolha —'], ...DATA.antecedentes.map(a => a.nome)])}</label>
       <label>Tripulação${inp('tripulacao')}</label><label>Função a bordo${inp('funcao')}</label></div>
-    <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Sonho${inp('sonho')}</label><label>Código de honra${inp('codigo')}</label></div>
+    <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Sonho${inp('sonho')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', '— escolha —'], ...CAMINHOS])}</label><label>Código de honra${inp('codigo')}</label></div>
   </section>
   <section class="p c4"><h2>Cartaz</h2>
     <div class="frame"><span class="tsuba a"></span><div class="wanted">PROCURADO</div>
@@ -128,12 +126,12 @@ function vFicha() {
     <div class="cgrid">${DATA.condicoes.map(c => { const on = S.conds.includes(c.nome); return `<label class="tog chk ${on ? 'on' : ''}" title="${esc(c.texto)}"><input type="checkbox" data-act="cond" data-n="${esc(c.nome)}" ${on ? 'checked' : ''}> ${esc(c.nome)}</label>`; }).join('')}</div>
     ${S.conds.length ? `<div class="list" style="margin-top:8px">${DATA.condicoes.filter(c => S.conds.includes(c.nome)).map(c => `<p class="note"><b>${esc(c.nome)}</b> ${pg(c.p)}: ${esc(c.texto)}</p>`).join('')}</div>` : ''}</section>
 
-  <section class="p c12"><h2>Atributos ${pg(11)} <small>valor = base + bônus (espécie, AVA, itens)</small></h2>
+  <section class="p c12" id="sec-atr"><h2>Atributos ${pg(11)} <small>valor = base + bônus (espécie, AVA, itens)</small></h2>
     <div class="attrs">${ATR.map(a => `<div class="attr"><b>${ATRN[a]}</b><div class="mod">${cv('m' + a, sg(C.A[a].m))}</div><div class="val">valor ${cv('v' + a, C.A[a].v)}</div>
       <div class="ins"><label>Base${inp('atr.' + a + '.base', 'number')}</label><label>Bônus${inp('atr.' + a + '.bonus', 'number')}</label></div></div>`).join('')}</div>
-    <p class="note">${esc((esp.campos || {})['Ajuste de Atributo'] || '')} <span class="row" style="display:inline-flex;gap:6px;align-items:center">AVA aplicados ${inp('avaFeitos', 'number', 'min="0" data-r style="width:64px" aria-label="AVA aplicados"')}</span></p></section>
+    <p class="note">${esc((esp.campos || {})['Ajuste de Atributo'] || '')} ${S.wz && !S.wz.velha ? `<button class="sm ghost" data-act="pendIr" data-k="bonus">Escolher de onde vêm os bônus (espécie, antecedente, AVA)</button>` : `<span class="row" style="display:inline-flex;gap:6px;align-items:center">AVA aplicados ${inp('avaFeitos', 'number', 'min="0" data-r style="width:64px" aria-label="AVA aplicados"')}</span>`}</p></section>
 
-  <section class="p c7"><h2>Perícias ${pg(260)} <small>P proficiente · E expertise (dobra) · passiva = 10 + total</small></h2>
+  <section class="p c7" id="sec-per"><h2>Perícias ${pg(260)} <small>P proficiente · E expertise (dobra) · passiva = 10 + total</small></h2>
     <div class="scroll"><table><thead><tr><th>Perícia</th><th>Atr.</th><th>P</th><th>E</th><th class="n">Outros</th><th class="n">Total</th><th class="n">Pas.</th></tr></thead><tbody>
     ${PERICIAS.map(([n, a]) => `<tr title="${esc(partsTxt(C.per[n].parts))}"><td>${esc(n)}</td><td>${sel('per.' + n + '.a', [['', a], ...ATR.filter(x => x !== a)], 'aria-label="Atributo de ' + esc(n) + '" style="padding:2px;width:auto" data-r')}</td>
       <td>${inp('per.' + n + '.p', 'checkbox', 'aria-label="Proficiente em ' + esc(n) + '"')}</td><td>${inp('per.' + n + '.e', 'checkbox', 'aria-label="Expertise em ' + esc(n) + '"')}</td>
@@ -162,7 +160,7 @@ function vFicha() {
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
 
-  <section class="p c12"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
+  <section class="p c12" id="sec-hb"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
     <div class="row"><label>Inata do Estilo${sel('hbInata', [['', '— escolha —'], ...(e1.hbInata || [])], 'data-r')}</label>
       ${[0, 1, 2].map(i => `<label>${i + 1}º nível${sel('hbs.' + i, [['', '— escolha —'], ...DATA.habilidadesBasicas.map(h => h.nome)], 'data-r' + (C.N < i + 1 ? ' disabled' : ''))}</label>`).join('')}</div>
     ${temHB(S, 'Quebrador de Regras') ? `<p class="note" style="margin-top:6px">Quebrador de Regras: <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Vitalidade Exuberante" ${(S.quebrador || []).includes('Vitalidade Exuberante') ? 'checked' : ''}> Vitalidade Exuberante (dado de vida sobe um passo)</label></p>` : ''}

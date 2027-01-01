@@ -1,0 +1,12 @@
+/* ===== Guia de criação: acabamento, depois de ver o guia pronto (a estrutura fica em 25-guia.css) ===== */
+.wzsteps{position:relative}
+.wzsteps li:not(:last-child)::after{flex-basis:8px;min-width:8px;margin:0 7px}
+.wzret{width:auto;min-width:0}
+.wz :is(.wzcard,.wzp)>small{font-weight:500}
+/* pronto é dourado; vermelho fica só para o que falta */
+.wzit.on{border-color:var(--gold);border-left-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--paper))}
+[data-tema=novomundo] .wzret{background:radial-gradient(ellipse 80% 70% at 50% 100%,#2f6c99,#163a5a 70%);border:1px solid #47658a}
+[data-tema=novomundo] .wzcard.on .wztag{background:var(--gold);color:#091523}
+[data-tema=novomundo] .wzrow .m{color:var(--gold)}
+[data-tema=novomundo] .wzp.t{border-color:var(--gold);background:#2c2a26}
+[data-tema=novomundo] .wzp.t>i{color:var(--gold)}
