@@ -110,7 +110,8 @@ $('#fXlsx').addEventListener('change', async e => {
     if (typeof DecompressionStream === 'undefined') throw new Error('este navegador não descompacta .xlsx; use Chrome, Edge, Firefox ou Safari atualizados');
     const W = await readXlsx(await f.arrayBuffer());
     const {s, log} = xlsxParaFicha(W, S);
-    xlsxUndo = JSON.parse(JSON.stringify(S)); s.updated = Date.now(); S = s; await saveNow(); render();
+    xlsxUndo = JSON.parse(JSON.stringify(S)); if (s.wz) { s.wz.velha = true; s.wz.fim = true; } // a planilha traz atributos já somados
+    s.updated = Date.now(); S = s; await saveNow(); render();
     msg.innerHTML = `Planilha importada na ficha aberta.${log.length ? ' Atenção: ' + esc(log.join('; ')) + '.' : ''} <button class="sm ghost" id="bUndoX">Desfazer</button>`;
     $('#bUndoX').onclick = async () => { if (!xlsxUndo) return; S = migrate(xlsxUndo); xlsxUndo = null; S.updated = Date.now(); await saveNow(); render(); msg.textContent = 'Importação desfeita.'; };
   } catch (er) { msg.textContent = 'Não consegui importar: ' + (er && er.message || er); }

@@ -554,6 +554,48 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 [data-tema=violeta] .plate small{color:#c9b8ff}
 @media (prefers-reduced-motion:reduce){[data-tema=violeta] *,[data-tema=violeta] *::before,[data-tema=violeta] *::after{animation:none!important}}
 [data-tema=contraste] .hkanji,[data-tema=contraste] .kanji{display:none}
+/* Guia de criação e painel de pendências: só a estrutura. O acabamento visual vem nas folhas seguintes. */
+.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#nav a[data-falta]::after{content:attr(data-falta);display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--red);color:var(--onred);font:700 12px/1 var(--body),system-ui}
+.lhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lhead b{font:800 20px/1.2 var(--display),system-ui}.lhead small{display:block;color:var(--mute);font-size:13px}
+.lsum{margin:0;font-weight:700}.lsum.bad{color:var(--red)}
+.lguia{margin:0 0 10px}.lact{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.lok{margin-top:8px}.lok>summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+.wz{max-width:1100px;margin:0 auto;padding-bottom:84px}
+.wzsteps{list-style:none;display:flex;gap:6px;margin:0 0 20px;padding:4px 0;overflow-x:auto}
+.wzs{white-space:nowrap;min-height:44px;border-color:var(--line)}.wzs.on{background:var(--red);border-color:var(--red);color:var(--onred)}
+.wzs .wzok{display:none;font-style:normal;margin-right:5px}.wzs.ok .wzok{display:inline}
+.wzhead{margin-bottom:18px}.wzhead h2{font-size:clamp(26px,4.4vw,40px);margin:0;outline:0}.wzhead p{margin:8px 0 0}
+.wzh{font-size:22px;margin:26px 0 10px}.wzh small{font:500 14px/1 var(--body),system-ui;color:var(--mute)}
+.wzconc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px}
+.wzret{cursor:pointer;aspect-ratio:3/4;display:grid;place-items:center;text-align:center;overflow:hidden;border:2px dashed var(--line);border-radius:var(--r1);background:var(--paper)}.wzret img{width:100%;height:100%;object-fit:cover}
+.wzcampos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wzcampos .larga{grid-column:1/-1}
+.wzcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.wzcard{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-color:var(--line);border-radius:var(--r1)}
+.wzcard>b{font:800 19px/1.2 var(--display),system-ui}.wzcard>small{font-size:14px;color:var(--mute)}.wzcard.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.wzimg img{width:100%;height:180px;object-fit:contain}.wztag{display:none}.wzcard.on .wztag{display:block;position:absolute;top:0;right:0;background:var(--red);color:var(--onred);font-size:12px;font-weight:700;padding:4px 8px}
+.wzdet{margin-top:16px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r1)}.wzdet h3{margin:0 0 6px}.wzdet p{margin:6px 0}
+.regra{margin-top:8px}.regra summary{cursor:pointer;font-weight:700}
+.wzseg{display:flex;max-width:520px;margin-bottom:14px}.wzseg button{flex:1;border-radius:0;min-height:44px}.wzseg button.on{background:var(--red);color:var(--onred);border-color:var(--red)}
+.wzatr{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.wzrows{display:flex;flex-direction:column;gap:6px}
+.wzrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 44px 44px;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r1);padding:4px 10px}
+.wzrow.mao{display:flex}.wzrow.mao>div{flex:1}.wzrow.mao label{width:84px}.wzrow.mao .v,.wzrow.mao .m{width:42px}
+.wzrow b{display:block}.wzrow small{color:var(--mute);font-size:13px}.wzrow button{padding:0;min-height:44px;font-size:22px}.wzrow button:disabled{opacity:.35}
+.wzrow .v{font:800 24px/1 var(--body),system-ui;text-align:center}.wzrow .m{font-weight:800;text-align:right;color:var(--red)}
+.wzroda{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}.wzn small{display:block;color:var(--mute);font-size:12px}.wzn b{font-size:22px}
+.wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.wzp{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:0 8px;align-items:center;min-height:50px;text-align:left;border-color:var(--line)}
+.wzp small{grid-column:1;grid-row:2;color:var(--mute);font-size:12px}.wzp .v{grid-column:2;grid-row:1/3;font-weight:800;font-size:20px}.wzp>i{grid-column:3;grid-row:1/3;font-style:normal;font-weight:700}
+.wzp.t{border-color:var(--red);background:var(--redbg)}.wzp.m{background:var(--red);color:var(--onred)}.wzp.m small{color:inherit}
+.wzlist{display:flex;flex-direction:column;gap:8px}.wzit{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r1)}.wzit.on{border-color:var(--red)}.wzit>div:first-child{flex:1 1 260px}
+.wzfalta{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:6px}.wzfalta li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--redbg);border-left:4px solid var(--red);border-radius:6px}.wzfalta small{color:var(--ink)}
+.wzres{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.wzres>div{background:var(--paper);border:1px solid var(--line);border-radius:var(--r1);padding:12px}.wzres p{margin:4px 0 0}
+.wznav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px}.wznav button{min-height:46px}.wznav .pri{margin-left:auto}
+.wzbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:clamp(10px,4vw,34px);padding:8px 12px;background:var(--hd);color:var(--hdink)}.wzbar span{text-align:center}.wzbar small{display:block;font-size:11px}.wzbar b{font-size:19px}
+@media(max-width:600px){.wzconc,.wzcampos{grid-template-columns:minmax(0,1fr)}.wzret{width:140px}.wzroda{grid-template-columns:repeat(3,1fr)}}
+[id^="sec-"]{scroll-margin-top:120px}
 /* ===== VISUAL 2027 (estrutura trazida do ficha_f-M, do próprio usuário): cabeçalho compacto, home com arte e criação guiada (valem para todos os temas) ===== */
 [data-tema]{--redf:var(--red);--num:var(--display);--okc:light-dark(#2c7a4b,#7fd1a6);--bgink:var(--ink);--bgmute:var(--mute)}
 /* cabeçalho: uma linha no desktop, barra de fichas discreta embaixo */
@@ -893,9 +935,9 @@ function semFicha() { const b = blank(); b._vazia = true; return b; }
 function blank() {
   return {
     id: uid(), v: 1, updated: Date.now(), nome: 'Novo pirata', jogador: '', alcunha: '', recompensa: '', campId: '', xp: 0, imagem: '',
-    especie: 'Humanos', especie2: '', especie2b: '', variante: '', tamanho: 'Médio',
+    especie: 'Humanos', especie2: '', especie2b: '', variante: '', varEsp: '', falha: '', tamanho: 'Médio',
     classes: [{est: 'Lutador', nivel: 1, prim: 'FOR'}], cdAtr: '',
-    profissoes: [{n: '', grad: 'Profissional'}],
+    profissoes: [{n: '', grad: 'Profissional'}], semProf: false,
     antecedente: '', sonho: '', caminho: '', codigo: '', tripulacao: '', funcao: '',
     atr: Object.fromEntries(ATR.map(a => [a, {base: 10, bonus: 0}])),
     hbInata: '', hbs: [], avaFeitos: 0, quebrador: [], armaFav: '', corporal: false, maestria: '',
@@ -908,7 +950,7 @@ function blank() {
     akuma: {tem: false, nome: '', tipo: 'Paramecia', usuario: 'simples', desperto: false, categoria: '', aspecto: '', cdAtr: '', mps: [], tecnicas: [], tracos: [], points: [], notas: ''},
     haki: {desperto: false, prematuro: false, aptidao: 'Haki do Armamento', principal: 'Haki do Armamento', rei: false, tal: {}, extra: 0, usado: 0},
     treinos: [], armas: [], inv: [], belly: 0,
-    comp: [], cartaz: {},
+    comp: [], cartaz: {}, avOff: {},
     reg: {aparencia: '', personalidade: '', historia: '', idade: '', altura: '', peso: '', ideais: '', ligacoes: '', notas: ''}
   };
 }
@@ -916,10 +958,13 @@ let S = null;
 function migrate(f) {
   const b = blank();
   const o = Object.assign(b, f);
-  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv', 'cartaz']) o[k] = Object.assign(blank()[k], f[k] || {});
+  for (const k of ['pv', 'pp', 'outros', 'reg', 'akuma', 'haki', 'oficio', 'togs', 'per', 'salv', 'cartaz', 'avOff']) o[k] = Object.assign(blank()[k], f[k] || {});
   o.atr = Object.fromEntries(ATR.map(a => [a, Object.assign({base: 10, bonus: 0}, (f.atr || {})[a] || {})]));
   for (const k of ['classes', 'profissoes', 'hbs', 'quebrador', 'pvRol', 'conds', 'habs', 'tecnicas', 'treinos', 'armas', 'inv', 'comp']) if (!Array.isArray(o[k])) o[k] = blank()[k];
   for (const k of ['mps', 'tecnicas', 'tracos', 'points']) if (!Array.isArray(o.akuma[k])) o.akuma[k] = [];
+  if (!o.profissoes.length) o.profissoes = blank().profissoes;
+  // guia de criação: ficha de antes do guia não tem wz
+  if (o.wz) { if (typeof o.wz !== 'object') delete o.wz; else for (const k of ['ob', 'b', 'vis', 'eq']) if (!o.wz[k] || typeof o.wz[k] !== 'object') o.wz[k] = {}; }
   if (!o.classes.length) o.classes = blank().classes;
   o.classes.forEach(c => { if (!EST[c.est]) c.est = 'Lutador'; if (!atrsPrimarios(c.est).includes(c.prim)) c.prim = atrsPrimarios(c.est)[0]; c.nivel = Math.max(1, num(c.nivel) || 1); });
   return o;
@@ -949,7 +994,8 @@ function pvBaseEspecie(s) {
 function deslEspecie(s) {
   const e = ESPC[s.especie];
   if (!e) return {d: 9, n: 0};
-  if (e.desl != null) return {d: e.desl, n: e.nado};
+  const v = varDe(s) || {};   // variante da espécie: prevalece o maior deslocamento
+  if (e.desl != null) return {d: Math.max(e.desl, v.desl || 0), n: Math.max(e.nado || 0, v.nado || 0)};
   const os = [ESPC[s.especie2], ESPC[s.especie2b]].filter(Boolean);   // p27: maior entre as duas
   return {d: Math.max(0, ...os.map(x => x.desl || 0)), n: Math.max(0, ...os.map(x => x.nado || 0))};
 }
@@ -987,6 +1033,7 @@ function calc(s) {
     const prof = x.p === undefined || x.p === null ? salvEst.includes(a) : !!x.p;
     const parts = [pt('mod. ' + a, M(a), 11)];
     if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : ''), C.prof, 11));
+    if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     C.salv[a] = {t: soma(parts), parts, prof, auto: salvEst.includes(a)};
@@ -998,6 +1045,7 @@ function calc(s) {
     const atr = x.a || a;
     const parts = [pt('mod. ' + atr, M(atr), 260)];
     if (x.p || x.e) parts.push(pt(x.e ? 'proficiência dobrada' : 'proficiência', x.e ? C.prof * 2 : C.prof, x.e ? 22 : 260));
+    if (((varDe(s) || {}).per || {})[n]) parts.push(pt(s.varEsp, varDe(s).per[n], (ESPC[s.especie] || {}).p));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     const t = soma(parts);
@@ -1035,7 +1083,7 @@ function calc(s) {
     pvp.push(pt(s.pvModo === 'media' ? `média dos dados nos níveis 2–${N} (regra de mesa)` : `dados rolados nos níveis 2–${N}` + (semRol ? ` (${semRol} sem rolagem: usando a média)` : ''), somaDados, 37));
     pvp.push(pt(`mod. CON × ${niveisSeg.length} níveis`, M('CON') * niveisSeg.length, 37));
   }
-  if (semRol) C.avisos.push(`${semRol} nível(is) sem rolagem de vida anotada: a ficha usa a média até você anotar (o livro manda rolar, p37).`);
+  C.semRol = semRol;   // vira pendência em lembretes()
   if (vitalidade && dv1 >= 12) pvp.push(pt('Vitalidade Exuberante (d12: +1/nível)', N, 40));
   if (temHB(s, 'Robusto')) pvp.push(pt('Robusto (3 × nível)', 3 * N, 40));
   if (C.epico) { const vig = DATA.epicos.linhas.filter(r => r.nivel <= C.epico && r.nivel % 2 === 1).length; if (vig) pvp.push(pt(`Vigor Lendário × ${vig}`, 20 * vig, 116)); }
@@ -1172,28 +1220,89 @@ function requisitoAtr(req, C) {
     return !atrs.length || atrs.some(a => C.A[a].v >= min);
   });
 }
-// lembretes de nível: tem × deveria ter
+/* Lembretes: tudo o que a ficha espera, com tem × deveria ter. É a fonte única do painel de pendências,
+   dos números nas abas e do fim do guia de criação.
+   k: chave fixa · passo: passo do guia · aba/sec: onde resolver na ficha (sem aba, resolve no guia)
+   livre: não conta como pendência (pode ficar guardado) */
 function lembretes(s, C) {
-  const L = C.lembretes, N = C.N;
-  const add = (nome, tem, dev, p, dica) => L.push({nome, tem, dev, p, dica, st: tem > dev ? 'over' : tem < dev ? 'falta' : 'ok'});
-  add('Habilidades Básicas', hbsDe(s).length, Math.min(N, 3) + 1, 38, '1 inata + 1 no 1º, 2º e 3º nível');
-  let tecDev = 0;
-  s.classes.forEach(c => { tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length; });
-  add('Técnicas do Estilo', s.tecnicas.filter(t => t.fonte !== 'akuma').length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo');
-  let ava = 0;
-  s.classes.forEach(c => { ava += [4, 8, 12, 16, 20].filter(l => num(c.nivel) >= l).length; });
-  if (ava) add('AVA aplicados', num(s.avaFeitos), ava, 41, '4º, 8º, 12º, 16º e 20º nível de cada Estilo: +2 num atributo ou +1 em dois');
-  const prof = 1 + NIVEIS_PROFISSAO.filter(l => N >= l).length;
-  if (N >= 5) add('Profissões e graduações', s.profissoes.filter(p => p.n).length + s.profissoes.reduce((a, p) => a + ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'].indexOf(p.grad || 'Profissional'), 0), prof, 131, 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor)');
+  const L = C.lembretes, N = C.N, w = s.wz && !s.wz.velha ? s.wz : null, off = s.avOff || {};
+  const add = (k, nome, tem, dev, p, dica, o = {}) => {
+    const st = tem > dev && !o.semTeto ? 'over' : tem < dev && !o.livre ? 'falta' : 'ok';
+    L.push({k, nome, tem, dev, p, dica, st, ign: st === 'falta' && off[k] === dev, ...o});
+  };
+  const sim = x => x ? 1 : 0, e1 = s.classes[0].est;
+  const PERS = {aba: 'ficha', sec: 'sec-pers'};
+  // ---------- quem é ----------
+  add('nome', 'Nome', sim((s.nome || '').trim() && s.nome !== 'Novo pirata'), 1, 160, 'como o personagem é conhecido', {passo: 'especie', ...PERS});
+  if (w) add('especie', 'Espécie', sim(w.esp), 1, 10, w.esp ? s.especie : 'escolha uma das oito', {passo: 'especie'});
+  if (!w || w.esp) {
+    if (s.especie === 'Mestiços') add('mestico', 'Espécies do Mestiço', sim(ESPC[s.especie2]) + sim(ESPC[s.especie2b]), 2, 27, 'PV e deslocamento saem das duas', {passo: 'especie', ...PERS});
+    if (VAR_ESP[s.especie]) add('varEsp', 'Variante da espécie', sim(varDe(s)), 1, (ESPC[s.especie] || {}).p, varDe(s) ? s.varEsp : 'o livro manda escolher uma', {passo: 'especie', ...PERS});
+    if (s.especie === 'Humanos') add('falha', 'Falha de caráter', sim(s.falha), 1, 22, 'Aspectos Humanos: escolha uma', {passo: 'especie', ...PERS});
+  }
+  // ---------- Estilo ----------
+  if (w) add('estilo', 'Estilo de Combate', sim(w.est), 1, 34, w.est ? e1 : 'escolha um dos doze', {passo: 'estilo'});
+  if (!w || w.est) add('fav', 'Arma favorita', sim(s.armaFav || s.corporal), 1, 37, s.armaFav || (s.corporal ? 'Corporal' : 'pode mudar a cada nível'), {passo: 'estilo'});
+  if (C.niveisSeg.length && s.pvModo !== 'media') add('pvRol', 'Dados de vida rolados', C.niveisSeg.length - C.semRol, C.niveisSeg.length, 37, 'sem rolagem, a ficha usa a média do dado', {passo: 'estilo'});
+  // ---------- profissão ----------
+  const grads = ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'], nProf = s.profissoes.filter(p => p.n).length;
+  if (s.semProf) add('prof', 'Profissão', 1, 1, 134, 'sem profissão, por escolha', {passo: 'profissao'});
+  else {
+    const dev = 1 + NIVEIS_PROFISSAO.filter(l => N >= l).length;
+    add('prof', N >= 5 ? 'Profissões e graduações' : 'Profissão', nProf + s.profissoes.reduce((a, p) => a + (p.n ? Math.max(0, grads.indexOf(p.grad || 'Profissional')) : 0), 0), dev, 131,
+      N >= 5 ? 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor; Grandes Feitos podem passar disso)' : 'a função que você exerce a bordo', {passo: nProf ? '' : 'profissao', semTeto: true, ...PERS});
+  }
+  // ---------- história ----------
+  add('ant', 'Antecedente', sim(s.antecedente), 1, 170, s.antecedente || 'dá 1 perícia, +2 num atributo e uma característica', {passo: 'historia', ...PERS});
+  add('sonho', 'Sonho', sim((s.sonho || '').trim()), 1, 160, 'o que move o personagem', {passo: 'historia', ...PERS});
+  add('caminho', 'Caminho', sim(s.caminho), 1, 161, s.caminho || 'como ele busca o sonho', {passo: 'historia', ...PERS});
+  const I = individualidades(s);
+  if (I.nSing) {
+    add('sing', 'Espaços de Singularidade', I.esp, I.lim, 161, 'Suave 1, Média 3, Forte 4', {passo: 'historia', aba: 'habilidades', livre: true});
+    add('def', 'Defeitos', I.falta ? I.nSing - I.falta : I.nSing, I.nSing, 161, '1 Defeito do mesmo nível para cada Singularidade', {passo: 'historia', aba: 'habilidades'});
+  }
+  // ---------- atributos ----------
+  add('base', 'Valores de atributo', sim(w ? w.vis.atributos : ATR.some(a => num((s.atr[a] || {}).base) !== 10)), 1, 11, '15, 14, 13, 12, 10 e 8, ou 4d6 sem o menor', {passo: 'atributos', ...(w ? {} : {aba: 'ficha', sec: 'sec-atr'})});
+  const fb = fontesBonus(s), pts = fs => fs.reduce((a, f) => a + f.esc.filter(Boolean).length * f.v, 0), max = fs => fs.reduce((a, f) => a + f.n * f.v, 0);
+  const inic = fb.filter(f => !/^ava/.test(f.k)); if (inic.length) add('bonus', 'Bônus de atributo', pts(inic), max(inic), 11, inic.map(f => f.l).join(', '), {passo: 'atributos'});
+  const ava = avaDevidos(s);
+  if (ava || num(s.avaFeitos)) add('ava', 'AVA aplicados', num(s.avaFeitos), ava, 41, '4º, 8º, 12º, 16º e 20º nível de cada Estilo: +2 num atributo ou +1 em dois', w ? {passo: 'atributos'} : {aba: 'ficha', sec: 'sec-atr'});
+  // ---------- perícias ----------
+  const P = C.perFontes = encaixaPericias(s);
+  if (P.dev) add('per', 'Perícias', P.tem, P.dev, 260, P.fontes.filter(f => f.tem.length < f.n).map(f => `${f.l}: ${f.n - f.tem.length}`).join(' · ') || 'todas as fontes usadas', {passo: 'pericias', aba: 'ficha', sec: 'sec-per'});
+  if ((!w || w.esp) && (varDe(s) || {}).exp) add('exp', 'Perícia com proficiência dobrada', Math.min(1, PERICIAS.filter(([n]) => (s.per[n] || {}).e).length), 1, 22, 'Aptidão Natural dos Humanos Comuns', {passo: 'pericias', aba: 'ficha', sec: 'sec-per'});
+  // ---------- habilidades e Técnicas ----------
+  if (!w || w.est) {
+    add('hb', 'Habilidades Básicas', hbsDe(s).length, Math.min(N, 3) + 1, 38, '1 inata do Estilo + 1 no 1º, 2º e 3º nível', {passo: 'tecnicas', aba: 'ficha', sec: 'sec-hb'});
+    let tecDev = 0;
+    s.classes.forEach(c => {
+      tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length;
+      if (c.est === 'Rokushiki') tecDev += 2 * [1, 3, 6].filter(l => num(c.nivel) >= l).length;   // 6 Habilidades (p102)
+    });
+    const T = s.tecnicas.filter(t => t.fonte !== 'akuma'), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
+    add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
+    if (T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
+    if (T.length >= tecDev && aux === T.length) add('tecCom', 'Técnica de Combate', 0, 1, 35, 'uma das Técnicas do 1º nível é de Combate', tA);
+  }
   let mae = 0;
   s.classes.forEach(c => { mae += NIVEIS_MAESTRIA.filter(l => num(c.nivel) >= l).length; });
-  if (mae) add('Traços de Maestria', s.habs.filter(h => h.cat === 'Maestria').length, mae, 117, '9º, 13º e 17º nível de um Estilo');
+  if (mae) add('maestria', 'Traços de Maestria', s.habs.filter(h => h.cat === 'Maestria').length, mae, 117, '9º, 13º e 17º nível de um Estilo', {aba: 'habilidades', cat: 'Maestria'});
   if (s.akuma.tem) {
     const ak = akumaGanhos(s, C);
-    add('Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica);
-    add('Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário');
+    add('akNome', 'Nome da Akuma no Mi', sim((s.akuma.nome || '').trim()), 1, 191, 'combine o fruto com o Narrador', {aba: 'akuma'});
+    add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
+    add('akMp', 'Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário', {aba: 'akuma'});
   }
-  if (C.ptTotal) add('PT gastos', C.ptGasto, C.ptTotal, 176, 'PT podem ficar guardados');
+  // ---------- equipamento inicial: só em ficha criada pelo guia, porque depois os itens são gastos em jogo ----------
+  if (w && w.est) {
+    add('eqEst', 'Equipamento do Estilo', sim(w.eq.est), 1, 34, (EST[e1] || {}).equipInicial || '', {passo: 'equipamento'});
+    add('eqBel', 'Bellys iniciais', sim(w.eq.bel), 1, 34, EQ_ESTILO[e1] ? `${EQ_ESTILO[e1].d.join('d')} × 1000` : '', {passo: 'equipamento'});
+  }
+  if (w && PROF1[(s.profissoes[0] || {}).n] && !s.semProf) add('eqProf', 'Ferramentas da profissão', sim(w.eq.prof), 1, 133, s.profissoes[0].n, {passo: 'equipamento'});
+  // ---------- pontos que podem ficar guardados ----------
+  if (C.ptTotal) add('pt', 'PT gastos', C.ptGasto, C.ptTotal, 176, 'podem ficar guardados', {aba: 'inventario', livre: true});
+  if (C.hakiDesperto && C.paTotal) add('pa', 'PA de Haki gastos', C.paGasto + num(s.haki.usado), C.paTotal, 231, 'até 20 podem ficar guardados', {aba: 'haki', livre: true});
+  C.pend = L.filter(x => x.st !== 'ok' && !x.ign);
 }
 // ganhos da Akuma no Mi pelo tipo de usuário (tabelas p211, p217, p225)
 function akumaGanhos(s, C) {
@@ -1415,7 +1524,7 @@ function delFicha(id) {
 /* ================= RENDER ================= */
 let C = {};
 const route = () => (location.hash || '#inicio').slice(1).split('?')[0];
-const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas});
+const VIEWS = () => ({inicio: vHome, ficha: vFicha, cartaz: vCartaz, habilidades: vHabs, tecnicas: vTec, akuma: vAkuma, haki: vHaki, companheiros: vComp, inventario: vInv, guia: vGuia, campanhas: vCamp, temas: vTemas, criar: vCriar});
 let rendering = false;
 function render() {
   if (rendering || !DATA) return; rendering = true;
@@ -1429,11 +1538,15 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
+  wzSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
-  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : capa(r) + (r === 'ficha' ? fichaTopo() : '') + (VIEWS()[r] || vHome)();
+  const semFicha = S._vazia && (daFicha || r === 'criar');
+  let h = semFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
+  // o painel de pendências aparece em todas as abas da ficha
+  if (daFicha && !S._vazia && !/class="p c12 lemb"/.test(h)) h = `<div class="grid" style="margin-bottom:14px">${lembrete()}</div>` + h;
+  $('#main').innerHTML = semFicha ? h : capa(r) + (r === 'ficha' ? fichaTopo() : '') + h;
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
@@ -1448,7 +1561,7 @@ function flat() {
     pvNeg: Math.max(0, num(S.pv.dano) - C.pvMax), cr: C.cr, cd: C.cd, atkTec: sg(C.atkTec), cdAk: C.cdAk, atkAk: sg(C.atkAk), cdHaki: C.cdHaki,
     ini: sg(C.ini), desl: fmtM(C.desl), nado: fmtM(C.nado), carga: String(+C.carga.toFixed(1)).replace('.', ','), cargaMax: C.cargaMax, oficio: sg(C.oficio),
     dvLiv: C.dvLivres, ptTotal: C.ptTotal, ptGasto: C.ptGasto, paTotal: C.paTotal, paLivre: C.paLivre, paGasto: C.paGasto, hakiEst: C.hakiEstagio,
-    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano, xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp),
+    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano, xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
     pvSrc: partsTxt(C.pvParts), ppSrc: partsTxt(C.ppParts), crSrc: partsTxt(C.crParts), cdSrc: partsTxt(C.cdParts),
     pvW: pct(C.pvAtual, C.pvMax), ppW: pct(C.ppAtual, C.ppMax), negW: pct(Math.max(0, num(S.pv.dano) - C.pvMax), C.pvMax)};
   for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); }
@@ -1457,19 +1570,10 @@ function flat() {
 }
 function upd() {
   C = calc(S); const m = flat();
-  document.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k; if (k in m) el.textContent = m[k]; });
+  document.querySelectorAll('[data-k]:not([data-act]):not([data-wz])').forEach(el => { const k = el.dataset.k; if (k in m) el.textContent = m[k]; });
   document.querySelectorAll('[data-w]').forEach(el => { const k = el.dataset.w; if (k in m) el.style.width = m[k]; });
+  avisaPend();
   const nb = $('#negBox'); if (nb) nb.classList.toggle('hidden', !(num(S.pv.dano) > C.pvMax));
-}
-
-/* ---------- lembrete do nível ---------- */
-function lembrete() {
-  const chip = (cls, html) => `<div class="lchip ${cls}">${html}</div>`;
-  const L = C.lembretes.map(l => chip(l.st, `<span>${esc(l.nome)} ${pg(l.p)}</span><b>${l.tem} / ${l.dev}</b><small>${l.st === 'over' ? 'passou do que o nível dá' : l.st === 'falta' ? `falta${l.dev - l.tem > 1 ? 'm' : ''} ${l.dev - l.tem}` : 'tudo certo'} · ${esc(l.dica)}</small>`)).join('');
-  return `<section class="p c12 lemb" aria-label="Lembrete do nível"><div class="lrow">
-    ${chip('', `<span>Nível · ${esc(C.estagio)}</span><b>${cv('N', C.N)}</b><small>${cv('xpInfo', xpInfo())}</small>`)}
-    ${chip('', `<span>Proficiência ${pg(13)}</span><b>${cv('prof', sg(C.prof))}</b><small>grau de Técnica até ${grauMax(Math.min(20, C.N))}º</small>`)}
-    ${L}</div>${C.avisos.length ? `<div class="list" style="margin-top:8px">${C.avisos.map(a => `<p class="warn">${esc(a)}</p>`).join('')}</div>` : ''}</section>`;
 }
 
 /* ---------- aba Ficha ---------- */
@@ -1487,11 +1591,13 @@ function vFicha() {
   const especies = DATA.especies.map(e => e.nome);
   const profs = [['', '— escolha —'], ...DATA.profissoes.map(p => p.nome)];
   return `<div class="grid">${lembrete()}
-  <section class="p c8"><h2>Personagem</h2>
+  <section class="p c8" id="sec-pers"><h2>Personagem</h2>
     <div class="row"><label style="flex:2 1 200px">Nome${inp('nome', 'text', 'data-r="names"')}</label><label>Alcunha${inp('alcunha')}</label><label>Jogador${inp('jogador')}</label></div>
     <div class="row" style="margin-top:8px">
       <label>Espécie ${pg(esp.p)}${sel('especie', especies, 'data-r')}</label>
       ${S.especie === 'Mestiços' ? `<label>1ª espécie${sel('especie2', [['', '—'], ...especies.filter(x => x !== 'Mestiços')], 'data-r')}</label><label>2ª espécie${sel('especie2b', [['', '—'], ...especies.filter(x => x !== 'Mestiços')], 'data-r')}</label>` : ''}
+      ${VAR_ESP[S.especie] ? `<label>Variante${sel('varEsp', [['', '— escolha —'], ...Object.keys(VAR_ESP[S.especie])], 'data-r')}</label>` : ''}
+      ${S.especie === 'Humanos' ? `<label>Falha de caráter ${pg(22)}${sel('falha', [['', '— escolha —'], ...FALHAS_HUMANAS], 'data-r')}</label>` : ''}
       <label>Variação rara ${pg(32)}${sel('variante', [['', 'Nenhuma'], ...DATA.variacoesRaras.map(v => v.nome)])}</label>
       <label style="flex:0 1 120px">Tamanho${sel('tamanho', TAMANHOS, 'data-r')}</label>
       <label style="flex:0 1 170px">Experiência (XP)${inp('xp', 'text', 'inputmode="numeric" autocomplete="off"')}<small class="note" style="display:block;margin-top:2px">${cv('xpInfo', xpInfo())}</small></label></div>
@@ -1504,7 +1610,7 @@ function vFicha() {
     <div class="row" style="margin-top:8px">
       <label>Antecedente ${pg(170)}${sel('antecedente', [['', '— escolha —'], ...DATA.antecedentes.map(a => a.nome)])}</label>
       <label>Tripulação${inp('tripulacao')}</label><label>Função a bordo${inp('funcao')}</label></div>
-    <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Sonho${inp('sonho')}</label><label>Código de honra${inp('codigo')}</label></div>
+    <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Sonho${inp('sonho')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', '— escolha —'], ...CAMINHOS])}</label><label>Código de honra${inp('codigo')}</label></div>
   </section>
   <section class="p c4"><h2>Cartaz</h2>
     <div class="frame"><span class="tsuba a"></span><div class="wanted">PROCURADO</div>
@@ -1542,12 +1648,12 @@ function vFicha() {
     <div class="cgrid">${DATA.condicoes.map(c => { const on = S.conds.includes(c.nome); return `<label class="tog chk ${on ? 'on' : ''}" title="${esc(c.texto)}"><input type="checkbox" data-act="cond" data-n="${esc(c.nome)}" ${on ? 'checked' : ''}> ${esc(c.nome)}</label>`; }).join('')}</div>
     ${S.conds.length ? `<div class="list" style="margin-top:8px">${DATA.condicoes.filter(c => S.conds.includes(c.nome)).map(c => `<p class="note"><b>${esc(c.nome)}</b> ${pg(c.p)}: ${esc(c.texto)}</p>`).join('')}</div>` : ''}</section>
 
-  <section class="p c12"><h2>Atributos ${pg(11)} <small>valor = base + bônus (espécie, AVA, itens)</small></h2>
+  <section class="p c12" id="sec-atr"><h2>Atributos ${pg(11)} <small>valor = base + bônus (espécie, AVA, itens)</small></h2>
     <div class="attrs">${ATR.map(a => `<div class="attr"><b>${ATRN[a]}</b><div class="mod">${cv('m' + a, sg(C.A[a].m))}</div><div class="val">valor ${cv('v' + a, C.A[a].v)}</div>
       <div class="ins"><label>Base${inp('atr.' + a + '.base', 'number')}</label><label>Bônus${inp('atr.' + a + '.bonus', 'number')}</label></div></div>`).join('')}</div>
-    <p class="note">${esc((esp.campos || {})['Ajuste de Atributo'] || '')} <span class="row" style="display:inline-flex;gap:6px;align-items:center">AVA aplicados ${inp('avaFeitos', 'number', 'min="0" data-r style="width:64px" aria-label="AVA aplicados"')}</span></p></section>
+    <p class="note">${esc((esp.campos || {})['Ajuste de Atributo'] || '')} ${S.wz && !S.wz.velha ? `<button class="sm ghost" data-act="pendIr" data-k="bonus">Escolher de onde vêm os bônus (espécie, antecedente, AVA)</button>` : `<span class="row" style="display:inline-flex;gap:6px;align-items:center">AVA aplicados ${inp('avaFeitos', 'number', 'min="0" data-r style="width:64px" aria-label="AVA aplicados"')}</span>`}</p></section>
 
-  <section class="p c7"><h2>Perícias ${pg(260)} <small>P proficiente · E expertise (dobra) · passiva = 10 + total</small></h2>
+  <section class="p c7" id="sec-per"><h2>Perícias ${pg(260)} <small>P proficiente · E expertise (dobra) · passiva = 10 + total</small></h2>
     <div class="scroll"><table><thead><tr><th>Perícia</th><th>Atr.</th><th>P</th><th>E</th><th class="n">Outros</th><th class="n">Total</th><th class="n">Pas.</th></tr></thead><tbody>
     ${PERICIAS.map(([n, a]) => `<tr title="${esc(partsTxt(C.per[n].parts))}"><td>${esc(n)}</td><td>${sel('per.' + n + '.a', [['', a], ...ATR.filter(x => x !== a)], 'aria-label="Atributo de ' + esc(n) + '" style="padding:2px;width:auto" data-r')}</td>
       <td>${inp('per.' + n + '.p', 'checkbox', 'aria-label="Proficiente em ' + esc(n) + '"')}</td><td>${inp('per.' + n + '.e', 'checkbox', 'aria-label="Expertise em ' + esc(n) + '"')}</td>
@@ -1576,7 +1682,7 @@ function vFicha() {
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
 
-  <section class="p c12"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
+  <section class="p c12" id="sec-hb"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
     <div class="row"><label>Inata do Estilo${sel('hbInata', [['', '— escolha —'], ...(e1.hbInata || [])], 'data-r')}</label>
       ${[0, 1, 2].map(i => `<label>${i + 1}º nível${sel('hbs.' + i, [['', '— escolha —'], ...DATA.habilidadesBasicas.map(h => h.nome)], 'data-r' + (C.N < i + 1 ? ' disabled' : ''))}</label>`).join('')}</div>
     ${temHB(S, 'Quebrador de Regras') ? `<p class="note" style="margin-top:6px">Quebrador de Regras: <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Vitalidade Exuberante" ${(S.quebrador || []).includes('Vitalidade Exuberante') ? 'checked' : ''}> Vitalidade Exuberante (dado de vida sobe um passo)</label></p>` : ''}
@@ -1730,6 +1836,8 @@ function custoTec(t) {
   return {total, bruto, red, dados, ef, forma, investido, max, av, dano: dados ? dados + 'd' + dado : ''};
 }
 function novaTec(origem, tipo) { return {id: uid(), n: '', origem, tipo, grau: 1, desperta: false, alvo: 'unico', dados: tipo === 'auxiliar' ? 0 : 2, tipoDano: '', efeitos: [], forma: '', extra: 0, alc: '', dur: 'Instantâneo', req: tipo === 'auxiliar' ? 'Ação Bônus' : 'Ação Poderosa', desc: '', ac: false}; }
+// cópia de uma Técnica do livro para a ficha
+const tecDoLivro = (x, estilo) => ({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.tipo, estilo, p: x.p});
 let openT = '';
 function tecCard(t, i, base) {
   const P = base + '.' + i;
@@ -2100,6 +2208,141 @@ async function cartazBaixar() { const b = await cartazBlob(); const a = document
 async function cartazCopiar() { try { const b = await cartazBlob(); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('Cartaz copiado: cole com Ctrl+V.'); } catch (e) { toast('O navegador não deixou copiar: use Baixar PNG.'); } }
 async function cartazFundo(file) { try { S.cartaz.fundo = await comprimeImg(file, 1000); queueSave(); keepScroll(render); toast('Fundo do cartaz trocado.'); } catch (e) { toast(e.message); } }
 async function cartazRetrato(file) { try { S.imagem = await comprimeImg(file, 900); queueSave(); keepScroll(render); toast('Retrato trocado.'); } catch (e) { toast(e.message); } }
+/* ================= DADOS DO GUIA DE CRIAÇÃO =================
+   Tirados do Livro do Jogador 2.1, com a página. Só o que o data.js não traz em forma de lista. */
+// variantes que o livro manda escolher, com o que muda nos números (Celestiais p18, Humanos p22–24, Minks p28, Povo do Mar p30)
+const VAR_ESP = {
+  Celestiais: {Birkans: {per: {Atuação: 5}}, Shandians: {per: {Atletismo: 5}}, Skypeans: {per: {Persuasão: 5}}},
+  Humanos: {'Humanos Comuns': {exp: 1}, Humanozarrões: {tam: 'Grande', salv: {FOR: 2}}, 'Tribo Braços Longos': {per: {Prestidigitação: 2}}, 'Tribo Kujas': {}, 'Tribo Pernas Longas': {desl: 12}, 'Tribo Pescoço de Cobra': {}, 'Tribo dos 3 Olhos': {escolhe: ['Haki', 'Sobrenatural', 'Sorte']}},
+  Minks: {Ágeis: {desl: 12}, Meãos: {desl: 18}, Robustos: {desl: 12}},
+  'Povo do Mar': {'Homem-Peixe': {}, Sireno: {nado: 18}}
+};
+// Aspectos Humanos (p22): uma falha de caráter; ou a regra opcional
+const FALHAS_HUMANAS = [['Ganância', 'Ganância'], ['Gula', 'Gula'], ['Inveja', 'Inveja'], ['Ira', 'Ira'], ['Luxúria', 'Luxúria'], ['Preguiça', 'Preguiça'], ['Orgulho', 'Orgulho'], ['opcional', 'Nenhuma (regra opcional: só 1 perícia da espécie)']];
+const CAMINHOS = ['Companheirismo', 'Força', 'Enganação'].flatMap(f => ['Conhecimento', 'Liberdade', 'Poder'].map(t => `${t} ${f === 'Companheirismo' ? 'pelo' : 'pela'} ${f}`)); // p161
+const SEM_RARAS = ['Haki', 'Sobrenatural', 'Sorte'];
+// equipamento inicial de cada Estilo: opções de armas + dados de Bellys (× 1000)
+const MUN = ['Munição Esférica', 80], MARCIAL = {cat: 'Marciais', n: 1};
+const EQ_ESTILO = {
+  Atirador: {op: [[['Pistola', 2], MUN], [['Mosquete', 1], MUN]], d: [5, 10]},
+  Aventureiro: {op: [[['Pistola', 1], MUN, ['Chicote', 1], ['Adaga/Kunai', 1]]], d: [10, 10]},
+  Brutamontes: {op: [[['Kanabo/Tacape', 1]]], d: [6, 10]},
+  'Carateca Homem-Peixe': {op: [MARCIAL, 40000], d: [15, 10]},
+  Ciborgue: {op: [[['Combustível de Motor', 20]]], d: [10, 10]},
+  Espadachim: {op: [[['Sabre', 2]], [['Katana', 2]]], d: [5, 10]},
+  Guerrilheiro: {op: [[['Pistola', 2], MUN], [['Mosquete', 1], MUN], {cat: 'Cortantes', n: 2}], d: [5, 10]},
+  Lutador: {op: [MARCIAL, 40000], d: [15, 10]},
+  Ninja: {op: [[['Katana', 1], ['Adaga/Kunai', 5], ['Shuriken', 30]]], d: [6, 10]},
+  'Okama Kenpo': {op: [MARCIAL, 40000], d: [15, 10]},
+  Rokushiki: {op: [MARCIAL, 40000], d: [15, 10]},
+  Samurai: {op: [[['Katana', 2]]], d: [7, 10]}
+};
+// arma favorita (p37): nomes do livro ou {cat}; "Corporal" = os próprios golpes
+const FAVORITA = {
+  Atirador: ['Pistola', 'Mosquete'], Aventureiro: ['Chicote', 'Pistola'],
+  Brutamontes: ['Kanabo/Tacape', 'Machado Grande', 'Martelo de Guerra', 'Espada Montante', 'Corporal'],
+  'Carateca Homem-Peixe': ['Tridente', 'Corporal'], Ciborgue: ['Canhão/Bazuca', 'Escopeta', 'Metralhadora'],
+  Espadachim: [{cat: 'Cortantes'}], Guerrilheiro: [{cat: '*'}, 'Corporal'], Lutador: [{cat: 'Marciais'}, 'Corporal'],
+  Ninja: ['Katana', 'Adaga/Kunai', 'Shuriken', 'Foice', 'Arco/Estilingue'], 'Okama Kenpo': [{cat: 'Marciais'}, 'Corporal'],
+  Rokushiki: ['Adaga/Kunai', 'Katana', 'Bastão', 'Corporal'],
+  Samurai: ['Arco/Estilingue', 'Daito Katana', 'Foice', 'Kanabo/Tacape', 'Katana', 'Lança', 'Nodachi', 'Pistola', 'Shikomizue']
+};
+const favoritasDe = est => (FAVORITA[est] || []).flatMap(x => typeof x === 'string' ? [x] : DATA.armas.filter(a => a.cat !== 'Munição' && (x.cat === '*' || a.cat === x.cat)).map(a => a.nome));
+// benefícios de 1º nível de cada profissão (p133–134): 2 perícias da lista + ferramentas
+const PROF1 = {
+  Adestrador: ['Acrobacia, Atuação, Intuição, Percepção, Persuasão, Sobrevivência', '1 Mochila Pequena; 30 Ração para Animais; 1 Livros de veterinária, nutrição e treinamento animal; 1 Chicote; 1 Apito; 1 Kit Médico; 3 Kit de Primeiros Socorros'],
+  Arqueólogo: ['História, Intuição, Investigação, Percepção, Persuasão, Sobrevivência', '1 Mochila Pequena; 1 Lanterna; 1 Corda; 1 Tenda; 1 Livros de história, geografia e culturas antigas; 1 Chicote; 1 Porta-mapas; 1 Caderno e caneta; 1 Kit de Escalada'],
+  Botânico: ['História, Intuição, Investigação, Natureza, Percepção, Sobrevivência', '1 Mochila Pequena; 1 Lupa de análise; 1 Ferramentas de coleta de plantas; 1 Livros de botânica e ecossistemas; 5 Frasco de armazenamento; 1 Estilete de poda'],
+  'Caçador de Recompensas': ['Furtividade, Intimidação, Investigação, Percepção, Persuasão, Sobrevivência', '1 Mochila Pequena; 1 Livros de comportamento e temas diversos; 3 Kit de Primeiros Socorros; 2 Corda; 2 Algemas; 1 Bússola ou Log Pose (à sua escolha)'],
+  Carpinteiro: ['Acrobacia, Atletismo, História, Investigação, Persuasão, Prestidigitação', '1 Mochila Pequena; 1 Livros de marcenaria; 10 Planta de construção; 1 Serrote; 1 Martelo; 1 Kit de Construção'],
+  Cientista: ['Investigação, Intuição, Medicina, Percepção, Prestidigitação, Natureza', '1 Mochila Pequena; 1 Kit Médico; 1 Kit de Pesquisa; 1 Kit de Primeiros Socorros; 1 Kit de Chaves; 1 Kit de Construção; 1 Livros científicos diversos; 1 Mini computador'],
+  Contrabandista: ['Enganação, Furtividade, Intimidação, Intuição, Persuasão, Provocação', '1 Mochila Pequena; 1 Capa ou casaco com bolsos falsos; 1 Kit de Falsificação; 1 Registro codificado de contatos; 1 Mapa de rotas clandestinas'],
+  Cozinheiro: ['Atuação, Intuição, Persuasão, Prestidigitação, Provocação, Sobrevivência', '1 Mochila Pequena; 1 Livros gastronômicos, receitas e nutrição; 1 Kit de Cozinha; 3 Kit de Temperos; 1 Roupa de Gala'],
+  Engenheiro: ['História, Intuição, Investigação, Percepção, Prestidigitação, Sobrevivência', '1 Mochila Pequena; 1 Livros de engenharia mecânica, física e computação; 1 Martelo; 1 Kit de Chaves; 1 Kit de Construção; 1 Mini computador'],
+  Espião: ['Enganação, Furtividade, Intuição, Investigação, Percepção, Prestidigitação', '1 Mochila Pequena; 1 Óculos com lente ampliadora; 1 Aparelho de escuta; 1 Caderno criptografado; 1 Kit de Disfarce; 1 Kit para Abrir Cadeado; 1 Kit de Falsificação; 1 Mini câmera'],
+  Farmacêutico: ['História, Intuição, Investigação, Medicina, Natureza, Percepção', '1 Mochila Pequena; 1 Kit Médico; 1 Kit de Pesquisa; 1 Kit de Primeiros Socorros; 1 Kit de Herbalismo; 1 Kit de Venenos; 1 Livros de farmácia e biologia química; 1 Conjunto de reagentes básicos'],
+  Ferreiro: ['Atletismo, História, Intuição, Investigação, Percepção, Prestidigitação', '1 Mochila Pequena; 1 Livros de metalurgia e armas; 1 Martelo de forja pequeno; 1 Ferramentas de metal; 1 Pedra de amolar; 1 Bigorna pequena; 1 Molde simples'],
+  Informante: ['Enganação, Furtividade, Investigação, Intuição, Percepção, Persuasão', '1 Mochila Pequena; 1 Caderno codificado; 1 Mapa da cidade ou região de operação; 1 Ferramentas de comunicação discreta (sinalizadores, apitos, espelhos)'],
+  Inventor: ['História, Investigação, Intuição, Natureza, Prestidigitação, Percepção', '1 Mochila Pequena; 1 Kit de Chaves; 1 Kit de Construção; 1 Livros de engenharia criativa; 1 Caixa com peças diversas'],
+  Jornalista: ['Enganação, História, Investigação, Intuição, Percepção, Persuasão', '1 Mochila Pequena; 1 Caderno de anotações; 1 Máquina fotográfica portátil; 1 Gravador de voz; 1 Livro de técnicas de entrevista'],
+  Médico: ['Intuição, Investigação, Medicina, Percepção, Prestidigitação, Sobrevivência', '1 Mochila Pequena; 1 Livros de anatomia, medicina e bioquímica; 1 Kit Médico; 3 Kit de Primeiros Socorros'],
+  Músico: ['Atuação, Enganação, Furtividade, Intimidação, Persuasão, Prestidigitação, Provocação', '1 Mochila Pequena; 1 Livros de canto, instrumentos e partituras; 1 Instrumento Musical'],
+  Navegador: ['Enganação, Intuição, Investigação, Percepção, Persuasão, Sobrevivência', '1 Mochila Pequena; 1 Livros de astronomia, geografia e navegação; 1 Bússola, Log Pose ou Log Pose de 3 agulhas (à sua escolha); 1 Compasso; 1 Balestilha; 1 Astrolábio'],
+  Psiquiatra: ['Intuição, Investigação, Medicina, Percepção, Persuasão, Provocação', '1 Mochila Pequena; 1 Livros de psicologia, psiquiatria e comportamento humano; 1 Caderno para anotações clínicas; 1 Kit Médico'],
+  Timoneiro: ['Atletismo, Atuação, Intuição, Percepção, Persuasão, Prestidigitação', '1 Mochila Pequena; 1 Livros de navegação e comportamento humano; 1 Bússola, Log Pose ou Log Pose de 3 agulhas (à sua escolha); 10 Corda; 1 Tambor']
+};
+const perDaProf = n => PROF1[n] ? PROF1[n][0].split(', ') : [];
+const itensDaProf = n => PROF1[n] ? PROF1[n][1].split('; ').map(t => { const m = t.match(/^(\d+) (.*)$/); return [m[2], +m[1]]; }) : [];
+const varDe = s => (VAR_ESP[s.especie] || {})[s.varEsp] || null;
+// trecho do livro que descreve a variante escolhida
+function textoVariante(esp, v) {
+  const t = (ESPC[esp] || {}).texto || '', i = t.indexOf('▸ ' + v + ':'); if (i < 0) return '';
+  const resto = t.slice(i + v.length + 3), f = resto.search(/\n▸ /); return (f < 0 ? resto : resto.slice(0, f)).trim();
+}
+
+/* ---------- perícias: de onde vem cada proficiência ---------- */
+const TODAS_PER = () => PERICIAS.map(p => p[0]);
+// "Escolha 2 entre A, B e C" → {n, de}; "Escolha 3 perícias quaisquer" → todas
+function leEscolha(t) {
+  const n = (String(t || '').match(/Escolha (\d+|uma)/) || [])[1]; if (!n) return null;
+  const de = /quaisquer/.test(t) ? TODAS_PER() : TODAS_PER().filter(p => new RegExp('(^|[^\\wÀ-ÿ])' + p + '($|[^\\wÀ-ÿ])').test(t));
+  return {n: n === 'uma' ? 1 : +n, de};
+}
+function fontesPericia(s) {
+  const L = [], w = s.wz && !s.wz.velha ? s.wz : null, add = (l, n, de, p) => { if (n && de.length) L.push({l, n, de, p}); };
+  const e = EST[s.classes[0].est], comuns = TODAS_PER().filter(p => !SEM_RARAS.includes(p));
+  if (e && (!w || w.est)) { const x = leEscolha(e.pericias); if (x) add('Estilo: ' + e.nome, x.n, x.de, e.p); }
+  const pf = (s.profissoes[0] || {}).n;
+  if (s.semProf) add('Sem profissão (Foco)', 2, comuns, 134); else if (PROF1[pf]) add('Profissão: ' + pf, 2, perDaProf(pf), 133);
+  const a = DATA.antecedentes.find(x => x.nome === s.antecedente), xa = a && leEscolha((a.texto.match(/Perícia: [^\n]*/) || [])[0]);
+  if (xa) add('Antecedente: ' + a.nome, xa.n, xa.de, a.p);
+  if (!w || w.esp) {
+    if (s.especie === 'Humanos') add('Espécie: Adaptação', s.falha === 'opcional' ? 1 : 3, comuns, 22);
+    if (s.especie === 'Celestiais') add('Espécie: Herança Cultural', 2 - ((s.habs || []).some(h => h.n === 'Haki da Observação Inato') ? 1 : 0), TODAS_PER().filter(p => p !== 'Sobrenatural' && p !== 'Sorte'), 18);
+    const v = varDe(s); if (v && v.escolhe) add('Variante: ' + s.varEsp, 1, v.escolhe, 24);
+  }
+  return L;
+}
+// encaixa cada perícia marcada numa fonte que a permite (a fonte mais restrita primeiro); o que sobra fica em "fora"
+function encaixaPericias(s) {
+  const F = fontesPericia(s), tem = TODAS_PER().filter(p => { const x = (s.per || {})[p]; return x && (x.p || x.e); });
+  const vagas = F.flatMap((f, i) => Array.from({length: f.n}, () => ({i, per: ''}))).sort((a, b) => F[a.i].de.length - F[b.i].de.length);
+  const tenta = (p, visto) => { for (const v of vagas) { if (visto.has(v) || !F[v.i].de.includes(p)) continue; visto.add(v); if (!v.per || tenta(v.per, visto)) { v.per = p; return true; } } return false; };
+  const fora = tem.filter(p => !tenta(p, new Set()));
+  const fontes = F.map((f, i) => ({...f, tem: vagas.filter(v => v.i === i && v.per).map(v => v.per)}));
+  return {fontes, fora, tem: vagas.filter(v => v.per).length, dev: vagas.length};
+}
+
+/* ---------- bônus de atributo: cada fonte guarda o que foi escolhido em S.wz.ob ---------- */
+const avaDevidos = s => s.classes.reduce((a, c) => a + [4, 8, 12, 16, 20].filter(l => num(c.nivel) >= l).length, 0);
+// n = quantas escolhas, v = quanto cada uma soma (duas escolhas no mesmo atributo = +2)
+function fontesBonus(s) {
+  const ob = (s.wz || {}).ob || {}, L = [];
+  if (!s.wz || s.wz.velha) return L;
+  if (s.wz.esp) L.push({k: 'esp', l: 'Espécie', n: 2, v: 1, p: (ESPC[s.especie] || {}).p, d: '+1 em dois atributos, ou os dois pontos no mesmo'});
+  const a = DATA.antecedentes.find(x => x.nome === s.antecedente), rec = a && (a.texto.match(/Recomendado: ([^\n.]*)/) || [])[1];
+  L.push({k: 'ant', l: 'Antecedente', n: 1, v: 2, p: 170, d: '+2 em um atributo à sua escolha' + (rec ? ` (o livro recomenda ${rec})` : '')});
+  if (temHB(s, 'Aprimoramento de Atributo')) L.push({k: 'hb', l: 'Aprimoramento de Atributo', n: 2, v: 1, p: 38, d: 'Habilidade Básica: +1 em dois atributos, ou +2 em um'});
+  const nAva = Math.max(avaDevidos(s), ...Object.keys(ob).filter(k => /^ava\d+$/.test(k) && (ob[k] || []).some(Boolean)).map(k => +k.slice(3)), 0);
+  for (let i = 1; i <= nAva; i++) L.push({k: 'ava' + i, l: `AVA ${i}º`, n: 2, v: 1, p: (EST[s.classes[0].est] || {}).p, d: 'Aumento no Valor de Atributo: +1 em dois, ou +2 em um'});
+  return L.map(f => ({...f, esc: Array.from({length: f.n}, (_, i) => (ob[f.k] || [])[i] || '')}));
+}
+
+/* ---------- singularidades e defeitos (regra opcional, p161) ---------- */
+function individualidades(s) {
+  const E = {Suaves: 1, Médias: 3, Médios: 3, Fortes: 4}, r = {esp: 0, lim: s.variante === 'Clone' ? 8 : 5, espD: 0, falta: 0, nSing: 0, sing: [0, 0, 0], def: [0, 0, 0]};
+  const nv = x => /Suaves/.test(x) ? 0 : /Médi/.test(x) ? 1 : 2;
+  for (const h of s.habs || []) {
+    const m = String(h.cat || '').match(/^(Singularidades|Defeitos) (Suaves|Médias|Médios|Fortes)$/); if (!m) continue;
+    if (m[1] === 'Defeitos') { r.def[nv(m[2])]++; r.espD += E[m[2]]; } else { r.sing[nv(m[2])]++; r.esp += E[m[2]]; r.nSing++; }
+  }
+  const f = r.sing.map((n, i) => Math.max(0, n - r.def[i]));
+  // Clone (p32) deixa de escolher 1 Defeito Médio ou até 3 Suaves
+  if (s.variante === 'Clone') { if (f[1]) f[1]--; else f[0] = Math.max(0, f[0] - 3); }
+  // "Defeitos variáveis" (regra opcional): vale também se os espaços empatarem
+  r.falta = r.espD >= r.esp ? 0 : f[0] + f[1] + f[2];
+  return r;
+}
 /* ================= INÍCIO ================= */
 function vHome() {
   const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
@@ -2892,7 +3135,7 @@ main.addEventListener('input', e => {
   if (p === 'xp') { const d = t.value.replace(/\D/g, ''); v = d === '' ? '' : +d; }
   setP(S, p, v); queueSave();
   if (t.dataset.cz !== undefined) { pintaCartaz(); if (p === 'nome') refreshChars(); if (t.tagName === 'SELECT') return; return; }
-  if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '.'); } else upd(); return; }
+  if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '. ' + pendNivel()); } else upd(); return; }
   if (t.dataset.rn !== undefined) { const d = t.closest('details'); const b = d && d.querySelector('.ht b'); if (b) b.textContent = v || 'Sem nome'; }
   if (t.dataset.r === 'names') { refreshChars(); const pb = document.querySelector('.plate b'); if (pb) pb.textContent = S.nome || 'Sem nome'; upd(); return; }
   if (t.dataset.r !== undefined && (t.tagName === 'SELECT' || t.type === 'checkbox')) { keepScroll(render); return; }
@@ -2944,7 +3187,7 @@ main.addEventListener('click', async e => {
   if (a === 'temaUsar') { aplicaTema(b.dataset.id); render(); return; }
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
   if (a === 'hImp') { $('#bIO').click(); return; }
-  if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hNova') { await wzComeca(); return; }
   if (a === 'hGuia') { location.hash = '#guia'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
@@ -3000,7 +3243,7 @@ main.addEventListener('click', async e => {
     gTag() { GF.q = b.dataset.q; gLim = 40; }, gMais() { gLim += 40; },
     novaTec() { const t = novaTec(b.dataset.o, b.dataset.t); (b.dataset.o === 'akuma' ? S.akuma.tecnicas : S.tecnicas).push(t); openT = t.id; },
     pegaTec() { const e2 = EST[b.dataset.e]; const x = e2 && e2.tecnicas.find(y => y.nome === b.dataset.n); if (!x) return; if (S.tecnicas.some(t => t.n === x.nome)) { toast('Você já tem ' + x.nome + '.'); return; }
-      S.tecnicas.push({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.tipo, estilo: e2.nome, p: x.p}); toast(x.nome + ' entrou nas suas Técnicas.'); },
+      S.tecnicas.push(tecDoLivro(x, e2.nome)); toast(x.nome + ' entrou nas suas Técnicas.'); },
     rmEf() { const T = getP(S, b.dataset.b)[i]; T.efeitos.splice(j, 1); openT = T.id; },
     addMP() { S.akuma.mps.push({n: '', req: 'Ação Bônus', pts: 0, d: '', aberta: true}); }, rmMP() { S.akuma.mps.splice(i, 1); },
     addPoint() { S.akuma.points.push({n: 'Point', d: ''}); }, rmPoint() { S.akuma.points.splice(i, 1); },
@@ -3058,9 +3301,9 @@ document.addEventListener('paste', e => {
   e.preventDefault(); imgComp(it.getAsFile(), +z.dataset.pastei, z.dataset.k);
 });
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'), s = $('.wzs.on'); if (s) s.parentElement.parentElement.scrollLeft = s.offsetLeft - 40; if (t) t.focus({preventScroll: true}); } pendFoca(); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
-$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); await saveNow(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
+$('#bNew').addEventListener('click', wzComeca);
 $('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
@@ -3195,7 +3438,8 @@ $('#fXlsx').addEventListener('change', async e => {
     if (typeof DecompressionStream === 'undefined') throw new Error('este navegador não descompacta .xlsx; use Chrome, Edge, Firefox ou Safari atualizados');
     const W = await readXlsx(await f.arrayBuffer());
     const {s, log} = xlsxParaFicha(W, S);
-    xlsxUndo = JSON.parse(JSON.stringify(S)); s.updated = Date.now(); S = s; await saveNow(); render();
+    xlsxUndo = JSON.parse(JSON.stringify(S)); if (s.wz) { s.wz.velha = true; s.wz.fim = true; } // a planilha traz atributos já somados
+    s.updated = Date.now(); S = s; await saveNow(); render();
     msg.innerHTML = `Planilha importada na ficha aberta.${log.length ? ' Atenção: ' + esc(log.join('; ')) + '.' : ''} <button class="sm ghost" id="bUndoX">Desfazer</button>`;
     $('#bUndoX').onclick = async () => { if (!xlsxUndo) return; S = migrate(xlsxUndo); xlsxUndo = null; S.updated = Date.now(); await saveNow(); render(); msg.textContent = 'Importação desfeita.'; };
   } catch (er) { msg.textContent = 'Não consegui importar: ' + (er && er.message || er); }
@@ -3337,6 +3581,333 @@ document.addEventListener('click', async e => {
     toast(a === 'gerar' ? 'Código criado. Agora copie e cole no Owlbear.' : 'Código trocado. Os tokens ligados ao código antigo param de atualizar.');
   }
 });
+/* ================= CRIAÇÃO GUIADA (#criar?p=passo) =================
+   S.wz guarda só o que é da criação: met (método dos atributos), b (valores por método), ob (bônus por fonte),
+   esp/est (espécie e Estilo escolhidos), vis (passos já visitados), eq (equipamento recebido), fim.
+   Ficha de antes do guia entra com velha: true: o guia serve para preencher o que falta, sem recalcular bônus digitados. */
+const PASSOS = [['especie', 'Espécie'], ['estilo', 'Estilo'], ['profissao', 'Profissão'], ['historia', 'História'], ['atributos', 'Atributos'], ['pericias', 'Perícias'], ['tecnicas', 'Técnicas'], ['equipamento', 'Equipamento'], ['final', 'Final']];
+const FIXOS = [15, 14, 13, 12, 10, 8];
+const ATR_TX = {FOR: 'golpes, Atletismo, carga', DES: 'CR, iniciativa, armas à distância', CON: 'Pontos de Vida', SAB: 'Investigação, Medicina, treinamentos', VON: 'Percepção, Haki, Sorte', PRE: 'Persuasão, Intimidação, Enganação'};
+const ESP_TX = {Anões: 'Miúdos e quase impossíveis de achar.', Celestiais: 'Asas, dials e 2 perícias à escolha.', Gigantes: 'Força colossal e a maior vida base.', Humanos: 'Adaptáveis: 3 perícias à escolha e várias tribos.', Lunarianos: 'Chamas nas costas e a cabeça a prêmio.', Mestiços: 'Um benefício de cada uma das duas espécies.', Minks: 'Golpes elétricos e deslocamento alto.', 'Povo do Mar': 'Homens-peixe e sirenos, fortes e em casa na água.'};
+const EST_TX = {Atirador: 'Pistolas ou mosquete, sempre de longe.', Aventureiro: 'Chicote e pistola, com muitos recursos.', Brutamontes: 'Armas enormes e pancada pesada.', 'Carateca Homem-Peixe': 'Golpes que movem a água.', Ciborgue: 'O corpo é o arsenal.', Espadachim: 'Lâminas, cortes voadores e precisão.', Guerrilheiro: 'Domina armas e tática de grupo.', Lutador: 'Punhos, chutes e resistência.', Ninja: 'Furtividade e jutsus.', 'Okama Kenpo': 'Balé, presença e chutes.', Rokushiki: 'As seis habilidades do corpo treinado.', Samurai: 'Honra e katana.'};
+const wzPasso = () => { const p = (location.hash.split('?p=')[1] || '').split('&')[0]; return PASSOS.some(x => x[0] === p) ? p : 'especie'; };
+const wzSt = () => S.wz || (S.wz = {met: '', b: {}, ob: {}, esp: true, est: true, vis: {}, eq: {}, velha: true, fim: true});
+const wzAberta = () => !!S.wz && !S.wz.fim;
+function wzNova() { const b = blank(); b.nome = ''; b.wz = {met: 'fixo', b: {}, ob: {}, esp: false, est: false, vis: {}, eq: {}}; ATR.forEach((a, i) => { b.atr[a].base = FIXOS[i]; }); return b; }
+async function wzComeca() {
+  await saveNow(); S = wzNova(); wzQ = ''; await saveNow(); refreshChars();
+  if (location.hash === '#criar') { render(); scrollTo(0, 0); } else location.hash = '#criar';
+}
+// um passo está pronto quando foi visto e não tem pendência; "Ignorar" também vale
+function wzOk(p) {
+  const w = wzSt(); if (p === 'final') return !!w.fim && !w.velha;
+  return (w.velha || !!w.vis[p]) && !C.pend.some(x => x.passo === p);
+}
+
+/* ---------- atributos ---------- */
+const wzBase = () => Object.fromEntries(ATR.map(a => [a, num(S.atr[a].base)]));
+const d6 = () => dado(6);
+function dado(n) { const x = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(x); while (x[0] >= lim); return x[0] % n + 1; }
+const wzRola = () => Object.fromEntries(ATR.map(a => { const d = [d6(), d6(), d6(), d6()].sort((x, y) => x - y); return [a, d[1] + d[2] + d[3]]; }));
+function wzMet(m) {
+  const w = wzSt(); if (m === w.met) return;
+  w.b[w.met] = wzBase();
+  const b = w.b[m] || (m === 'fixo' ? Object.fromEntries(ATR.map((a, i) => [a, FIXOS[i]])) : m === 'rola' ? wzRola() : wzBase());
+  w.met = m; ATR.forEach(a => { S.atr[a].base = b[a]; });
+}
+// + e − trocam de lugar com o valor vizinho
+function wzTroca(a, d) {
+  const v = num(S.atr[a].base), o = ATR.filter(k => k !== a && (d > 0 ? num(S.atr[k].base) > v : num(S.atr[k].base) < v)).sort((x, y) => d * (S.atr[x].base - S.atr[y].base))[0];
+  return o || null;
+}
+// sugestão ao escolher o Estilo, enquanto o passo não foi visto: o maior valor no atributo primário (p36), depois CON
+function wzSugere() {
+  const w = wzSt(); if (w.velha || w.vis.atributos || w.met !== 'fixo') return;
+  const o = [S.classes[0].prim, 'CON', ...ATR].filter((a, i, L) => L.indexOf(a) === i); o.forEach((a, i) => { S.atr[a].base = FIXOS[i]; });
+}
+function bonusPoe(k, i, a) {
+  const f = fontesBonus(S).find(x => x.k === k); if (!f) return; const w = wzSt(), antes = f.esc.slice(), cheio = L => L.filter(Boolean).length === f.n;
+  if (antes[i]) S.atr[antes[i]].bonus = num(S.atr[antes[i]].bonus) - f.v;
+  if (a) S.atr[a].bonus = num(S.atr[a].bonus) + f.v;
+  const novo = antes.slice(); novo[i] = a; w.ob[k] = novo;
+  if (/^ava/.test(k) && cheio(antes) !== cheio(novo)) S.avaFeitos = Math.max(0, num(S.avaFeitos) + (cheio(novo) ? 1 : -1));
+}
+// trocou a Habilidade Básica: o bônus que ela dava sai junto
+function wzSinc() {
+  const w = S.wz; if (!w || w.velha || !w.ob.hb || temHB(S, 'Aprimoramento de Atributo')) return;
+  w.ob.hb.forEach(a => { if (a) S.atr[a].bonus = num(S.atr[a].bonus) - 1; }); delete w.ob.hb; queueSave();
+}
+
+/* ---------- equipamento inicial ---------- */
+function eqLinha(nome, q, tag) {
+  const w = DATA.armas.find(a => a.nome === nome) || DATA.equipamentos.find(a => a.nome === nome);
+  S.inv.push({nome, qtd: q, peso: w && !/L$/.test(w.peso || '') ? pesoNum(w.peso) || '' : '', nota: 'inicial', wz: tag});
+  if (w && w.dano && w.cat !== 'Munição' && !S.armas.some(a => a.wz === tag && a.nome === nome)) S.armas.push({nome, bonus: sg(ataqueDe(w)), dano: w.dano, props: w.prop, wz: tag});
+}
+// proficiência + FOR, ou DES com Acuidade/à distância; a arma favorita pode usar o atributo primário (p37)
+function ataqueDe(w) {
+  const m = a => C.A[a].m, L = [/Acuidade|distância/i.test(w.prop + w.cat) || w.cat === 'Fogo' ? m('DES') : m('FOR')];
+  if (/Acuidade|Arremesso/i.test(w.prop)) L.push(m('FOR'));
+  if (S.armaFav === w.nome) L.push(m(C.prim));
+  return C.prof + Math.max(...L);
+}
+function eqDevolve(tag) {
+  const w = wzSt(); S.inv = S.inv.filter(x => x.wz !== tag); S.armas = S.armas.filter(x => x.wz !== tag);
+  if (tag === 'est' && w.eq.venda) { S.belly = Math.max(0, num(S.belly) - w.eq.venda); delete w.eq.venda; }
+  if (tag === 'bel') S.belly = Math.max(0, num(S.belly) - num(w.eq.bel));
+  delete w.eq[tag];
+}
+function eqPega() {
+  const w = wzSt(), E = EQ_ESTILO[S.classes[0].est], i = Math.min(num(w.eq.op), E.op.length - 1), o = E.op[i];
+  if (typeof o === 'number') { S.belly = num(S.belly) + o; w.eq.venda = o; }
+  else if (Array.isArray(o)) o.forEach(([n, q]) => eqLinha(n, q, 'est'));
+  else {
+    const L = Array.from({length: o.n}, (_, j) => (w.eq.arma || [])[j]); if (!L.every(Boolean)) { toast('Escolha a arma primeiro.'); return; }
+    [...new Set(L)].forEach(n => eqLinha(n, L.filter(x => x === n).length, 'est'));
+  }
+  w.eq.est = true;
+}
+function eqBelly(soma) { const w = wzSt(), v = soma * 1000; S.belly = num(S.belly) + v; w.eq.bel = v; toast(`+${fmtB(v)}`); }
+
+/* ---------- telas ---------- */
+const wzHead = (t, d, p) => `<div class="wzhead"><h2 id="wzT" tabindex="-1">${t}</h2><p>${d}${p ? ` <span class="pg">p${p}</span>` : ''}</p></div>`;
+const wzArte = (fn, n) => { const s = typeof fn === 'function' ? fn(n) : ''; return s ? `<span class="wzimg"><img src="${esc(s)}" alt="" loading="lazy"></span>` : ''; };
+const wzCard = (act, n, tx, on, img) => `<button class="wzcard ${on ? 'on' : ''}" data-act="${act}" data-k="${esc(n)}" aria-pressed="${!!on}">${img}<b>${esc(n)}</b><small>${esc(tx)}</small><span class="wztag">Escolhido</span></button>`;
+const wzFalta = p => { const L = C.pend.filter(x => x.passo === p); return L.length ? `<ul class="wzfalta" role="status">${L.map(x => `<li><span><b>${esc(x.nome)}</b>: ${x.k === 'base' ? 'confira e passe para o próximo passo' : faltaTx(x)}</span><small>${esc(x.dica)}</small></li>`).join('')}</ul>` : ''; };
+const wzMore = (t, c) => `<details class="regra"><summary>${t}</summary><p>${txt(c)}</p></details>`;
+let wzQ = '';
+const WZ = {
+  especie() {
+    const w = wzSt(), e = w.esp ? ESPC[S.especie] : null, V = e && VAR_ESP[S.especie], sub = DATA.especies.map(x => x.nome).filter(x => x !== 'Mestiços');
+    return `${wzHead('Quem é você?', 'Comece pelo nome e pela espécie. Dá para mudar tudo depois.', 10)}
+    <div class="wzconc"><label class="wzret"><input type="file" id="fImg" accept="image/*" class="hidden">${S.imagem ? `<img src="${esc(S.imagem)}" alt="Retrato do personagem">` : '<span>Toque para pôr o retrato</span>'}</label>
+      <div class="wzcampos"><label class="larga">Nome${inp('nome', 'text', 'data-r="names" autocomplete="off"')}</label><label>Alcunha${inp('alcunha')}</label><label>Jogador${inp('jogador')}</label>
+        <label>Nível em que a campanha começa<select data-wz="nivel">${Array.from({length: 20}, (_, i) => `<option ${C.N === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><label>Tripulação${inp('tripulacao')}</label></div></div>
+    <h3 class="wzh">Espécie</h3><div class="wzcards">${DATA.especies.map(x => wzCard('wzEsp', x.nome, ESP_TX[x.nome] || '', w.esp && S.especie === x.nome, wzArte(typeof arteEspecie === 'function' && arteEspecie, x.nome))).join('')}</div>
+    ${e ? `<div class="wzdet"><h3>${esc(e.nome)}</h3><p>PV base ${pvBaseEspecie(S).v} · deslocamento ${fmtM(C.desl)} · nado ${fmtM(C.nado)} ${pg(e.p)}</p>
+      <div class="row">${S.especie === 'Mestiços' ? ['especie2', 'especie2b'].map((k, i) => `<label>${i + 1}ª espécie${sel(k, [['', 'Escolha'], ...sub], 'data-r')}</label>`).join('') : ''}
+        ${V ? `<label>Variante${sel('varEsp', [['', 'Escolha'], ...Object.keys(V)], 'data-wz="var"')}</label>` : ''}
+        ${S.especie === 'Humanos' ? `<label>Falha de caráter${sel('falha', [['', 'Escolha'], ...FALHAS_HUMANAS], 'data-r')}</label>` : ''}
+        <label>Tamanho${sel('tamanho', TAMANHOS, 'data-r')}</label></div>
+      ${varDe(S) ? wzMore('O que é: ' + esc(S.varEsp), textoVariante(S.especie, S.varEsp)) : ''}${wzMore('Texto completo da espécie', e.texto)}</div>` : ''}`;
+  },
+  estilo() {
+    const w = wzSt(), e = w.est ? EST[S.classes[0].est] : null, pr = e ? atrsPrimarios(e.nome) : [];
+    return `${wzHead('Estilo de Combate', 'É a sua vocação: define o dado de vida, as Técnicas e as salvaguardas.', 34)}
+    <div class="wzcards">${DATA.estilos.map(x => wzCard('wzEst', x.nome, `${EST_TX[x.nome] || ''} d${x.dv}, ${x.primario.map(a => ATRN[a]).join(' ou ')}.`, w.est && S.classes[0].est === x.nome, wzArte(typeof arteEstilo === 'function' && arteEstilo, x.nome))).join('')}</div>
+    ${e ? `<div class="wzdet"><h3>${esc(e.nome)} ${pg(e.p)}</h3><p>Dado de vida d${e.dv}. Salvaguardas: ${e.salvaguardas.map(a => ATRN[a]).join(' e ')}. Perícias: ${esc(e.pericias)} Proficiência com: ${esc(e.equipProf)}</p>
+      <div class="row"><label>Atributo primário${sel('classes.0.prim', pr.map(a => [a, ATRN[a]]), 'data-wz="prim"' + (pr.length < 2 ? ' disabled' : ''))}</label>
+        <label>Arma favorita ${pg(37)}<select data-wz="fav"><option value="">Escolha</option>${favoritasDe(e.nome).map(n => `<option value="${esc(n)}" ${(n === 'Corporal' ? S.corporal : S.armaFav === n && !S.corporal) ? 'selected' : ''}>${n === 'Corporal' ? 'Corporal (os próprios golpes)' : esc(n)}</option>`).join('')}</select></label></div>
+      ${(e.caracteristicas || []).filter(c => c.nivel <= num(S.classes[0].nivel) && c.nome !== 'Técnicas').map(c => wzMore(`${esc(c.nome)} <small>nível ${c.nivel}</small>`, c.texto)).join('')}</div>
+      ${C.niveisSeg.length ? `<h3 class="wzh">Dados de vida dos níveis seguintes</h3><p>Do 2º ao ${C.N}º nível você rola o dado e soma a Constituição. ${pg(37)}</p>
+        <div class="row">${C.niveisSeg.map((x, i) => S.pvModo === 'media' ? '' : `<label style="flex:0 1 84px">${i + 2}º (d${x.d})${inp('pvRol.' + i, 'number', `min="1" max="${x.d}"`)}</label>`).join('')}</div>
+        <div class="row" style="margin-top:8px">${S.pvModo === 'media' ? '' : `<button class="sm pri" data-act="wzPv" ${C.semRol ? '' : 'disabled'}>Rolar os que faltam</button>`}<label style="flex:0 1 240px">Como contar${sel('pvModo', [['rolagem', 'Rolagem (o livro)'], ['media', 'Média (regra de mesa)']], 'data-r')}</label></div>` : ''}` : ''}`;
+  },
+  profissao() {
+    const n = (S.profissoes[0] || {}).n, x = DATA.profissoes.find(p => p.nome === n);
+    return `${wzHead('Profissão', 'O que você faz a bordo. Dá 2 perícias, ferramentas e características próprias.', 131)}
+    <div class="wzcards">${DATA.profissoes.map(p => wzCard('wzProf', p.nome, preview(p.texto), !S.semProf && n === p.nome, '')).join('')}
+      ${wzCard('wzProf', 'Sem profissão', 'Você não aprende nenhuma, mas ganha 2 perícias e ajuda os outros (p134).', S.semProf, '')}</div>
+    ${x && !S.semProf ? `<div class="wzdet"><h3>${esc(x.nome)} ${pg(x.p)}</h3><p>Perícias: 2 entre ${esc(perDaProf(x.nome).join(', '))}.</p>${wzMore('O que a profissão faz', x.texto)}</div>` : ''}`;
+  },
+  historia() {
+    const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small></div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
+    const op = (L, k) => `<select data-wz="indiv" aria-label="Adicionar ${k}"><option value="">Adicionar ${k}…</option>${[...new Set(L.map(x => x.cat))].map(c => `<optgroup label="${esc(c)}">${L.filter(x => x.cat === c && !S.habs.some(h => h.n === x.nome && h.cat === c)).map(x => `<option value="${esc((k === 'Singularidade' ? 'ori:' : 'oni:') + x.nome)}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    return `${wzHead('De onde você vem?', 'O antecedente vem antes dos atributos porque ele dá +2 em um deles.', 170)}
+    <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...DATA.antecedentes.map(x => x.nome)], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
+      ${a ? `<p>${esc((a.texto.match(/Perícia: [^\n]*/) || [''])[0])}</p>${wzMore('Texto do antecedente', a.texto)}` : ''}
+      <label style="margin-top:10px">Sonho ${pg(160)}${inp('sonho', 'text', 'placeholder="o que faz você ir para o mar"')}</label>
+      <label style="margin-top:10px">Código de honra (opcional)${inp('codigo')}</label></div>
+    <h3 class="wzh">Singularidades e defeitos <small>regra opcional</small></h3><p>Você tem ${I.lim} espaços: Suave ocupa 1, Média 3 e Forte 4. Cada Singularidade pede um Defeito do mesmo nível. ${pg(161)}</p>
+    <p role="status"><b>${I.esp} de ${I.lim}</b> espaços usados.</p>
+    <div class="row"><label>Singularidade${op(DATA.singularidades, 'Singularidade')}</label><label>Defeito${op(DATA.defeitos, 'Defeito')}</label></div>
+    <div class="wzlist" style="margin-top:10px">${lista(/^Singularidades/)}${lista(/^Defeitos/)}</div>
+    <h3 class="wzh">Aparência e jeito <small>opcional</small></h3><div class="wzdet" style="margin-top:0"><div class="row"><label>Idade${inp('reg.idade')}</label><label>Altura${inp('reg.altura')}</label><label>Peso${inp('reg.peso')}</label></div>
+      <div class="row" style="margin-top:8px"><label>Aparência${ta('reg.aparencia')}</label><label>Personalidade${ta('reg.personalidade')}</label></div><label style="margin-top:8px">História${ta('reg.historia')}</label></div>`;
+  },
+  atributos() {
+    const w = wzSt(), mao = w.velha || w.met === 'mao', B = fontesBonus(S);
+    return `${wzHead('Atributos', 'Distribua os seis valores. Seu atributo primário é ' + ATRN[S.classes[0].prim] + ': vale pôr o maior nele.', 11)}
+    ${w.velha ? '<p class="note">Esta ficha foi feita antes do guia: mexa direto na base e no bônus.</p>' : `<div class="wzseg" role="group" aria-label="Como gerar os valores">${[['fixo', 'Valores fixos'], ['rola', 'Rolar 4d6'], ['mao', 'Rolei na mesa']].map(([k, l]) => `<button class="${w.met === k ? 'on' : ''}" data-act="wzMet" data-k="${k}" aria-pressed="${w.met === k}">${l}</button>`).join('')}</div>`}
+    ${w.met === 'rola' && !w.velha ? '<p><button class="sm" data-act="wzRola">Rolar tudo de novo</button></p>' : ''}
+    <div class="wzatr"><div class="wzrows">${ATR.map(a => { const v = num(S.atr[a].base), b = num(S.atr[a].bonus), nm = `<div><b>${ATRN[a]}</b><small>${ATR_TX[a]}${b ? ` · base ${v} ${sg(b)}` : ''}</small></div>`;
+      return mao ? `<div class="wzrow mao">${nm}<label>Base${inp('atr.' + a + '.base', 'number', 'min="1" max="30" data-r')}</label>${w.velha ? `<label>Bônus${inp('atr.' + a + '.bonus', 'number', 'data-r')}</label>` : ''}<span class="v">${C.A[a].v}</span><span class="m">${sg(C.A[a].m)}</span></div>`
+        : `<div class="wzrow">${nm}<button data-act="wzAt" data-k="${a}" data-n="-1" ${wzTroca(a, -1) ? '' : 'disabled'} aria-label="Diminuir ${ATRN[a]}">−</button><span class="v">${C.A[a].v}</span><button data-act="wzAt" data-k="${a}" data-n="1" ${wzTroca(a, 1) ? '' : 'disabled'} aria-label="Aumentar ${ATRN[a]}">+</button><span class="m">${sg(C.A[a].m)}</span></div>`; }).join('')}</div>
+      <div class="wzroda" aria-hidden="true">${ATR.map((a, i) => `<div class="wzn" style="--i:${i}"><b>${C.A[a].v}</b><small>${ATRN[a]}</small></div>`).join('')}</div></div>
+    ${B.length ? `<h3 class="wzh">Bônus</h3><p>Cada fonte soma sozinha no atributo escolhido. Não digite de novo no campo Bônus da ficha.</p>
+      <div class="wzlist">${B.map(f => `<div class="wzit ${f.esc.every(Boolean) ? 'on' : ''}"><div><b>${esc(f.l)}</b> ${pg(f.p)}<br><small>${esc(f.d)}</small></div><div class="row">${f.esc.map((v, i) => `<label>+${f.v} em<select data-wz="ob" data-k="${f.k}" data-i="${i}"><option value="">Escolha</option>${ATR.map(a => `<option value="${a}" ${v === a ? 'selected' : ''}>${ATRN[a]}</option>`).join('')}</select></label>`).join('')}</div></div>`).join('')}</div>` : ''}`;
+  },
+  pericias() {
+    const P = C.perFontes, pode = new Set(P.fontes.flatMap(f => f.de)), e = (varDe(S) || {}).exp;
+    return `${wzHead('Perícias', 'Toque para ficar proficiente' + (e ? ', toque de novo para dobrar a proficiência' : '') + ' e mais uma vez para tirar.', 260)}
+    <div class="wzdet" style="margin:0 0 16px"><p role="status"><b>${P.tem} de ${P.dev}</b> escolhidas.</p>
+      ${P.fontes.length ? P.fontes.map(f => `<p><b>${esc(f.l)}</b> (${f.tem.length} de ${f.n}) ${pg(f.p)}: ${f.tem.length ? esc(f.tem.join(', ')) : f.de.length > 12 ? 'quase todas valem' : esc(f.de.join(', '))}${f.tem.length && f.tem.length < f.n && f.de.length <= 12 ? '. Ainda pode: ' + esc(f.de.filter(x => !f.tem.includes(x)).join(', ')) : ''}</p>`).join('') : '<p>Escolha antes o Estilo, a profissão e o antecedente: são eles que dão perícias.</p>'}
+      ${S.especie === 'Mestiços' ? '<p>Mestiço: se um dos benefícios escolhidos der perícias, marque também. Elas aparecem como “fora das suas opções”, e tudo bem.</p>' : ''}
+      ${P.fora.length ? `<p>Fora das suas opções ou a mais: ${esc(P.fora.join(', '))}. Deixe marcada só se vier de outro lugar (Singularidade, treinamento, Narrador).</p>` : ''}</div>
+    <div class="wzgrid">${PERICIAS.map(([n]) => { const x = S.per[n] || {}, q = x.e ? 'dobrada' : x.p ? 'proficiente' : 'sem proficiência', t = C.per[n];
+      return `<button class="wzp ${x.e ? 'm' : x.p ? 't' : ''}" data-act="wzPer" data-k="${n}" aria-label="${n}, ${q}, ${sg(t.t)}"><b>${n}</b><small>${ATRN[t.atr]}${pode.has(n) ? '' : ' · fora das opções'}</small><span class="v">${sg(t.t)}</span><i aria-hidden="true">${x.e ? '×2' : x.p ? '✓' : '+'}</i></button>`; }).join('')}</div>`;
+  },
+  tecnicas() {
+    const est = S.classes[0].est, e1 = EST[est] || {}, n = Math.min(3, C.N), q = wzQ.trim().toLowerCase(), tem = new Set(hbsDe(S));
+    const HBs = DATA.habilidadesBasicas.filter(h => !q || (h.nome + ' ' + h.texto).toLowerCase().includes(q)), nv = num(S.classes[0].nivel), T = (e1.tecnicas || []).filter(t => t.tipo === 'auxiliar' || t.grau <= grauMax(nv)), minhas = new Set(S.tecnicas.map(t => t.n));
+    const L = C.lembretes.find(x => x.k === 'tec') || {tem: 0, dev: 0}, usadas = S.hbs.slice(0, 3).filter(Boolean).length;
+    if (!wzSt().est) return `${wzHead('Habilidades e Técnicas', 'Falta escolher o Estilo de Combate: é ele que dá as Técnicas.')}<p><button class="pri" data-act="wzIr" data-k="estilo">Escolher o Estilo</button></p>`;
+    const btn = (on, a, k, l) => `<button class="sm ${on ? '' : 'pri'}" data-act="${a}" data-k="${esc(k)}" aria-label="${on ? 'Remover' : 'Adicionar'} ${esc(l)}">${on ? 'Remover' : 'Adicionar'}</button>`;
+    return `${wzHead('Habilidades e Técnicas', 'Primeiro as Habilidades Básicas, depois as Técnicas do seu Estilo.', 38)}
+    <h3 class="wzh">Habilidade inata do ${esc(est)}</h3><div class="wzcards">${(e1.hbInata || []).map(h => wzCard('wzInata', h, preview((HB[h] || {}).texto, h), S.hbInata === h, '')).join('')}</div>
+    <h3 class="wzh">Habilidades Básicas</h3><p role="status"><b>${usadas} de ${n}</b> ${n > 1 ? 'escolhidas' : 'escolhida'}. Nenhuma pode repetir.</p>
+    <input id="wzq" class="wzq" value="${esc(wzQ)}" placeholder="buscar, ex.: vida, sorte" aria-label="Buscar Habilidade Básica">
+    <div class="hlist" id="wzHb" style="margin-top:10px">${HBs.filter(h => h.nome !== S.hbInata).map(h => habCard({n: h.nome, d: h.texto, p: h.p, k: 'esp', cat: 'Habilidade Básica'}, {have: tem.has(h.nome), end: btn(tem.has(h.nome), 'wzHb', h.nome, h.nome)})).join('') || '<p class="note">Nada encontrado.</p>'}</div>
+    <h3 class="wzh">Técnicas</h3><p role="status"><b>${L.tem} de ${L.dev}</b>. No 1º nível são uma de Combate e uma Auxiliar; seu grau máximo é ${grauMax(nv)}º. ${pg(35)}</p>
+    <div class="hlist">${S.tecnicas.map((t, i) => t.fixa && T.some(x => x.nome === t.n) ? '' : tecCard(t, i, 'tecnicas')).join('')}
+      ${T.map(t => habCard({n: t.nome, d: [t.dano, t.alc, t.desc].filter(Boolean).join('\n'), p: t.p, k: 'esp', cat: t.tipo === 'auxiliar' ? 'Auxiliar' : `Combate, ${t.grau}º grau`}, {have: minhas.has(t.nome), end: btn(minhas.has(t.nome), 'wzTec', t.nome, t.nome)})).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="sm" data-act="novaTec" data-o="estilo" data-t="combate">Criar Técnica de Combate</button><button class="sm" data-act="novaTec" data-o="estilo" data-t="auxiliar">Criar Técnica Auxiliar</button></div>
+    <p class="note">Criar a sua no lugar da pronta é permitido, com aprovação do Narrador.</p>`;
+  },
+  equipamento() {
+    const w = wzSt(), est = S.classes[0].est, E = EQ_ESTILO[est], pf = (S.profissoes[0] || {}).n, i = E ? Math.min(num(w.eq.op), E.op.length - 1) : 0, o = E && E.op[i];
+    if (w.velha) return `${wzHead('Equipamento', 'Esta ficha foi feita antes do guia, então o equipamento inicial não é cobrado dela.')}<p><a href="#inventario">Abrir o inventário</a></p>`;
+    if (!w.est) return `${wzHead('Equipamento', 'Falta escolher o Estilo de Combate: é ele que dá as armas e os Bellys.')}<p><button class="pri" data-act="wzIr" data-k="estilo">Escolher o Estilo</button></p>`;
+    const nome = x => typeof x === 'number' ? fmtB(x) + ' no lugar da arma' : Array.isArray(x) ? x.map(([n, q]) => (q > 1 ? q + '× ' : '') + n).join(' + ') : `${x.n > 1 ? x.n + ' armas' : 'Uma arma'} ${x.cat === 'Marciais' ? 'marcial' : x.cat.toLowerCase()} à sua escolha`;
+    const pronto = (t, tag, d) => `<div class="wzit on"><div><b>${t}</b><br><small>${esc(d)}</small></div><button data-act="wzEqTira" data-k="${tag}">Devolver</button></div>`;
+    const do_ = tag => S.inv.filter(x => x.wz === tag).map(x => (num(x.qtd) > 1 ? x.qtd + '× ' : '') + x.nome).join(', ');
+    return `${wzHead('Equipamento inicial', 'O Estilo dá armas e Bellys; a profissão dá as ferramentas.', 34)}
+    <h3 class="wzh">Do Estilo: ${esc(est)}</h3><div class="wzlist">${w.eq.est ? pronto('Armas recebidas', 'est', w.eq.venda ? fmtB(w.eq.venda) + ' no lugar da arma' : do_('est'))
+      : `<div class="wzit"><div class="row"><label>Opção${E.op.length > 1 ? `<select data-wz="eqop">${E.op.map((x, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(nome(x))}</option>`).join('')}</select>` : `<br><b>${esc(nome(o))}</b>`}</label>
+        ${o && o.cat ? Array.from({length: o.n}, (_, j) => `<label>Arma${o.n > 1 ? ' ' + (j + 1) : ''}<select data-wz="eqarma" data-i="${j}"><option value="">Escolha</option>${DATA.armas.filter(a => a.cat === o.cat).map(a => `<option ${(w.eq.arma || [])[j] === a.nome ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select></label>`).join('') : ''}</div><button class="pri" data-act="wzEqPega">Pegar</button></div>`}
+      ${w.eq.bel ? pronto('Bellys iniciais', 'bel', fmtB(w.eq.bel)) : `<div class="wzit"><div><b>Bellys: ${E.d.join('d')} × 1000</b><br><small>role aqui ou ponha a soma dos dados que você rolou na mesa</small></div><div class="row"><button class="pri" data-act="wzBel">Rolar ${E.d.join('d')}</button><label style="flex:0 1 110px">Soma<input id="wzSoma" type="number" inputmode="numeric" min="${E.d[0]}" max="${E.d[0] * E.d[1]}"></label><button data-act="wzBelMao">Usar soma</button></div></div>`}</div>
+    ${PROF1[pf] && !S.semProf ? `<h3 class="wzh">Da profissão: ${esc(pf)}</h3><div class="wzlist">${w.eq.prof ? pronto('Ferramentas recebidas', 'prof', do_('prof')) : `<div class="wzit"><div><b>Ferramentas de ${esc(pf)}</b> ${pg(133)}<br><small>${esc(itensDaProf(pf).map(([n, q]) => (q > 1 ? q + '× ' : '') + n).join(', '))}</small></div><button class="pri" data-act="wzEqProf">Pegar</button></div>`}</div>` : ''}
+    <p role="status">Carga: <b>${String(+C.carga.toFixed(1)).replace('.', ',')} de ${C.cargaMax} kg</b>. Você tem <b>${fmtB(S.belly)}</b>. O livro não dá o peso de livros e ferramentas soltas, então eles entram sem peso.</p>`;
+  },
+  final() {
+    const w = wzSt(), per = PERICIAS.filter(([n]) => (S.per[n] || {}).p || (S.per[n] || {}).e).map(([n]) => n + ((S.per[n] || {}).e ? ' (×2)' : '')), b = (t, c) => `<div><b>${t}</b><p>${c || 'nada ainda'}</p></div>`;
+    const sub = [w.esp ? (S.varEsp && varDe(S) ? S.varEsp : S.especie) : '', w.est ? S.classes.map(c => c.est + ' ' + c.nivel).join(' / ') : '', S.semProf ? 'sem profissão' : (S.profissoes[0] || {}).n].filter(Boolean).join(' · ');
+    return `${wzHead(esc((S.nome || '').trim() || 'Sem nome'), esc(sub || 'Confira o que falta antes de zarpar.'))}
+    <div class="wzres">${b('Combate', `${C.pvMax} PV, ${C.ppMax} PP<br>CR ${C.cr}, CD ${C.cd}<br>Iniciativa ${sg(C.ini)}, deslocamento ${fmtM(C.desl)}`)}${b('Atributos', ATR.map(a => `${ATRN[a]} ${C.A[a].v} (${sg(C.A[a].m)})`).join('<br>'))}
+      ${b('Perícias', esc(per.join(', ')))}${b('Habilidades Básicas', hbsDe(S).map(esc).join('<br>'))}${b('Técnicas', S.tecnicas.map(t => esc(t.n || 'sem nome')).join('<br>'))}${b('História', [S.antecedente, S.caminho, S.sonho].filter(Boolean).map(esc).join('<br>'))}</div>
+    ${C.pend.length ? `<h3 class="wzh">Ainda falta</h3><p>Dá para abrir a ficha assim e completar depois: ela continua avisando.</p><ul class="wzfalta">${C.pend.map(x => `<li><span><b>${esc(x.nome)}</b>: ${faltaTx(x)}</span><button class="sm" data-act="pendIr" data-k="${x.k}">Resolver</button></li>`).join('')}</ul>` : '<p role="status" style="margin-top:18px"><b>Tudo certo para este nível. Bons ventos!</b></p>'}`;
+  }
+};
+function vCriar() {
+  const w = wzSt(), p = wzPasso(), i = PASSOS.findIndex(x => x[0] === p), b = (l, k, v) => `<span><small>${l}</small><b>${cv(k, v)}</b></span>`, sim = w.esp && w.est;
+  return `<div class="wz" data-passo="${p}"><ol class="wzsteps">${PASSOS.map(([k, l]) => { const ok = wzOk(k); return `<li><button class="wzs ${k === p ? 'on' : ''} ${ok ? 'ok' : ''}" data-act="wzIr" data-k="${k}" ${k === p ? 'aria-current="step"' : ''}><i class="wzok" aria-hidden="true">✓</i>${l}${ok ? '<span class="vh"> (pronto)</span>' : ''}</button></li>`; }).join('')}</ol>
+  ${WZ[p]()}${p === 'final' ? '' : `<div id="wzFalta">${wzFalta(p)}</div>`}
+  <div class="wznav">${i ? `<button data-act="wzIr" data-k="${PASSOS[i - 1][0]}">Voltar</button>` : '<button data-act="wzSai">Ir direto para a ficha</button>'}${i < PASSOS.length - 1 ? `${w.fim ? '<button data-act="wzSai">Voltar para a ficha</button>' : ''}<button class="pri" data-act="wzIr" data-k="${PASSOS[i + 1][0]}">Próximo: ${PASSOS[i + 1][1]}</button>` : '<button class="pri" data-act="wzFim">Abrir a ficha</button>'}</div>
+  <div class="wzbar" aria-label="Resumo">${b('Nível', 'N', C.N)}${sim ? b('PV', 'pvMax', C.pvMax) : '<span><small>PV</small><b>–</b></span>'}${b('PP', 'ppMax', C.ppMax)}${b('CR', 'cr', C.cr)}${w.est ? b('CD', 'cd', C.cd) : '<span><small>CD</small><b>–</b></span>'}${b('Faltam', 'nPend', C.pend.length)}</div></div>`;
+}
+
+/* ---------- pendências: painel, números nas abas, "Resolver" ---------- */
+const faltaTx = x => x.st === 'over' ? `passou em ${x.tem - x.dev}` : x.dev === 1 && !x.tem ? 'falta' : `${x.dev - x.tem > 1 ? 'faltam' : 'falta'} ${x.dev - x.tem}`;
+const nPendTx = n => `${n} ${n === 1 ? 'pendência' : 'pendências'}`;
+let lembAberto = false, pendAlvo = '';
+function lembrete() {
+  const P = C.pend, R = C.lembretes.filter(x => !P.includes(x)), nF = P.filter(x => x.st === 'falta').length, nO = P.length - nF;
+  const chip = x => `<div class="lchip ${x.ign ? '' : x.st}"><span>${esc(x.nome)} ${pg(x.p)}</span><b>${x.tem} / ${x.dev}</b><small>${x.st === 'ok' ? x.livre && x.tem < x.dev ? 'sem pressa' : 'em dia' : x.ign ? faltaTx(x) + ' (aviso desligado)' : `<strong>${faltaTx(x)}</strong>`}${x.dica ? ' · ' + esc(x.dica) : ''}</small>
+    ${x.st === 'ok' ? '' : `<span class="lact">${x.ign ? `<button class="sm ghost" data-act="pendVolta" data-k="${x.k}">Voltar a avisar</button>` : `<button class="sm" data-act="pendIr" data-k="${x.k}" aria-label="Resolver: ${esc(x.nome)}">Resolver</button>${x.st === 'falta' ? `<button class="sm ghost" data-act="pendOff" data-k="${x.k}" data-n="${x.dev}" title="Não avisar até este número mudar" aria-label="Ignorar: ${esc(x.nome)}">Ignorar</button>` : ''}`}</span>`}</div>`;
+  return `<section class="p c12 lemb" aria-label="Pendências da ficha"><div class="lhead"><div><b>Nível ${C.N} · ${esc(C.estagio)}</b><small>${cv('xpInfo', xpInfo())} · proficiência ${sg(C.prof)} · Técnicas até o ${grauMax(Math.min(20, C.N))}º grau</small></div>
+    <p class="lsum ${P.length ? 'bad' : 'good'}" role="status">${P.length ? [nF ? nPendTx(nF) : '', nO ? `${nO} acima do limite` : ''].filter(Boolean).join(' · ') : 'Tudo em dia para este nível ✓'}</p></div>
+    ${wzAberta() ? '<p class="lguia"><button class="sm pri" data-act="wzVolta">Continuar o guia de criação</button> <button class="sm ghost" data-act="wzDispensa">Dispensar o guia</button></p>' : ''}
+    ${P.length ? `<div class="lrow">${P.map(chip).join('')}</div>` : ''}
+    <details class="lok" ${lembAberto ? 'open' : ''}><summary>Em dia (${R.length})</summary><div class="lrow">${R.map(chip).join('')}</div></details>
+    ${C.avisos.length ? `<div class="list" style="margin-top:8px">${C.avisos.map(a => `<p class="warn">${esc(a)}</p>`).join('')}</div>` : ''}</section>`;
+}
+// aba do menu em que cada pendência conta
+const pendAba = x => '#' + (x.aba || 'ficha');
+let avNivel = {id: '', N: 0};
+// chamado a cada mudança (upd): refaz os números sem redesenhar a página
+function avisaPend() {
+  const P = S._vazia ? [] : C.pend;
+  document.querySelectorAll('#nav a').forEach(a => {
+    const n = P.filter(x => pendAba(x) === a.getAttribute('href')).length;
+    if (n) { a.dataset.falta = n; a.setAttribute('aria-label', `${a.textContent}: ${nPendTx(n)}`); } else { delete a.dataset.falta; a.removeAttribute('aria-label'); }
+  });
+  const el = document.querySelector('.lemb');
+  if (el && !el.contains(document.activeElement)) { const t = document.createElement('template'); t.innerHTML = lembrete(); if (t.content.firstElementChild.outerHTML !== el.outerHTML) el.replaceWith(t.content); }
+  const f = $('#wzFalta'); if (f) f.innerHTML = wzFalta(wzPasso());
+  if (!S._vazia && avNivel.id === S.id && C.N > avNivel.N && route() !== 'criar') { const t = pendNivel(); if (t) toast(`Nível ${C.N}! ${t}`); }
+  avNivel = {id: S._vazia ? '' : S.id, N: C.N};
+}
+function pendNivel() { const F = C.pend.filter(x => x.st === 'falta'); return F.length ? 'Falta: ' + F.slice(0, 4).map(x => x.nome.replace(/[A-ZÀ-Ú](?=[a-zà-ú])/g, c => c.toLowerCase()) + (x.dev - x.tem > 1 ? ` (${x.dev - x.tem})` : '')).join(', ') + (F.length > 4 ? ` e mais ${F.length - 4}` : '') + '.' : ''; }
+function pendIr(k) {
+  const x = C.lembretes.find(y => y.k === k); if (!x) return;
+  if (x.passo && (wzAberta() || !x.aba || route() === 'criar')) { location.hash = '#criar?p=' + x.passo; return; }
+  if (x.cat) { F.cat = x.cat; F.q = ''; }
+  pendAlvo = x.sec || (x.cat ? 'cat' : ''); if (route() === x.aba) { render(); pendFoca(); } else location.hash = '#' + x.aba;
+}
+// depois de trocar de aba, leva à seção certa
+function pendFoca() {
+  if (!pendAlvo) return; const el = document.getElementById(pendAlvo); pendAlvo = ''; if (!el) return;
+  el.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  el.setAttribute('tabindex', '-1'); el.focus({preventScroll: true});
+}
+
+/* ---------- eventos ---------- */
+// redesenha sem perder a rolagem nem o foco do teclado
+function wzRe(b) {
+  const d = b && b.dataset, at = d ? ['act', 'k', 'n', 'i', 'wz'].filter(x => d[x] !== undefined).map(x => `[data-${x}="${CSS.escape(d[x])}"]`).join('') : '';
+  queueSave(); keepScroll(render);
+  if (at) { const x = main.querySelector(at); if (x && !x.disabled) x.focus({preventScroll: true}); }
+}
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-act^="wz"],[data-act^="pend"]'); if (!b) return; e.preventDefault();
+  const a = b.dataset.act, k = b.dataset.k, w = S.wz;
+  if (a === 'pendIr') { if (route() === 'criar') { wzSt().vis[wzPasso()] = true; queueSave(); } pendIr(k); return; }
+  if (a === 'pendOff') { S.avOff[k] = +b.dataset.n; wzRe(); return; }
+  if (a === 'pendVolta') { delete S.avOff[k]; wzRe(); return; }
+  if (a === 'wzDispensa') { w.fim = true; wzRe(); return; }
+  if (a === 'wzVolta') { location.hash = '#criar?p=' + (PASSOS.find(([x]) => !wzOk(x)) || ['final'])[0]; return; }
+  wzSt();
+  if (a === 'wzIr' || a === 'wzSai' || a === 'wzFim') {
+    S.wz.vis[wzPasso()] = true; if (a === 'wzFim') S.wz.fim = true; saveNow(); refreshChars();
+    location.hash = a === 'wzIr' ? '#criar?p=' + k : '#ficha'; return;
+  }
+  const A = {
+    wzEsp() { if (S.especie !== k) { S.varEsp = ''; S.falha = ''; S.especie2 = S.especie2b = ''; } S.especie = k; S.wz.esp = true; S.tamanho = k === 'Mestiços' ? S.tamanho : /\(Miúdo/.test((ESPC[k].campos || {}).Tamanho) ? 'Miúdo' : /\(Enorme/.test((ESPC[k].campos || {}).Tamanho) ? 'Enorme' : 'Médio'; },
+    wzEst() {
+      if (S.classes[0].est !== k || !S.wz.est) {
+        const antes = S.classes[0].est;
+        if (!S.wz.velha) { if (S.wz.eq.est) eqDevolve('est'); if (S.wz.eq.bel) eqDevolve('bel'); S.wz.eq.op = 0; S.wz.eq.arma = []; }
+        S.tecnicas = S.tecnicas.filter(t => !(t.fixa && t.estilo === antes && !S.classes.slice(1).some(c => c.est === antes)));
+        S.classes[0].est = k; S.classes[0].prim = atrsPrimarios(k)[0]; S.cdAtr = ''; S.armaFav = ''; S.corporal = false; if (!(EST[k].hbInata || []).includes(S.hbInata)) S.hbInata = '';
+      }
+      S.wz.est = true; wzSugere();
+    },
+    wzProf() {
+      if (!S.wz.velha && S.wz.eq.prof && (S.profissoes[0] || {}).n !== k) eqDevolve('prof');
+      if (k === 'Sem profissão') { S.semProf = true; S.profissoes = [{n: '', grad: 'Profissional'}]; } else { S.semProf = false; S.profissoes[0] = {n: k, grad: (S.profissoes[0] || {}).n === k ? S.profissoes[0].grad : 'Profissional'}; }
+    },
+    wzMet() { wzMet(k); }, wzRola() { const r = wzRola(); ATR.forEach(x => { S.atr[x].base = r[x]; }); },
+    wzAt() { const o = wzTroca(k, +b.dataset.n); if (!o) return; const v = S.atr[k].base; S.atr[k].base = S.atr[o].base; S.atr[o].base = v; },
+    wzPv() { C.niveisSeg.forEach((x, i) => { const r = S.pvRol[i]; if (r === '' || r == null || isNaN(+r)) S.pvRol[i] = dado(x.d); }); },
+    wzPer() { const x = S.per[k] = S.per[k] || {}; if (x.e) { x.e = false; x.p = false; } else if (x.p && (varDe(S) || {}).exp) x.e = true; else x.p = !x.p; },
+    wzInata() { S.hbInata = S.hbInata === k ? '' : k; S.hbs = S.hbs.map(h => h === k ? '' : h); },
+    wzHb() { const i = S.hbs.indexOf(k); if (i >= 0) { S.hbs[i] = ''; return; } const v = [0, 1, 2].find(j => j < C.N && !S.hbs[j]); if (v === undefined) { toast(`No nível ${C.N} você escolhe ${Math.min(3, C.N)}. Remova uma para trocar.`); return; } S.hbs[v] = k; },
+    wzTec() {
+      const i = S.tecnicas.findIndex(t => t.n === k); if (i >= 0) { S.tecnicas.splice(i, 1); return; }
+      const x = (EST[S.classes[0].est].tecnicas || []).find(y => y.nome === k); if (x) S.tecnicas.push(tecDoLivro(x, S.classes[0].est));
+    },
+    wzEqPega() { eqPega(); }, wzEqTira() { eqDevolve(k); },
+    wzEqProf() { itensDaProf(S.profissoes[0].n).forEach(([n, q]) => eqLinha(n, q, 'prof')); S.wz.eq.prof = true; },
+    wzBel() { const [n, d] = EQ_ESTILO[S.classes[0].est].d; let s = 0; for (let i = 0; i < n; i++) s += dado(d); eqBelly(s); },
+    wzBelMao() { const [n, d] = EQ_ESTILO[S.classes[0].est].d, v = num(($('#wzSoma') || {}).value); if (v < n || v > n * d || v % 1) { toast(`A soma de ${n}d${d} vai de ${n} a ${n * d}.`); return; } eqBelly(v); }
+  };
+  if (!A[a]) return; A[a](); wzRe(b);
+});
+main.addEventListener('change', e => {
+  const t = e.target, z = t.dataset.wz; if (!z) return; const w = wzSt(), v = t.value;
+  if (z === 'nivel') { S.classes = [S.classes[0]]; S.classes[0].nivel = +v; S.xp = (XP_TAB().find(r => r.nivel === +v) || {xp: 0}).xp; S.hbs = S.hbs.map((h, i) => i < +v ? h : ''); }
+  else if (z === 'var') { S.varEsp = v; const x = varDe(S); if (x && x.tam) S.tamanho = x.tam; else if (S.especie === 'Humanos') S.tamanho = 'Médio'; }
+  else if (z === 'prim') { S.classes[0].prim = v; wzSugere(); }
+  else if (z === 'fav') { S.corporal = v === 'Corporal'; S.armaFav = v === 'Corporal' ? '' : v; }
+  else if (z === 'ob') bonusPoe(t.dataset.k, +t.dataset.i, v);
+  else if (z === 'indiv') { if (v) addDoCatalogo(v); }
+  else if (z === 'eqop') { w.eq.op = +v; w.eq.arma = []; }
+  else if (z === 'eqarma') { w.eq.arma = w.eq.arma || []; w.eq.arma[+t.dataset.i] = v; }
+  else return;
+  wzRe(t);
+});
+main.addEventListener('input', e => { if (e.target.id === 'wzq') { wzQ = e.target.value; keepScroll(render); } });
+main.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('lok')) lembAberto = e.target.open; }, true);
 /* ================= PARTIDA ================= */
 async function start() {
   const all = loadLocal(), fs = Object.values(all.fichas || {});

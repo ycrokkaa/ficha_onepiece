@@ -32,6 +32,8 @@ function custoTec(t) {
   return {total, bruto, red, dados, ef, forma, investido, max, av, dano: dados ? dados + 'd' + dado : ''};
 }
 function novaTec(origem, tipo) { return {id: uid(), n: '', origem, tipo, grau: 1, desperta: false, alvo: 'unico', dados: tipo === 'auxiliar' ? 0 : 2, tipoDano: '', efeitos: [], forma: '', extra: 0, alc: '', dur: 'Instantâneo', req: tipo === 'auxiliar' ? 'Ação Bônus' : 'Ação Poderosa', desc: '', ac: false}; }
+// cópia de uma Técnica do livro para a ficha
+const tecDoLivro = (x, estilo) => ({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.tipo, estilo, p: x.p});
 let openT = '';
 function tecCard(t, i, base) {
   const P = base + '.' + i;

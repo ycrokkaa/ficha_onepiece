@@ -53,6 +53,14 @@ Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor 
 12. **Importar inimigos:** *Campanhas › Inimigos › Importar* lê .json, .xlsx, .docx (Word/Google Docs) e .txt ou texto colado, todos no mesmo formato. Os modelos ficam em `modelos/` e saem de `tools/modelos_inimigos.py` (o exemplo é o Sargento do Manual). Antes de salvar, o site mostra cada inimigo com os erros (sem nome, sem PV, ND fora da tabela, número inválido, atributo fora de 1–40), que bloqueiam, e os avisos (campo desconhecido, XP que não bate com o ND, atributo vazio = 10), que não bloqueiam. O texto também entende o bloco do livro colado (rótulos como “Pontos de Vida:” e a linha FOR DES CON…). Texto livre sem rótulos não é adivinhado. *Exportar (.json)* sai no mesmo formato, então dá para levar inimigos de uma conta para outra.
 13. **Importar a planilha .xlsx:** testado com o modelo vazio do Lucco. As células de técnicas e treinamentos foram mapeadas pelo modelo; se uma planilha preenchida trouxer algo no lugar errado, use **Desfazer** logo depois.
 
+## Guia de criação e pendências
+
+- **Criar ficha** (início) e **Nova** abrem o guia em `#criar?p=<passo>` (`src/js/16c-criar.js`): Espécie, Estilo, Profissão, História, Atributos, Perícias, Técnicas, Equipamento e Final. História vem antes de Atributos porque o antecedente dá +2 num atributo (p170). Dá para pular passos: o que ficar para trás vira pendência.
+- `lembretes()` em `src/js/03-calculos.js` é a fonte única das pendências. O guia, o painel no topo das abas da ficha e os números no menu leem a mesma lista (`C.pend`). Para cobrar algo novo, acrescente um `add(...)` lá.
+- O progresso do guia fica em `S.wz`, dentro da ficha. Os bônus de atributo escolhidos no guia ficam em `S.wz.ob`, separados por origem (espécie, antecedente, Habilidade Básica, AVA), para poder trocar sem refazer a conta.
+- Fichas de antes do guia e planilhas importadas não têm bônus nem equipamento inicial cobrados, porque a ficha não sabe de onde vieram os valores já digitados.
+- O que o guia usa e não está no `data.js` (variantes de espécie, equipamento inicial, perícias da 1ª profissão) fica em `src/js/11c-guia-dados.js`, com a página do livro.
+
 ## Testes antes de cada push
 
 Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG.

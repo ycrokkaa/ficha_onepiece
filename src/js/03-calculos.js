@@ -23,7 +23,8 @@ function pvBaseEspecie(s) {
 function deslEspecie(s) {
   const e = ESPC[s.especie];
   if (!e) return {d: 9, n: 0};
-  if (e.desl != null) return {d: e.desl, n: e.nado};
+  const v = varDe(s) || {};   // variante da espécie: prevalece o maior deslocamento
+  if (e.desl != null) return {d: Math.max(e.desl, v.desl || 0), n: Math.max(e.nado || 0, v.nado || 0)};
   const os = [ESPC[s.especie2], ESPC[s.especie2b]].filter(Boolean);   // p27: maior entre as duas
   return {d: Math.max(0, ...os.map(x => x.desl || 0)), n: Math.max(0, ...os.map(x => x.nado || 0))};
 }
@@ -61,6 +62,7 @@ function calc(s) {
     const prof = x.p === undefined || x.p === null ? salvEst.includes(a) : !!x.p;
     const parts = [pt('mod. ' + a, M(a), 11)];
     if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : ''), C.prof, 11));
+    if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     C.salv[a] = {t: soma(parts), parts, prof, auto: salvEst.includes(a)};
@@ -72,6 +74,7 @@ function calc(s) {
     const atr = x.a || a;
     const parts = [pt('mod. ' + atr, M(atr), 260)];
     if (x.p || x.e) parts.push(pt(x.e ? 'proficiência dobrada' : 'proficiência', x.e ? C.prof * 2 : C.prof, x.e ? 22 : 260));
+    if (((varDe(s) || {}).per || {})[n]) parts.push(pt(s.varEsp, varDe(s).per[n], (ESPC[s.especie] || {}).p));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     const t = soma(parts);
@@ -109,7 +112,7 @@ function calc(s) {
     pvp.push(pt(s.pvModo === 'media' ? `média dos dados nos níveis 2–${N} (regra de mesa)` : `dados rolados nos níveis 2–${N}` + (semRol ? ` (${semRol} sem rolagem: usando a média)` : ''), somaDados, 37));
     pvp.push(pt(`mod. CON × ${niveisSeg.length} níveis`, M('CON') * niveisSeg.length, 37));
   }
-  if (semRol) C.avisos.push(`${semRol} nível(is) sem rolagem de vida anotada: a ficha usa a média até você anotar (o livro manda rolar, p37).`);
+  C.semRol = semRol;   // vira pendência em lembretes()
   if (vitalidade && dv1 >= 12) pvp.push(pt('Vitalidade Exuberante (d12: +1/nível)', N, 40));
   if (temHB(s, 'Robusto')) pvp.push(pt('Robusto (3 × nível)', 3 * N, 40));
   if (C.epico) { const vig = DATA.epicos.linhas.filter(r => r.nivel <= C.epico && r.nivel % 2 === 1).length; if (vig) pvp.push(pt(`Vigor Lendário × ${vig}`, 20 * vig, 116)); }
@@ -246,28 +249,89 @@ function requisitoAtr(req, C) {
     return !atrs.length || atrs.some(a => C.A[a].v >= min);
   });
 }
-// lembretes de nível: tem × deveria ter
+/* Lembretes: tudo o que a ficha espera, com tem × deveria ter. É a fonte única do painel de pendências,
+   dos números nas abas e do fim do guia de criação.
+   k: chave fixa · passo: passo do guia · aba/sec: onde resolver na ficha (sem aba, resolve no guia)
+   livre: não conta como pendência (pode ficar guardado) */
 function lembretes(s, C) {
-  const L = C.lembretes, N = C.N;
-  const add = (nome, tem, dev, p, dica) => L.push({nome, tem, dev, p, dica, st: tem > dev ? 'over' : tem < dev ? 'falta' : 'ok'});
-  add('Habilidades Básicas', hbsDe(s).length, Math.min(N, 3) + 1, 38, '1 inata + 1 no 1º, 2º e 3º nível');
-  let tecDev = 0;
-  s.classes.forEach(c => { tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length; });
-  add('Técnicas do Estilo', s.tecnicas.filter(t => t.fonte !== 'akuma').length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo');
-  let ava = 0;
-  s.classes.forEach(c => { ava += [4, 8, 12, 16, 20].filter(l => num(c.nivel) >= l).length; });
-  if (ava) add('AVA aplicados', num(s.avaFeitos), ava, 41, '4º, 8º, 12º, 16º e 20º nível de cada Estilo: +2 num atributo ou +1 em dois');
-  const prof = 1 + NIVEIS_PROFISSAO.filter(l => N >= l).length;
-  if (N >= 5) add('Profissões e graduações', s.profissoes.filter(p => p.n).length + s.profissoes.reduce((a, p) => a + ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'].indexOf(p.grad || 'Profissional'), 0), prof, 131, 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor)');
+  const L = C.lembretes, N = C.N, w = s.wz && !s.wz.velha ? s.wz : null, off = s.avOff || {};
+  const add = (k, nome, tem, dev, p, dica, o = {}) => {
+    const st = tem > dev && !o.semTeto ? 'over' : tem < dev && !o.livre ? 'falta' : 'ok';
+    L.push({k, nome, tem, dev, p, dica, st, ign: st === 'falta' && off[k] === dev, ...o});
+  };
+  const sim = x => x ? 1 : 0, e1 = s.classes[0].est;
+  const PERS = {aba: 'ficha', sec: 'sec-pers'};
+  // ---------- quem é ----------
+  add('nome', 'Nome', sim((s.nome || '').trim() && s.nome !== 'Novo pirata'), 1, 160, 'como o personagem é conhecido', {passo: 'especie', ...PERS});
+  if (w) add('especie', 'Espécie', sim(w.esp), 1, 10, w.esp ? s.especie : 'escolha uma das oito', {passo: 'especie'});
+  if (!w || w.esp) {
+    if (s.especie === 'Mestiços') add('mestico', 'Espécies do Mestiço', sim(ESPC[s.especie2]) + sim(ESPC[s.especie2b]), 2, 27, 'PV e deslocamento saem das duas', {passo: 'especie', ...PERS});
+    if (VAR_ESP[s.especie]) add('varEsp', 'Variante da espécie', sim(varDe(s)), 1, (ESPC[s.especie] || {}).p, varDe(s) ? s.varEsp : 'o livro manda escolher uma', {passo: 'especie', ...PERS});
+    if (s.especie === 'Humanos') add('falha', 'Falha de caráter', sim(s.falha), 1, 22, 'Aspectos Humanos: escolha uma', {passo: 'especie', ...PERS});
+  }
+  // ---------- Estilo ----------
+  if (w) add('estilo', 'Estilo de Combate', sim(w.est), 1, 34, w.est ? e1 : 'escolha um dos doze', {passo: 'estilo'});
+  if (!w || w.est) add('fav', 'Arma favorita', sim(s.armaFav || s.corporal), 1, 37, s.armaFav || (s.corporal ? 'Corporal' : 'pode mudar a cada nível'), {passo: 'estilo'});
+  if (C.niveisSeg.length && s.pvModo !== 'media') add('pvRol', 'Dados de vida rolados', C.niveisSeg.length - C.semRol, C.niveisSeg.length, 37, 'sem rolagem, a ficha usa a média do dado', {passo: 'estilo'});
+  // ---------- profissão ----------
+  const grads = ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'], nProf = s.profissoes.filter(p => p.n).length;
+  if (s.semProf) add('prof', 'Profissão', 1, 1, 134, 'sem profissão, por escolha', {passo: 'profissao'});
+  else {
+    const dev = 1 + NIVEIS_PROFISSAO.filter(l => N >= l).length;
+    add('prof', N >= 5 ? 'Profissões e graduações' : 'Profissão', nProf + s.profissoes.reduce((a, p) => a + (p.n ? Math.max(0, grads.indexOf(p.grad || 'Profissional')) : 0), 0), dev, 131,
+      N >= 5 ? 'nova profissão ou graduação no 5º, 10º, 15º e 20º nível (precisa de livro ou tutor; Grandes Feitos podem passar disso)' : 'a função que você exerce a bordo', {passo: nProf ? '' : 'profissao', semTeto: true, ...PERS});
+  }
+  // ---------- história ----------
+  add('ant', 'Antecedente', sim(s.antecedente), 1, 170, s.antecedente || 'dá 1 perícia, +2 num atributo e uma característica', {passo: 'historia', ...PERS});
+  add('sonho', 'Sonho', sim((s.sonho || '').trim()), 1, 160, 'o que move o personagem', {passo: 'historia', ...PERS});
+  add('caminho', 'Caminho', sim(s.caminho), 1, 161, s.caminho || 'como ele busca o sonho', {passo: 'historia', ...PERS});
+  const I = individualidades(s);
+  if (I.nSing) {
+    add('sing', 'Espaços de Singularidade', I.esp, I.lim, 161, 'Suave 1, Média 3, Forte 4', {passo: 'historia', aba: 'habilidades', livre: true});
+    add('def', 'Defeitos', I.falta ? I.nSing - I.falta : I.nSing, I.nSing, 161, '1 Defeito do mesmo nível para cada Singularidade', {passo: 'historia', aba: 'habilidades'});
+  }
+  // ---------- atributos ----------
+  add('base', 'Valores de atributo', sim(w ? w.vis.atributos : ATR.some(a => num((s.atr[a] || {}).base) !== 10)), 1, 11, '15, 14, 13, 12, 10 e 8, ou 4d6 sem o menor', {passo: 'atributos', ...(w ? {} : {aba: 'ficha', sec: 'sec-atr'})});
+  const fb = fontesBonus(s), pts = fs => fs.reduce((a, f) => a + f.esc.filter(Boolean).length * f.v, 0), max = fs => fs.reduce((a, f) => a + f.n * f.v, 0);
+  const inic = fb.filter(f => !/^ava/.test(f.k)); if (inic.length) add('bonus', 'Bônus de atributo', pts(inic), max(inic), 11, inic.map(f => f.l).join(', '), {passo: 'atributos'});
+  const ava = avaDevidos(s);
+  if (ava || num(s.avaFeitos)) add('ava', 'AVA aplicados', num(s.avaFeitos), ava, 41, '4º, 8º, 12º, 16º e 20º nível de cada Estilo: +2 num atributo ou +1 em dois', w ? {passo: 'atributos'} : {aba: 'ficha', sec: 'sec-atr'});
+  // ---------- perícias ----------
+  const P = C.perFontes = encaixaPericias(s);
+  if (P.dev) add('per', 'Perícias', P.tem, P.dev, 260, P.fontes.filter(f => f.tem.length < f.n).map(f => `${f.l}: ${f.n - f.tem.length}`).join(' · ') || 'todas as fontes usadas', {passo: 'pericias', aba: 'ficha', sec: 'sec-per'});
+  if ((!w || w.esp) && (varDe(s) || {}).exp) add('exp', 'Perícia com proficiência dobrada', Math.min(1, PERICIAS.filter(([n]) => (s.per[n] || {}).e).length), 1, 22, 'Aptidão Natural dos Humanos Comuns', {passo: 'pericias', aba: 'ficha', sec: 'sec-per'});
+  // ---------- habilidades e Técnicas ----------
+  if (!w || w.est) {
+    add('hb', 'Habilidades Básicas', hbsDe(s).length, Math.min(N, 3) + 1, 38, '1 inata do Estilo + 1 no 1º, 2º e 3º nível', {passo: 'tecnicas', aba: 'ficha', sec: 'sec-hb'});
+    let tecDev = 0;
+    s.classes.forEach(c => {
+      tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length;
+      if (c.est === 'Rokushiki') tecDev += 2 * [1, 3, 6].filter(l => num(c.nivel) >= l).length;   // 6 Habilidades (p102)
+    });
+    const T = s.tecnicas.filter(t => t.fonte !== 'akuma'), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
+    add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
+    if (T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
+    if (T.length >= tecDev && aux === T.length) add('tecCom', 'Técnica de Combate', 0, 1, 35, 'uma das Técnicas do 1º nível é de Combate', tA);
+  }
   let mae = 0;
   s.classes.forEach(c => { mae += NIVEIS_MAESTRIA.filter(l => num(c.nivel) >= l).length; });
-  if (mae) add('Traços de Maestria', s.habs.filter(h => h.cat === 'Maestria').length, mae, 117, '9º, 13º e 17º nível de um Estilo');
+  if (mae) add('maestria', 'Traços de Maestria', s.habs.filter(h => h.cat === 'Maestria').length, mae, 117, '9º, 13º e 17º nível de um Estilo', {aba: 'habilidades', cat: 'Maestria'});
   if (s.akuma.tem) {
     const ak = akumaGanhos(s, C);
-    add('Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica);
-    add('Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário');
+    add('akNome', 'Nome da Akuma no Mi', sim((s.akuma.nome || '').trim()), 1, 191, 'combine o fruto com o Narrador', {aba: 'akuma'});
+    add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
+    add('akMp', 'Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário', {aba: 'akuma'});
   }
-  if (C.ptTotal) add('PT gastos', C.ptGasto, C.ptTotal, 176, 'PT podem ficar guardados');
+  // ---------- equipamento inicial: só em ficha criada pelo guia, porque depois os itens são gastos em jogo ----------
+  if (w && w.est) {
+    add('eqEst', 'Equipamento do Estilo', sim(w.eq.est), 1, 34, (EST[e1] || {}).equipInicial || '', {passo: 'equipamento'});
+    add('eqBel', 'Bellys iniciais', sim(w.eq.bel), 1, 34, EQ_ESTILO[e1] ? `${EQ_ESTILO[e1].d.join('d')} × 1000` : '', {passo: 'equipamento'});
+  }
+  if (w && PROF1[(s.profissoes[0] || {}).n] && !s.semProf) add('eqProf', 'Ferramentas da profissão', sim(w.eq.prof), 1, 133, s.profissoes[0].n, {passo: 'equipamento'});
+  // ---------- pontos que podem ficar guardados ----------
+  if (C.ptTotal) add('pt', 'PT gastos', C.ptGasto, C.ptTotal, 176, 'podem ficar guardados', {aba: 'inventario', livre: true});
+  if (C.hakiDesperto && C.paTotal) add('pa', 'PA de Haki gastos', C.paGasto + num(s.haki.usado), C.paTotal, 231, 'até 20 podem ficar guardados', {aba: 'haki', livre: true});
+  C.pend = L.filter(x => x.st !== 'ok' && !x.ign);
 }
 // ganhos da Akuma no Mi pelo tipo de usuário (tabelas p211, p217, p225)
 function akumaGanhos(s, C) {

@@ -29,7 +29,7 @@ main.addEventListener('input', e => {
   if (p === 'xp') { const d = t.value.replace(/\D/g, ''); v = d === '' ? '' : +d; }
   setP(S, p, v); queueSave();
   if (t.dataset.cz !== undefined) { pintaCartaz(); if (p === 'nome') refreshChars(); if (t.tagName === 'SELECT') return; return; }
-  if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '.'); } else upd(); return; }
+  if (p === 'xp') { if (aplicaXP()) { keepScroll(render); toast('Nível ' + nivelTotal(S) + ' pelo XP: o nível novo foi para ' + S.classes[0].est + '. ' + pendNivel()); } else upd(); return; }
   if (t.dataset.rn !== undefined) { const d = t.closest('details'); const b = d && d.querySelector('.ht b'); if (b) b.textContent = v || 'Sem nome'; }
   if (t.dataset.r === 'names') { refreshChars(); const pb = document.querySelector('.plate b'); if (pb) pb.textContent = S.nome || 'Sem nome'; upd(); return; }
   if (t.dataset.r !== undefined && (t.tagName === 'SELECT' || t.type === 'checkbox')) { keepScroll(render); return; }
@@ -81,7 +81,7 @@ main.addEventListener('click', async e => {
   if (a === 'temaUsar') { aplicaTema(b.dataset.id); render(); return; }
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
   if (a === 'hImp') { $('#bIO').click(); return; }
-  if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hNova') { await wzComeca(); return; }
   if (a === 'hGuia') { location.hash = '#guia'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
@@ -137,7 +137,7 @@ main.addEventListener('click', async e => {
     gTag() { GF.q = b.dataset.q; gLim = 40; }, gMais() { gLim += 40; },
     novaTec() { const t = novaTec(b.dataset.o, b.dataset.t); (b.dataset.o === 'akuma' ? S.akuma.tecnicas : S.tecnicas).push(t); openT = t.id; },
     pegaTec() { const e2 = EST[b.dataset.e]; const x = e2 && e2.tecnicas.find(y => y.nome === b.dataset.n); if (!x) return; if (S.tecnicas.some(t => t.n === x.nome)) { toast('Você já tem ' + x.nome + '.'); return; }
-      S.tecnicas.push({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.tipo, estilo: e2.nome, p: x.p}); toast(x.nome + ' entrou nas suas Técnicas.'); },
+      S.tecnicas.push(tecDoLivro(x, e2.nome)); toast(x.nome + ' entrou nas suas Técnicas.'); },
     rmEf() { const T = getP(S, b.dataset.b)[i]; T.efeitos.splice(j, 1); openT = T.id; },
     addMP() { S.akuma.mps.push({n: '', req: 'Ação Bônus', pts: 0, d: '', aberta: true}); }, rmMP() { S.akuma.mps.splice(i, 1); },
     addPoint() { S.akuma.points.push({n: 'Point', d: ''}); }, rmPoint() { S.akuma.points.splice(i, 1); },
@@ -195,9 +195,9 @@ document.addEventListener('paste', e => {
   e.preventDefault(); imgComp(it.getAsFile(), +z.dataset.pastei, z.dataset.k);
 });
 main.addEventListener('click', e => { const z = e.target.closest('[data-pastei]'); if (z && !e.target.closest('button,label,input')) z.focus(); });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); if (route() === 'criar') { const t = $('#wzT'), s = $('.wzs.on'); if (s) s.parentElement.parentElement.scrollLeft = s.offsetLeft - 40; if (t) t.focus({preventScroll: true}); } pendFoca(); });
 $('#charSel').addEventListener('change', async e => { const f = (loadLocal().fichas || {})[e.target.value]; if (f) { await saveNow(); S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); render(); refreshChars(); } });
-$('#bNew').addEventListener('click', async () => { await saveNow(); S = blank(); await saveNow(); if (route() !== 'ficha') location.hash = '#ficha'; else render(); refreshChars(); });
+$('#bNew').addEventListener('click', wzComeca);
 $('#bDup').addEventListener('click', async () => { if (S._vazia) return; await saveNow(); const c = JSON.parse(JSON.stringify(S)); c.id = uid(); c.nome = (S.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.obrCodigo = ''; c.updated = Date.now(); S = migrate(c); queueSave(); render(); refreshChars(); });
 const dlg = $('#dlgIO');
 $('#bIO').addEventListener('click', () => { $('#ioMsg').textContent = ''; $('#tImp').value = ''; dlg.showModal(); });
