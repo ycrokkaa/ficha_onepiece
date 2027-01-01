@@ -57,7 +57,7 @@ function xlsxParaFicha(W, base) {
   const esp = achaNome(DATA.especies.map(e => e.nome), V.U7) || achaNome(DATA.especies.map(e => e.nome), tx(V.U7) + 's');
   if (esp) s.especie = esp; else if (!vazio(V.U7)) log.push(`espécie “${tx(V.U7)}” não está no Livro do Jogador 2.1: ficou nas anotações`);
   const est = achaNome(DATA.estilos.map(e => e.nome), V.U8), nv = Math.max(1, nm(V.G7) || 1);
-  if (est) s.classes = [{est, nivel: nv, prim: atrsPrimarios(est)[0]}]; else { s.classes[0].nivel = nv; if (!vazio(V.U8)) log.push(`estilo “${tx(V.U8)}” não está no Livro do Jogador 2.1: ficou nas anotações e o nível foi para ${s.classes[0].est}`); }
+  if (est) s.classes = [{est, nivel: nv, prim: atrsPrimarios(est)[0]}]; else { s.classes[0].nivel = nv; if (!vazio(V.U8)) log.push(`estilo “${tx(V.U8)}” não está no Livro do Jogador 2.1 nem nos Estilos Exclusivos: ficou nas anotações e o nível foi para ${s.classes[0].est}`); }
   const pr = achaNome(DATA.profissoes.map(e => e.nome), V.U9); if (pr) s.profissoes = [{n: pr, grad: 'Profissional'}]; else if (!vazio(V.U9)) log.push(`profissão “${tx(V.U9)}” não reconhecida`);
   const an = achaNome(DATA.antecedentes.map(e => e.nome), V.G10); if (an) s.antecedente = an;
   if (!vazio(V.U10)) { s.akuma.tem = true; s.akuma.nome = tx(V.U10); }

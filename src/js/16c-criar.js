@@ -6,7 +6,8 @@ const PASSOS = [['especie', 'Espécie'], ['estilo', 'Estilo'], ['profissao', 'Pr
 const FIXOS = [15, 14, 13, 12, 10, 8];
 const ATR_TX = {FOR: 'golpes, Atletismo, carga', DES: 'CR, iniciativa, armas à distância', CON: 'Pontos de Vida', SAB: 'Investigação, Medicina, treinamentos', VON: 'Percepção, Haki, Sorte', PRE: 'Persuasão, Intimidação, Enganação'};
 const ESP_TX = {Anões: 'Miúdos e quase impossíveis de achar.', Celestiais: 'Asas, dials e 2 perícias à escolha.', Gigantes: 'Força colossal e a maior vida base.', Humanos: 'Adaptáveis: 3 perícias à escolha e várias tribos.', Lunarianos: 'Chamas nas costas e a cabeça a prêmio.', Mestiços: 'Um benefício de cada uma das duas espécies.', Minks: 'Golpes elétricos e deslocamento alto.', 'Povo do Mar': 'Homens-peixe e sirenos, fortes e em casa na água.'};
-const EST_TX = {Atirador: 'Pistolas ou mosquete, sempre de longe.', Aventureiro: 'Chicote e pistola, com muitos recursos.', Brutamontes: 'Armas enormes e pancada pesada.', 'Carateca Homem-Peixe': 'Golpes que movem a água.', Ciborgue: 'O corpo é o arsenal.', Espadachim: 'Lâminas, cortes voadores e precisão.', Guerrilheiro: 'Domina armas e tática de grupo.', Lutador: 'Punhos, chutes e resistência.', Ninja: 'Furtividade e jutsus.', 'Okama Kenpo': 'Balé, presença e chutes.', Rokushiki: 'As seis habilidades do corpo treinado.', Samurai: 'Honra e katana.'};
+const EST_TX = {Atirador: 'Pistolas ou mosquete, sempre de longe.', Aventureiro: 'Chicote e pistola, com muitos recursos.', Brutamontes: 'Armas enormes e pancada pesada.', 'Carateca Homem-Peixe': 'Golpes que movem a água.', Ciborgue: 'O corpo é o arsenal.', Espadachim: 'Lâminas, cortes voadores e precisão.', Guerrilheiro: 'Domina armas e tática de grupo.', Lutador: 'Punhos, chutes e resistência.', Ninja: 'Furtividade e jutsus.', 'Okama Kenpo': 'Balé, presença e chutes.', Rokushiki: 'As seis habilidades do corpo treinado.', Samurai: 'Honra e katana.',
+  'Black Leg': 'Chutes em chamas; as mãos nunca lutam.', Esgrimista: 'Duelista veloz que reage a tudo.', Herói: 'Poder oculto, companheiros fiéis ou arma sagrada.', Solfista: 'Esgrima e música que inspira.', 'Usuário Ínsito': 'Começa com uma Akuma no Mi e vive dela.'};
 const wzPasso = () => { const p = (location.hash.split('?p=')[1] || '').split('&')[0]; return PASSOS.some(x => x[0] === p) ? p : 'especie'; };
 const wzSt = () => S.wz || (S.wz = {met: '', b: {}, ob: {}, esp: true, est: true, vis: {}, eq: {}, velha: true, fim: true});
 const wzAberta = () => !!S.wz && !S.wz.fim;
@@ -75,19 +76,20 @@ function eqDevolve(tag) {
   delete w.eq[tag];
 }
 function eqPega() {
-  const w = wzSt(), E = EQ_ESTILO[S.classes[0].est], i = Math.min(num(w.eq.op), E.op.length - 1), o = E.op[i];
+  const w = wzSt(), E = EQ_ESTILO[S.classes[0].est], i = Math.min(num(w.eq.op), E.op.length - 1), o = E.op[i]; if (!o) return;
   if (typeof o === 'number') { S.belly = num(S.belly) + o; w.eq.venda = o; }
   else if (Array.isArray(o)) o.forEach(([n, q]) => eqLinha(n, q, 'est'));
   else {
     const L = Array.from({length: o.n}, (_, j) => (w.eq.arma || [])[j]); if (!L.every(Boolean)) { toast('Escolha a arma primeiro.'); return; }
     [...new Set(L)].forEach(n => eqLinha(n, L.filter(x => x === n).length, 'est'));
   }
+  if (E.mais) { S.belly = num(S.belly) + E.mais; w.eq.venda = num(w.eq.venda) + E.mais; }
   w.eq.est = true;
 }
 function eqBelly(soma) { const w = wzSt(), v = soma * 1000; S.belly = num(S.belly) + v; w.eq.bel = v; toast(`+${fmtB(v)}`); }
 
 /* ---------- telas ---------- */
-const wzHead = (t, d, p) => `<div class="wzhead"><h2 id="wzT" tabindex="-1">${t}</h2><p>${d}${p ? ` <span class="pg">p${p}</span>` : ''}</p></div>`;
+const wzHead = (t, d, p) => `<div class="wzhead"><h2 id="wzT" tabindex="-1">${t}</h2><p>${d}${p ? ` <span class="pg">${pgTx(p)}</span>` : ''}</p></div>`;
 const wzArte = (fn, n) => { const s = typeof fn === 'function' ? fn(n) : ''; return s ? `<span class="wzimg"><img src="${esc(s)}" alt="" loading="lazy"></span>` : ''; };
 const wzCard = (act, n, tx, on, img) => `<button class="wzcard ${on ? 'on' : ''}" data-act="${act}" data-k="${esc(n)}" aria-pressed="${!!on}">${img}<b>${esc(n)}</b><small>${esc(tx)}</small><span class="wztag">Escolhido</span></button>`;
 const wzFalta = p => { const L = C.pend.filter(x => x.passo === p); return L.length ? `<ul class="wzfalta" role="status">${L.map(x => `<li><span><b>${esc(x.nome)}</b>: ${x.k === 'base' ? 'confira e passe para o próximo passo' : faltaTx(x)}</span><small>${esc(x.dica)}</small></li>`).join('')}</ul>` : ''; };
@@ -111,8 +113,8 @@ const WZ = {
   estilo() {
     const w = wzSt(), e = w.est ? EST[S.classes[0].est] : null, pr = e ? atrsPrimarios(e.nome) : [];
     return `${wzHead('Estilo de Combate', 'É a sua vocação: define o dado de vida, as Técnicas e as salvaguardas.', 34)}
-    <div class="wzcards">${DATA.estilos.map(x => wzCard('wzEst', x.nome, `${EST_TX[x.nome] || ''} d${x.dv}, ${x.primario.map(a => ATRN[a]).join(' ou ')}.`, w.est && S.classes[0].est === x.nome, wzArte(typeof arteEstilo === 'function' && arteEstilo, x.nome))).join('')}</div>
-    ${e ? `<div class="wzdet"><h3>${esc(e.nome)} ${pg(e.p)}</h3><p>Dado de vida d${e.dv}. Salvaguardas: ${e.salvaguardas.map(a => ATRN[a]).join(' e ')}. Perícias: ${esc(e.pericias)} Proficiência com: ${esc(e.equipProf)}</p>
+    ${estGrupos().map(([g, L], j) => `<h3 class="wzh">${j ? `${EC_NOME} <span class="chip ec">material extra</span>` : esc(g)}</h3>${j ? '<p>Vêm de outro PDF, feito para o OP RPG 2.0, e não do Livro do Jogador. Combine com o Narrador antes de usar.</p>' : ''}<div class="wzcards">${L.map(x => wzCard('wzEst', x.nome, `${EST_TX[x.nome] || ''} d${x.dv}, ${x.primario.map(a => ATRN[a]).join(' ou ')}.`, w.est && S.classes[0].est === x.nome, wzArte(typeof arteEstilo === 'function' && arteEstilo, x.nome))).join('')}</div>`).join('')}
+    ${e ? `<div class="wzdet"><h3>${esc(e.nome)} ${pg(e.p)} ${ecChip(e.p)}</h3>${e.livro === 'ec' ? exEscolhas() : ''}<p>Dado de vida d${dvDe(e.nome, S)}. Salvaguardas: ${e.salvaguardas.map(a => ATRN[a]).join(' e ')}. Perícias: ${esc(e.pericias)} Proficiência com: ${esc(e.equipProf)}</p>
       <div class="row"><label>Atributo primário${sel('classes.0.prim', pr.map(a => [a, ATRN[a]]), 'data-wz="prim"' + (pr.length < 2 ? ' disabled' : ''))}</label>
         <label>Arma favorita ${pg(37)}<select data-wz="fav"><option value="">Escolha</option>${favoritasDe(e.nome).map(n => `<option value="${esc(n)}" ${(n === 'Corporal' ? S.corporal : S.armaFav === n && !S.corporal) ? 'selected' : ''}>${n === 'Corporal' ? 'Corporal (os próprios golpes)' : esc(n)}</option>`).join('')}</select></label></div>
       ${(e.caracteristicas || []).filter(c => c.nivel <= num(S.classes[0].nivel) && c.nome !== 'Técnicas').map(c => wzMore(`${esc(c.nome)} <small>nível ${c.nivel}</small>`, c.texto)).join('')}</div>
@@ -131,7 +133,7 @@ const WZ = {
     const a = DATA.antecedentes.find(x => x.nome === S.antecedente), I = individualidades(S), lista = (re, t) => S.habs.map((h, i) => [h, i]).filter(([h]) => re.test(h.cat || '')).map(([h, i]) => `<div class="wzit on"><div><b>${esc(h.n)}</b> <small>${esc(h.cat)} · ${pg(h.p)}</small></div><button data-act="rmHab" data-i="${i}" aria-label="Remover ${esc(h.n)}">Remover</button></div>`).join('');
     const op = (L, k) => `<select data-wz="indiv" aria-label="Adicionar ${k}"><option value="">Adicionar ${k}…</option>${[...new Set(L.map(x => x.cat))].map(c => `<optgroup label="${esc(c)}">${L.filter(x => x.cat === c && !S.habs.some(h => h.n === x.nome && h.cat === c)).map(x => `<option value="${esc((k === 'Singularidade' ? 'ori:' : 'oni:') + x.nome)}">${esc(x.nome)}</option>`).join('')}</optgroup>`).join('')}</select>`;
     return `${wzHead('De onde você vem?', 'O antecedente vem antes dos atributos porque ele dá +2 em um deles.', 170)}
-    <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...DATA.antecedentes.map(x => x.nome)], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
+    <div class="wzdet" style="margin-top:0"><div class="row"><label>Antecedente${sel('antecedente', [['', 'Escolha'], ...antOpcoes()], 'data-r')}</label><label>Caminho ${pg(161)}${sel('caminho', [['', 'Escolha'], ...CAMINHOS], 'data-r')}</label></div>
       ${a ? `<p>${esc((a.texto.match(/Perícia: [^\n]*/) || [''])[0])}</p>${wzMore('Texto do antecedente', a.texto)}` : ''}
       <label style="margin-top:10px">Sonho ${pg(160)}${inp('sonho', 'text', 'placeholder="o que faz você ir para o mar"')}</label>
       <label style="margin-top:10px">Código de honra (opcional)${inp('codigo')}</label></div>
@@ -166,7 +168,7 @@ const WZ = {
   },
   tecnicas() {
     const est = S.classes[0].est, e1 = EST[est] || {}, n = Math.min(3, C.N), q = wzQ.trim().toLowerCase(), tem = new Set(hbsDe(S));
-    const HBs = DATA.habilidadesBasicas.filter(h => !q || (h.nome + ' ' + h.texto).toLowerCase().includes(q)), nv = num(S.classes[0].nivel), T = (e1.tecnicas || []).filter(t => t.tipo === 'auxiliar' || t.grau <= grauMax(nv)), minhas = new Set(S.tecnicas.map(t => t.n));
+    const HBs = DATA.habilidadesBasicas.filter(h => !q || (h.nome + ' ' + h.texto).toLowerCase().includes(q)), nv = num(S.classes[0].nivel), gen = exGenio(S).includes(est), T = (gen ? [] : e1.tecnicas || []).filter(t => t.tipo === 'auxiliar' || t.grau <= grauMax(nv)), minhas = new Set(S.tecnicas.map(t => t.n));
     const L = C.lembretes.find(x => x.k === 'tec') || {tem: 0, dev: 0}, usadas = S.hbs.slice(0, 3).filter(Boolean).length;
     if (!wzSt().est) return `${wzHead('Habilidades e Técnicas', 'Falta escolher o Estilo de Combate: é ele que dá as Técnicas.')}<p><button class="pri" data-act="wzIr" data-k="estilo">Escolher o Estilo</button></p>`;
     const btn = (on, a, k, l) => `<button class="sm ${on ? '' : 'pri'}" data-act="${a}" data-k="${esc(k)}" aria-label="${on ? 'Remover' : 'Adicionar'} ${esc(l)}">${on ? 'Remover' : 'Adicionar'}</button>`;
@@ -175,11 +177,11 @@ const WZ = {
     <h3 class="wzh">Habilidades Básicas</h3><p role="status"><b>${usadas} de ${n}</b> ${n > 1 ? 'escolhidas' : 'escolhida'}. Nenhuma pode repetir.</p>
     <input id="wzq" class="wzq" value="${esc(wzQ)}" placeholder="buscar, ex.: vida, sorte" aria-label="Buscar Habilidade Básica">
     <div class="hlist" id="wzHb" style="margin-top:10px">${HBs.filter(h => h.nome !== S.hbInata).map(h => habCard({n: h.nome, d: h.texto, p: h.p, k: 'esp', cat: 'Habilidade Básica'}, {have: tem.has(h.nome), end: btn(tem.has(h.nome), 'wzHb', h.nome, h.nome)})).join('') || '<p class="note">Nada encontrado.</p>'}</div>
-    <h3 class="wzh">Técnicas</h3><p role="status"><b>${L.tem} de ${L.dev}</b>. No 1º nível são uma de Combate e uma Auxiliar; seu grau máximo é ${grauMax(nv)}º. ${pg(35)}</p>
+    <h3 class="wzh">Técnicas</h3>${gen ? exGenHtml() : `<p role="status"><b>${L.tem} de ${L.dev}</b>. No 1º nível são uma de Combate e uma Auxiliar; seu grau máximo é ${grauMax(nv)}º. ${pg(35)}</p>`}
     <div class="hlist">${S.tecnicas.map((t, i) => t.fixa && T.some(x => x.nome === t.n) ? '' : tecCard(t, i, 'tecnicas')).join('')}
       ${T.map(t => habCard({n: t.nome, d: [t.dano, t.alc, t.desc].filter(Boolean).join('\n'), p: t.p, k: 'esp', cat: t.tipo === 'auxiliar' ? 'Auxiliar' : `Combate, ${t.grau}º grau`}, {have: minhas.has(t.nome), end: btn(minhas.has(t.nome), 'wzTec', t.nome, t.nome)})).join('')}</div>
-    <div class="row" style="margin-top:10px"><button class="sm" data-act="novaTec" data-o="estilo" data-t="combate">Criar Técnica de Combate</button><button class="sm" data-act="novaTec" data-o="estilo" data-t="auxiliar">Criar Técnica Auxiliar</button></div>
-    <p class="note">Criar a sua no lugar da pronta é permitido, com aprovação do Narrador.</p>`;
+    ${gen ? '' : `<div class="row" style="margin-top:10px"><button class="sm" data-act="novaTec" data-o="estilo" data-t="combate">Criar Técnica de Combate</button><button class="sm" data-act="novaTec" data-o="estilo" data-t="auxiliar">Criar Técnica Auxiliar</button></div>
+    <p class="note">Criar a sua no lugar da pronta é permitido, com aprovação do Narrador.</p>`}`;
   },
   equipamento() {
     const w = wzSt(), est = S.classes[0].est, E = EQ_ESTILO[est], pf = (S.profissoes[0] || {}).n, i = E ? Math.min(num(w.eq.op), E.op.length - 1) : 0, o = E && E.op[i];
@@ -189,8 +191,9 @@ const WZ = {
     const pronto = (t, tag, d) => `<div class="wzit on"><div><b>${t}</b><br><small>${esc(d)}</small></div><button data-act="wzEqTira" data-k="${tag}">Devolver</button></div>`;
     const do_ = tag => S.inv.filter(x => x.wz === tag).map(x => (num(x.qtd) > 1 ? x.qtd + '× ' : '') + x.nome).join(', ');
     return `${wzHead('Equipamento inicial', 'O Estilo dá armas e Bellys; a profissão dá as ferramentas.', 34)}
-    <h3 class="wzh">Do Estilo: ${esc(est)}</h3><div class="wzlist">${w.eq.est ? pronto('Armas recebidas', 'est', w.eq.venda ? fmtB(w.eq.venda) + ' no lugar da arma' : do_('est'))
-      : `<div class="wzit"><div class="row"><label>Opção${E.op.length > 1 ? `<select data-wz="eqop">${E.op.map((x, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(nome(x))}</option>`).join('')}</select>` : `<br><b>${esc(nome(o))}</b>`}</label>
+    <h3 class="wzh">Do Estilo: ${esc(est)}</h3><div class="wzlist">${w.eq.est ? pronto('Armas recebidas', 'est', E.mais ? do_('est') + ' e ' + fmtB(E.mais) : w.eq.venda ? fmtB(w.eq.venda) + ' no lugar da arma' : do_('est'))
+      : !E.op.length ? '<p>Este Estilo só dá Bellys.</p>'
+      : `<div class="wzit"><div class="row"><label>Opção${E.op.length > 1 ? `<select data-wz="eqop">${E.op.map((x, j) => `<option value="${j}" ${j === i ? 'selected' : ''}>${esc(nome(x))}</option>`).join('')}</select>` : `<br><b>${esc(nome(o))}${E.mais ? ' + ' + fmtB(E.mais) : ''}</b>`}</label>
         ${o && o.cat ? Array.from({length: o.n}, (_, j) => `<label>Arma${o.n > 1 ? ' ' + (j + 1) : ''}<select data-wz="eqarma" data-i="${j}"><option value="">Escolha</option>${DATA.armas.filter(a => a.cat === o.cat).map(a => `<option ${(w.eq.arma || [])[j] === a.nome ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select></label>`).join('') : ''}</div><button class="pri" data-act="wzEqPega">Pegar</button></div>`}
       ${w.eq.bel ? pronto('Bellys iniciais', 'bel', fmtB(w.eq.bel)) : `<div class="wzit"><div><b>Bellys: ${E.d.join('d')} × 1000</b><br><small>role aqui ou ponha a soma dos dados que você rolou na mesa</small></div><div class="row"><button class="pri" data-act="wzBel">Rolar ${E.d.join('d')}</button><label style="flex:0 1 110px">Soma<input id="wzSoma" type="number" inputmode="numeric" min="${E.d[0]}" max="${E.d[0] * E.d[1]}"></label><button data-act="wzBelMao">Usar soma</button></div></div>`}</div>
     ${PROF1[pf] && !S.semProf ? `<h3 class="wzh">Da profissão: ${esc(pf)}</h3><div class="wzlist">${w.eq.prof ? pronto('Ferramentas recebidas', 'prof', do_('prof')) : `<div class="wzit"><div><b>Ferramentas de ${esc(pf)}</b> ${pg(133)}<br><small>${esc(itensDaProf(pf).map(([n, q]) => (q > 1 ? q + '× ' : '') + n).join(', '))}</small></div><button class="pri" data-act="wzEqProf">Pegar</button></div>`}</div>` : ''}

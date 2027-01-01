@@ -17,6 +17,11 @@ function compCalc(x) {
     const c = DATA.criaturas.find(y => y.nome === x.modelo) || {};
     return {pvMax: c.pv || num(x.pvMax), cr: c.cr || num(x.cr), prof: c.prof || '', atk: x.atk, dano: x.danoTxt, tamanho: c.tamanho || x.tamanho, ini: mod((c.atr || {}).DES || 10), salv: null, fonte: 'Ficha do livro, p' + (c.p || '?') + ' (não escala com o nível)'};
   }
+  if (x.tipo === 'heroi') {   // Mestre do Harém (EC16–17): CR, PV e dano da tabela; o resto é igual ao do Herói
+    const k = COMP_HEROI[x.modelo] || COMP_HEROI.Healer;
+    return {pvMax: Math.max(1, Math.floor(C.pvMax * k.pv)), cr: k.cr, prof: C.prof, atk: C.prof + C.A[C.prim].m, dano: k.dano, tamanho: x.tamanho, ini: C.ini, salv: null,
+      fonte: `${x.modelo}: ${{0.5: 'metade do', 1: 'igual ao', 2: 'dobro do'}[k.pv]} seu PV, deslocamento ${k.desl}, ${k.eq}, vantagem na Salvaguarda de ${ATRN[k.v]}. Ataque = sua proficiência + mod. ${C.prim} (${pgTx('EC16')})`};
+  }
   return {pvMax: num(x.pvMax), cr: num(x.cr), prof: x.prof, atk: x.atk, dano: x.danoTxt, tamanho: x.tamanho, ini: '', salv: null, fonte: 'valores digitados'};
 }
 function imgSlot(i, k, url, label) {
@@ -49,6 +54,7 @@ function compCard(x, i) {
           <div class="row" style="gap:6px">${x.treinos.map((t, j) => `<span class="chip">${esc(t)} <button class="del" data-act="rmTreinoA" data-i="${i}" data-j="${j}" aria-label="Remover treino">×</button></span>`).join('')}
           <select data-act-sel="treinoA" data-i="${i}" aria-label="Adicionar treino"><option value="">+ treino</option>${DATA.animalVinculado.regras.map(r => `<option title="${esc(r.texto)}">${esc(r.nome)}</option>`).join('')}</select></div>`
         : x.tipo === 'livre' ? `<div class="row" style="margin-top:6px"><label style="flex:0 1 90px">PV máx.${inp(P + '.pvMax', 'number', 'data-r')}</label><label style="flex:0 1 80px">CR${inp(P + '.cr', 'number', 'data-r')}</label><label style="flex:0 1 90px">Ataque${inp(P + '.atk', 'text', 'data-r')}</label><label>Dano${inp(P + '.danoTxt', 'text', 'data-r')}</label><label style="flex:0 1 110px">Tamanho${sel(P + '.tamanho', TAMANHOS, 'data-r')}</label></div>`
+        : x.tipo === 'heroi' ? `<p>${ecChip('EC16')}</p>`
         : `<details class="src"><summary>Ficha do livro</summary>${txt((DATA.criaturas.find(c => c.nome === x.modelo) || {}).texto)}</details>`}
         <label style="margin-top:6px">Notas${ta(P + '.notas')}</label></div></div></article>`;
 }
@@ -56,6 +62,7 @@ function vComp() {
   return `<div class="grid"><section class="p c12"><h2>Companheiros <small>animal vinculado, criaturas do livro ou do zero</small></h2>
     <div class="row"><button class="sm pri" data-act="addComp" data-t="animal">+ Animal Vinculado (Adestrador)</button>
       ${DATA.criaturas.map((c, j) => `<button class="sm ghost" data-act="addComp" data-t="criatura" data-j="${j}">+ ${esc(c.nome)} ${pg(c.p)}</button>`).join('')}
+      ${exTipos(S).includes('harem') ? Object.keys(COMP_HEROI).filter(k => !S.comp.some(x => x.tipo === 'heroi' && x.modelo === k)).map(k => `<button class="sm pri" data-act="addComp" data-t="heroi" data-k="${k}">+ ${k} (Herói) ${pg('EC16')}</button>`).join('') : ''}
       <button class="sm ghost" data-act="addComp" data-t="livre">+ Do zero</button></div>
     <p class="note" style="margin-top:6px">O Animal Vinculado acompanha seu nível sozinho: PV, CR e proficiência vêm da sua ficha. Imagens: clique no quadro e cole com Ctrl+V, ou envie um arquivo; elas são reduzidas antes de salvar.</p></section>
     <section class="c12" style="display:flex;flex-direction:column;gap:14px">${S.comp.map(compCard).join('') || '<p class="note p">Nenhum companheiro ainda.</p>'}</section></div>`;

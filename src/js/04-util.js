@@ -15,9 +15,9 @@ const sel = (p, opts, extra = '') => {
 const ta = (p, ph = '', extra = '') => `<textarea data-p="${esc(p)}" placeholder="${esc(ph)}" ${extra}>${esc(getP(S, p) || '')}</textarea>`;
 // valor calculado que se atualiza sem redesenhar a página (data-k; data-c dá conflito com estilos antigos)
 const cv = (k, v) => `<span data-k="${esc(k)}">${esc(v)}</span>`;
-const pg = p => p ? `<span class="pg">p${esc(p)}</span>` : '';
+const pg = p => p ? `<span class="pg">${esc(pgTx(p))}</span>` : '';
 // "de onde veio": lista das partes de um número
-const partsTxt = ps => ps.map(x => `${typeof x.v === 'number' ? sg(x.v) : x.v} ${x.l}${x.p ? ' (p' + x.p + ')' : ''}`).join(' · ');
+const partsTxt = ps => ps.map(x => `${typeof x.v === 'number' ? sg(x.v) : x.v} ${x.l}${x.p ? ' (' + pgTx(x.p) + ')' : ''}`).join(' · ');
 const partsHtml = (ps, k) => `<small class="src"${k ? ` data-k="${esc(k)}"` : ''}>${esc(partsTxt(ps))}</small>`;
 const fmtM = v => String(+(+v).toFixed(1)).replace('.', ',') + ' m';
 const fmtB = v => '฿ ' + (+v || 0).toLocaleString('pt-BR');

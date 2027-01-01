@@ -27,7 +27,7 @@ function autoHabs() {
 const ppDe = d => { const m = String(d || '').match(/(\d+)\s?PP\b/); return m ? m[1] : ''; };
 function habCard(h, o = {}) {
   const chips = [`<span class="chip">${esc(h.cat || h.g || '')}</span>`];
-  if (h.p) chips.push(`<span class="chip plain">p${esc(h.p)}</span>`);
+  if (h.p) chips.push(`${ecChip(h.p)}<span class="chip plain">${esc(pgTx(h.p))}</span>`);
   if (h.nv) chips.push(`<span class="chip plain">nível ${h.nv}</span>`);
   if (h.pt) chips.push(`<span class="chip plain">${h.pt} PT</span>`);
   if (h.req && h.req !== 'Nenhum') chips.push(`<span class="chip plain">${esc(h.req)}</span>`);
@@ -66,20 +66,20 @@ function vHabs() {
   <section class="p c12"><h2>Na ficha <small>as automáticas vêm do Estilo, da espécie, do antecedente e da profissão</small></h2>${habList(true)}
     <button class="sm ghost" data-act="custom" style="margin-top:10px">+ Habilidade personalizada</button>
     <label style="margin-top:12px">Anotações${ta('reg.notas')}</label></section>
-  <section class="p c12"><h2>Catálogo do Livro do Jogador 2.1 <small>${catalogo().length} entradas</small></h2>
+  <section class="p c12"><h2>Catálogo <small>Livro do Jogador 2.1 e ${EC_NOME}, ${catalogo().length} entradas</small></h2>
     <div class="filters">
       <label>Buscar<input id="fq" value="${esc(F.q)}" placeholder="nome ou texto, ex.: navegador"></label>
-      <label>Categoria<select id="fcat"><option value="">Tudo</option>${cats.map(c => `<option ${F.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label>Categoria<select id="fcat"><option value="">Tudo</option><option value="ec" ${F.cat === 'ec' ? 'selected' : ''}>Só ${EC_NOME}</option>${cats.map(c => `<option ${F.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" id="fonly" ${F.only ? 'checked' : ''}> esconder as que já tenho</label>
     </div>
-    <div class="chips" style="margin:8px 0">${['Habilidade Básica', 'Maestria', 'Singularidades Suaves', 'Defeitos Suaves', 'Treinamentos Simples', 'Profissão', 'Antecedente'].filter(c => cats.includes(c)).map(c => `<button class="chip ${F.cat === c ? '' : 'plain'}" data-act="fChip" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="chips" style="margin:8px 0">${['Habilidade Básica', 'Maestria', 'Singularidades Suaves', 'Defeitos Suaves', 'Treinamentos Simples', 'Profissão', 'Antecedente'].filter(c => cats.includes(c)).map(c => `<button class="chip ${F.cat === c ? '' : 'plain'}" data-act="fChip" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip ec ${F.cat === 'ec' ? '' : 'plain'}" data-act="fChip" data-c="ec">${EC_NOME}</button></div>
     <div id="cat" class="hlist"></div><p id="catMore" class="note"></p></section></div>`;
 }
 function catFilter() {
   const q = F.q.trim().toLowerCase(), mine = new Set(S.habs.map(h => h.id).concat(S.treinos.map(t => 'desp:' + t.n)));
   return catalogo().filter(h => {
     if (F.only && mine.has(h.id)) return false;
-    if (F.cat && h.cat !== F.cat) return false;
+    if (F.cat && (F.cat === 'ec' ? !ehEC(h.p) : h.cat !== F.cat)) return false;
     if (q && !(h.n.toLowerCase().includes(q) || h.d.toLowerCase().includes(q))) return false;
     return true;
   });

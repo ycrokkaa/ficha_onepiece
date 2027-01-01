@@ -94,7 +94,8 @@ main.addEventListener('click', async e => {
   if (a === 'impTexto') { const t = ($('#tInim') || {}).value || ''; if (!t.trim()) { toast('Cole o texto primeiro.'); return; } impPrevia(lerTextoInim(t), 'Texto colado'); return; }
   if (a === 'impOk') { impConfirma(); return; }
   if (a === 'impExporta') { inimExportar(); return; }
-  if (a === 'rmTec') { armDel(b, 'Confirmar', () => { getP(S, b.dataset.b).splice(i, 1); queueSave(); keepScroll(render); }); return; }
+  if (/^ex[A-Z]/.test(a)) { exAct(a, b); queueSave(); keepScroll(render); return; }
+  if (a === 'rmTec') { armDel(b, 'Confirmar', () => { const [x] = getP(S, b.dataset.b).splice(i, 1); if (x && x.gi) S.treinos = S.treinos.filter(t => t.gi !== x.id); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
   if (a === 'cond' || a === 'traco' || a === 'quebrador' || a === 'salvP' || a === 'etapa') e.preventDefault();
@@ -111,9 +112,9 @@ main.addEventListener('click', async e => {
     cura() { const v = num(($('#qPV') || {}).value); if (!v) return; S.pv.dano = Math.max(0, num(S.pv.dano) - v); toast(`+${v} PV.`); },
     gastaPP() { gastaPP(num(($('#qPP') || {}).value), 'gasto manual'); },
     recPP() { const v = num(($('#qPP') || {}).value); S.pp.gasto = Math.max(0, num(S.pp.gasto) - v); toast(`+${v} PP.`); },
-    usarPP() { gastaPP(+b.dataset.n, b.dataset.l || 'Técnica'); },
-    descCurto() { toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).'); },
-    descLongo() { const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
+    usarPP() { const n = +b.dataset.n, l = b.dataset.l || 'Técnica', id = b.dataset.t; if (exPagaPV(n, l, id)) return; if (gastaPP(n, l)) exPagou(id, n, l); },
+    descCurto() { exDescanso(false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).'); },
+    descLongo() { exDescanso(true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
       S.pp.gasto = num(S.exaustao) > 0 ? Math.max(0, num(S.pp.gasto) - Math.floor(c.ppMax / 2)) : 0; S.pp.temp = 0;
       S.dvGastos = Math.max(0, num(S.dvGastos) - Math.max(1, Math.floor(c.N / 2)));
       const ex = num(S.exaustao) > 0; if (ex) S.exaustao = num(S.exaustao) - 1;
@@ -141,7 +142,7 @@ main.addEventListener('click', async e => {
     rmEf() { const T = getP(S, b.dataset.b)[i]; T.efeitos.splice(j, 1); openT = T.id; },
     addMP() { S.akuma.mps.push({n: '', req: 'Ação Bônus', pts: 0, d: '', aberta: true}); }, rmMP() { S.akuma.mps.splice(i, 1); },
     addPoint() { S.akuma.points.push({n: 'Point', d: ''}); }, rmPoint() { S.akuma.points.splice(i, 1); },
-    addComp() { const t = b.dataset.t, x = compBlank(t); if (t === 'criatura') { const c = DATA.criaturas[j]; Object.assign(x, {n: c.nome, modelo: c.nome, pvMax: c.pv, cr: c.cr}); } S.comp.push(x); },
+    addComp() { const t = b.dataset.t, x = compBlank(t); if (t === 'criatura') { const c = DATA.criaturas[j]; Object.assign(x, {n: c.nome, modelo: c.nome, pvMax: c.pv, cr: c.cr}); } if (t === 'heroi') Object.assign(x, {n: b.dataset.k, modelo: b.dataset.k}); S.comp.push(x); },
     rmTreinoA() { S.comp[i].treinos.splice(j, 1); },
     invocar() { const x = S.comp[i]; if (!x) return; if (!gastaPP(num(x.custo), (x.n || 'companheiro') + (b.dataset.aut ? ' com Autonomia' : ''))) return; x.ativa = true; x.autonoma = !!b.dataset.aut; if (!num(x.custo)) toast((x.n || 'Companheiro') + ' invocado' + (x.autonoma ? ' com Autonomia.' : '.')); },
     dispensar() { const x = S.comp[i]; if (x) { x.ativa = false; x.autonoma = false; toast((x.n || 'Companheiro') + ' dispensado.'); } },

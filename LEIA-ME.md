@@ -48,10 +48,30 @@ Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor 
 7. **Animal Vinculado (p135):** o texto diz que o ataque usa “o atributo primário (à escolha do jogador)” e o dano “1d4 + o modificador do atributo principal do adestrador”. A ficha usa FOR ou DES **do animal**, à escolha; troque nas notas se a mesa ler diferente.
 8. **Ataque desarmado (p290):** 1 + mod. de FOR; com Corpo de Guerreiro, o dado da tabela da p38. Armas Marciais usam esse dado (p251).
 9. **Heavy Point (p221):** PV fixos pela tabela Físico Animalesco, iguais aos da planilha.
-10. **Coisas fora do Livro do Jogador 2.1** que aparecem na planilha (Black Leg, Esgrimista, Solfista, Herói, Usuário Ínsito, Guerreiro-Oni, Ogros, PP 5× nível do Ínsito): não existem no livro 2.1, então não entram nas contas. Use os campos “outros” e as anotações.
+10. **Coisas fora do Livro do Jogador 2.1** que aparecem na planilha e não temos em livro (Guerreiro-Oni, Ogros): não entram nas contas. Use os campos “outros” e as anotações. Black Leg, Esgrimista, Herói, Solfista e Usuário Ínsito entraram pelo PDF dos Estilos Exclusivos (seção abaixo).
 11. **Inimigos e bestiário:** o Narrador cria fichas de inimigo na aba *Campanhas › Inimigos*; elas ficam na tabela `inimigos` (só o dono lê e grava). O bestiário tem as 74 fichas do **Manual dos Inimigos – Prévia 2.0 (playtest, atualizado em 13/04/2026)**, lidas pela tabela do PDF (coluna da esquerda = seção), mais o que o LJ e o Guia têm com ficha completa: Cobra Bélica (LJ p23), Robô (LJ p146), Planta Carnívora Diabólica (GN p91) e as armas de cerco (GN p119–120). Como é playtest, os números podem mudar: quando sair a versão final, rode `tools/extrair.py` com o PDF novo. Ao escolher o ND, o site mostra a tabela “Estatísticas de Criatura por ND” (GN p124) e só preenche os números se o Narrador pedir; ataques não são inventados. O livro se contradiz no Robô: a ficha diz 10.000 XP, mas a tabela de XP por ND (GN p126) dá 5.900 para ND 10; a ficha mostra o valor da própria ficha e a calculadora usa a tabela. Iniciativa de inimigos: uma jogada só (d20 + DES) para cada grupo igual (LJ p284).
 12. **Importar inimigos:** *Campanhas › Inimigos › Importar* lê .json, .xlsx, .docx (Word/Google Docs) e .txt ou texto colado, todos no mesmo formato. Os modelos ficam em `modelos/` e saem de `tools/modelos_inimigos.py` (o exemplo é o Sargento do Manual). Antes de salvar, o site mostra cada inimigo com os erros (sem nome, sem PV, ND fora da tabela, número inválido, atributo fora de 1–40), que bloqueiam, e os avisos (campo desconhecido, XP que não bate com o ND, atributo vazio = 10), que não bloqueiam. O texto também entende o bloco do livro colado (rótulos como “Pontos de Vida:” e a linha FOR DES CON…). Texto livre sem rótulos não é adivinhado. *Exportar (.json)* sai no mesmo formato, então dá para levar inimigos de uma conta para outra.
 13. **Importar a planilha .xlsx:** testado com o modelo vazio do Lucco. As células de técnicas e treinamentos foram mapeadas pelo modelo; se uma planilha preenchida trouxer algo no lugar errado, use **Desfazer** logo depois.
+
+## Estilos Exclusivos (material extra)
+
+Fonte: **Estilos de Combate Exclusivos – OP RPG 2.0** (revisado em 19/03/2026). Traz Black Leg, Esgrimista, Herói, Solfista, Usuário Ínsito e o antecedente Berço Animalesco. `tools/ext_exclusivos.py` lê o PDF e marca cada item com `livro: 'ec'`; a página vem como `EC5` (página do PDF) e o site mostra “Exclusivos p5” e a etiqueta **Estilos Exclusivos**. As regras ficam em `src/js/03b-exclusivos.js`, e a tela e os botões em `src/js/07b-exclusivos-tela.js`. Os usos, efeitos ligados e escolhas ficam em `S.ex`, dentro da ficha.
+
+O PDF foi escrito para o 2.0 e a ficha segue o 2.1. Onde o texto cita uma regra geral (graus, Genialidade Inusitada, Habilidades Básicas), vale o 2.1. Onde o texto não fecha, o site faz assim:
+
+1. **Dado do Fogo extra nas Técnicas (Diable Jambe, EC6):** o texto diz quantos dados, não qual dado. O cartão mostra só a quantidade.
+2. **Rompante Diabólico (EC33):** volta no descanso curto até o 14º nível e só no longo a partir do 15º, que é onde o texto cita o descanso longo.
+3. **Herói Lendário (EC20):** com dois caminhos, vale o maior dado de vida. A opção de 30 dados não soma os +5 do Despertar Heroico.
+4. **Companheiros do Herói (EC16):** o ataque usa a proficiência e o atributo primário do Herói, porque o texto só diz que o que falta é “igual ao seu”.
+5. **Tanker (EC17):** a CR “se torna” 10 + proficiência + Vontade. Isso troca os modificadores da CR, e os bônus de itens e outros efeitos continuam somando.
+6. **Defesa Infundida (EC32):** a cura é limitada a 5 × nível por descanso longo; o texto não diz o período. Os PD usados no máximo de PV saem do total para sempre.
+7. **PP do Objeto Infundido (EC32):** ao tirar do objeto, viram PP temporários. Gaste só em Técnica da Akuma no Mi.
+8. **Sobrecarga Explosiva (EC33):** descontrola com 6 ou mais, como no texto.
+9. **Genialidade Inusitada (Herói e Ínsito):** estes Estilos não ganham Técnicas por nível nem as da Akuma no Mi. Cada Técnica aprendida lança o treinamento com os dias da p178. A ficha não bloqueia a Técnica em treinamento, só avisa.
+10. **Uso Controlado (EC33):** a ficha conta o que faltava de cada grau olhando as Técnicas de agora, não as do dia em que o nível chegou.
+11. **Mestre do Estilo (18º nível):** os 6 pontos entram no guia, em Atributos. Em ficha de antes do guia, digite no campo Bônus.
+
+Não é automático, por depender da mesa: condições impostas aos inimigos, reações, dano que ignora resistência, duração em minutos e fim de encontro.
 
 ## Guia de criação e pendências
 
@@ -63,7 +83,7 @@ Onde o livro não decide, o site não inventa regra: usa campo livre ou o valor 
 
 ## Testes antes de cada push
 
-Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG.
+Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG. Estilos Exclusivos: os cinco no 1º, 7º, 11º e 20º nível em todas as abas, mais os usos, descansos, contadores e custos de cada um.
 
 ## Cartaz de procurado
 

@@ -1,0 +1,17 @@
+/* ===== Estilos Exclusivos: etiqueta da fonte e painel de poderes ===== */
+.chip.ec{background:color-mix(in srgb,var(--ind) 16%,transparent);color:inherit;border:1px dashed var(--ind)}
+.chip.ec.plain{background:transparent}
+.exest{margin:16px 0 8px}
+.exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-top:10px}
+.exr{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:var(--r1);padding:10px 12px}
+.exr.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.exr>small{color:var(--mute);font-size:13.5px;line-height:1.4}
+.exr .row{gap:6px;margin-top:auto;align-items:end}.exr .row label{flex:1 1 84px}
+.exh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.exn{margin-left:auto;font-weight:700;font-family:var(--num),system-ui;white-space:nowrap}
+.exi{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.exlog{margin:10px 0 0;font-weight:700}
+.exgi{border:1px solid var(--line);border-radius:var(--r1);padding:12px 14px;margin-top:12px}
+.exgi h3{margin:0 0 6px}.exgi .row{margin:10px 0 6px;align-items:end}
+.exr button:disabled{opacity:.4;cursor:not-allowed}
+:is(h2,h3) .chip.ec{font:700 12px/1.4 "Alegreya Sans",system-ui,sans-serif;letter-spacing:0;vertical-align:middle}

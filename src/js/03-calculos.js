@@ -3,9 +3,10 @@
 const pt = (l, v, p) => ({l, v, p});
 const soma = ps => ps.reduce((a, x) => a + (typeof x.v === 'number' ? x.v : 0), 0);
 const temHB = (s, n) => hbsDe(s).includes(n);
-function hbsDe(s) {
-  const l = [];
-  if (s.hbInata) l.push(s.hbInata);
+// so = só as escolhidas pelo jogador, sem as que um Estilo Exclusivo dá de graça
+function hbsDe(s, so) {
+  const l = so ? [] : exHbs(s).filter((h, i, L) => L.indexOf(h) === i);
+  if (s.hbInata && !l.includes(s.hbInata)) l.push(s.hbInata);
   for (const h of s.hbs || []) if (h && !l.includes(h)) l.push(h);
   return l;
 }
@@ -43,7 +44,7 @@ function calc(s) {
   C.A = {};
   for (const a of ATR) {
     const x = s.atr[a] || {};
-    const v = num(x.base) + num(x.bonus);
+    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0);
     C.A[a] = {v, m: mod(v)};
     if (v > 30) C.avisos.push(`${ATRN[a]} ${v} passa de 30, o máximo das Bênçãos Épicas (p116).`);
     else if (v > 20 && N < 12 && !C.epico) C.avisos.push(`${ATRN[a]} ${v} passa de 20: o AVA só leva acima de 20 a partir do 12º nível (p41 e seguintes).`);
@@ -59,13 +60,14 @@ function calc(s) {
   C.salv = {};
   for (const a of ATR) {
     const x = s.salv[a] || {};
-    const prof = x.p === undefined || x.p === null ? salvEst.includes(a) : !!x.p;
+    const mente = ['SAB', 'VON', 'PRE'].includes(a) && exNv(s, 'Solfista') >= 14;   // Mente Imprevisível (EC27)
+    const prof = x.p === undefined || x.p === null ? salvEst.includes(a) || mente : !!x.p;
     const parts = [pt('mod. ' + a, M(a), 11)];
-    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : ''), C.prof, 11));
+    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : mente ? ' (Mente Imprevisível)' : ''), C.prof, mente && !salvEst.includes(a) ? 'EC27' : 11));
     if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
-    C.salv[a] = {t: soma(parts), parts, prof, auto: salvEst.includes(a)};
+    C.salv[a] = {t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente};
   }
   // ---------- perícias (p260) ----------
   C.per = {};
@@ -73,7 +75,9 @@ function calc(s) {
     const x = s.per[n] || {};
     const atr = x.a || a;
     const parts = [pt('mod. ' + atr, M(atr), 260)];
-    if (x.p || x.e) parts.push(pt(x.e ? 'proficiência dobrada' : 'proficiência', x.e ? C.prof * 2 : C.prof, x.e ? 22 : 260));
+    const som = x.p && !x.e && exNv(s, 'Solfista') >= 11 && ['Atuação', 'Acrobacia', 'Furtividade'].includes(n);   // Mestre do Som (EC27)
+    if (som) parts.push(pt('proficiência dobrada (Mestre do Som)', C.prof * 2, 'EC27'));
+    else if (x.p || x.e) parts.push(pt(x.e ? 'proficiência dobrada' : 'proficiência', x.e ? C.prof * 2 : C.prof, x.e ? 22 : 260));
     if (((varDe(s) || {}).per || {})[n]) parts.push(pt(s.varEsp, varDe(s).per[n], (ESPC[s.especie] || {}).p));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
@@ -85,7 +89,7 @@ function calc(s) {
   C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20;
   // ---------- Pontos de Vida ----------
   const pvp = [];
-  const dv1 = Math.max(dvDe(c1.est), 0);
+  const dv1 = Math.max(dvDe(c1.est, s), 0);
   const pe = pvBaseEspecie(s);
   const vitalidade = temHB(s, 'Quebrador de Regras') && (s.quebrador || []).includes('Vitalidade Exuberante');
   const passo = d => vitalidade ? (d >= 12 ? 12 : d + 2) : d;            // p40: d8→d10→d12
@@ -95,7 +99,7 @@ function calc(s) {
   pvp.push(pt('mod. CON no 1º nível', pvCon, 10));
   // níveis seguintes: um dado por nível, de cada Estilo
   const niveisSeg = [];
-  s.classes.forEach((c, i) => { for (let k = i === 0 ? 2 : 1; k <= num(c.nivel); k++) niveisSeg.push({est: c.est, d: passo(dvDe(c.est))}); });
+  s.classes.forEach((c, i) => { for (let k = i === 0 ? 2 : 1; k <= num(c.nivel); k++) niveisSeg.push({est: c.est, d: passo(dvDe(c.est, s))}); });
   let semRol = 0, somaDados = 0;
   niveisSeg.forEach((x, i) => {
     const r = s.pvRol[i];
@@ -118,6 +122,7 @@ function calc(s) {
   if (C.epico) { const vig = DATA.epicos.linhas.filter(r => r.nivel <= C.epico && r.nivel % 2 === 1).length; if (vig) pvp.push(pt(`Vigor Lendário × ${vig}`, 20 * vig, 116)); }
   const tracoRob = (s.akuma.tracos || []).includes('Criatura Robusta');
   if (s.akuma.tem && tracoRob) pvp.push(pt('Criatura Robusta (Traço Ancestral)', 20, 219));
+  pvp.push(...exPVParts(s));
   for (const h of s.habs) if (h.on !== false && num(h.pv)) pvp.push(pt(h.n, num(h.pv), h.p));
   if (num(s.outros.pv)) pvp.push(pt('outros', num(s.outros.pv)));
   C.pvParts = pvp;
@@ -130,6 +135,7 @@ function calc(s) {
   const ppp = [];
   if (C.epico) ppp.push(pt(`Nível Épico ${C.epico}`, DATA.epicos.linhas.find(r => r.nivel === C.epico).pp, 116));
   else ppp.push(pt(`4 × nível (${N})`, 4 * N, 36));
+  ppp.push(...exPPParts(s));
   for (const h of s.habs) if (h.on !== false && num(h.ppb)) ppp.push(pt(h.n, num(h.ppb), h.p));
   if (num(s.outros.pp)) ppp.push(pt('outros', num(s.outros.pp)));
   C.ppParts = ppp;
@@ -148,6 +154,9 @@ function calc(s) {
     crp.push(pt(`mod. ${C.prim} no lugar de DES — Defesa Ofensiva`, M(C.prim), 38));
     if (s.togs.armaFav) crp.push(pt('Em Guarda (½ proficiência, empunhando a Arma Favorita)', Math.floor(C.prof / 2), 38));
   } else crp.push(pt('mod. DES', M('DES'), 12));
+  // Tanker (EC17): a até 3 m dele a CR se torna 10 + proficiência + VON
+  if (exTipos(s).includes('harem') && exT(s).tanker && s.comp.some(x => x.tipo === 'heroi' && x.modelo === 'Tanker')) crp.splice(1, crp.length, pt('proficiência (perto do Tanker)', C.prof, 'EC17'), pt('mod. VON (perto do Tanker)', M('VON'), 'EC17'));
+  crp.push(...exCRParts(s));
   for (const h of s.habs) if (h.on !== false && num(h.cr)) crp.push(pt(h.n, num(h.cr), h.p));
   if (num(s.outros.cr)) crp.push(pt('outros (escudo, armadura, efeitos)', num(s.outros.cr)));
   C.crParts = crp;
@@ -171,13 +180,19 @@ function calc(s) {
   C.cdHaki = 8 + C.prof + M('VON');
   // ---------- ataque desarmado (p290 e Corpo de Guerreiro p38) ----------
   const fav = s.corporal;
-  const atrD = fav ? C.prim : 'FOR';
+  const atrD = (exTipos(s).includes('poder') ? ['VON'] : []).reduce((a, b) => M(b) > M(a) ? b : a, fav ? C.prim : 'FOR');   // Punho da Vontade (EC16)
   let dado = '1';
   if (cg) dado = (DATA.ataqueDesarmado.faixas.find(f => Math.min(N, 20) >= f.de && Math.min(N, 20) <= f.ate) || {}).dado || '1d4';
-  C.desarmado = {atk: M(atrD) + C.prof, dano: dado === '1' ? Math.max(1, 1 + Math.max(0, M(atrD))) + '' : dado + (M(atrD) ? ' ' + sg(M(atrD)) : ''), atr: atrD, fonte: cg ? 'Corpo de Guerreiro p38' : 'p290'};
+  if (exZoan(s)) dado = PASSO_DADO[Math.min(PASSO_DADO.length - 1, PASSO_DADO.indexOf(dado) + 1)];   // +1 passo (EC32)
+  if (exNv(s, 'Herói') >= 7 && exT(s).super && dado !== '2d6') dado = '1d12';   // Super Hero (EC20)
+  const exDn = exDanoAtaque(s, true);
+  C.desarmado = {atk: M(atrD) + C.prof, dano: dado === '1' ? Math.max(1, 1 + Math.max(0, M(atrD))) + '' : dado + (M(atrD) ? ' ' + sg(M(atrD)) : ''), extra: exDn.join(' + '), atr: atrD, fonte: cg ? 'Corpo de Guerreiro p38' : 'p290'};
   // ---------- iniciativa (teste de Destreza, p289) e deslocamento ----------
   C.ini = M('DES') + num(s.outros.ini) + C.exD20;
-  const de = deslEspecie(s);
+  const de = deslEspecie(s), dx = exDesl(s);
+  C.deslFonte = dx && dx.v > de.d ? dx : null;
+  if (C.deslFonte) de.d = dx.v;
+  if (exNv(s, 'Black Leg') >= 5) de.n = Math.max(de.n || 0, de.d);   // Blue Walk (EC5)
   C.desl = Math.max(0, de.d + num(s.outros.desl) - C.exDesl);
   C.nado = Math.max(0, (de.n || 0) + num(s.outros.nado) - (de.n ? C.exDesl : 0));
   // ---------- carga (p265): 10 × FOR, dobra por categoria acima de Médio, metade se Miúdo ----------
@@ -191,6 +206,7 @@ function calc(s) {
   if (/Traços Culturais/.test(especieTxt(s)) && M('SAB') > 0) ptp.push(pt('Traços Culturais da espécie (mod. SAB)', M('SAB'), (ESPC[s.especie] || {}).p));
   if (s.habs.some(h => h.n === 'Disciplinado')) ptp.push(pt('Disciplinado (1 por nível par)', Math.floor(N / 2), 162));
   if (num(s.outros.pt)) ptp.push(pt('recompensas do Narrador / outros', num(s.outros.pt), 176));
+  ptp.push(...exPT(s).parts);
   C.ptParts = ptp;
   C.ptTotal = soma(ptp);
   C.ptGasto = s.treinos.reduce((a, t) => a + num(t.pt), 0);
@@ -223,7 +239,7 @@ function calc(s) {
   }
   // ---------- dados de vida ----------
   const dvs = {};
-  s.classes.forEach(c => { const d = passo(dvDe(c.est)); dvs[d] = (dvs[d] || 0) + num(c.nivel); });
+  s.classes.forEach(c => { const d = passo(dvDe(c.est, s)); dvs[d] = (dvs[d] || 0) + num(c.nivel); });
   C.dvs = dvs;
   C.dvTot = N;
   C.dvLivres = Math.max(0, N - num(s.dvGastos));
@@ -233,6 +249,7 @@ function calc(s) {
     const req = pre[c.est];
     if (req && !requisitoAtr(req, C)) C.avisos.push(`Multiestilo em ${c.est} pede ${req} (p113).`);
   });
+  exAvisos(s, C);
   if (s.classes.length > 1 && new Set(s.classes.map(c => c.est)).size < s.classes.length) C.avisos.push('O mesmo Estilo aparece duas vezes na lista de Estilos.');
   if (num(s.pv.dano) > C.pvMax + C.pvNegMax) C.avisos.push('Dano acumulado passa dos PV negativos: pelas regras o personagem morreu (p293).');
   lembretes(s, C);
@@ -270,9 +287,10 @@ function lembretes(s, C) {
     if (s.especie === 'Humanos') add('falha', 'Falha de caráter', sim(s.falha), 1, 22, 'Aspectos Humanos: escolha uma', {passo: 'especie', ...PERS});
   }
   // ---------- Estilo ----------
-  if (w) add('estilo', 'Estilo de Combate', sim(w.est), 1, 34, w.est ? e1 : 'escolha um dos doze', {passo: 'estilo'});
+  if (w) add('estilo', 'Estilo de Combate', sim(w.est), 1, 34, w.est ? e1 : `escolha um dos ${DATA.estilos.length}`, {passo: 'estilo'});
   if (!w || w.est) add('fav', 'Arma favorita', sim(s.armaFav || s.corporal), 1, 37, s.armaFav || (s.corporal ? 'Corporal' : 'pode mudar a cada nível'), {passo: 'estilo'});
   if (C.niveisSeg.length && s.pvModo !== 'media') add('pvRol', 'Dados de vida rolados', C.niveisSeg.length - C.semRol, C.niveisSeg.length, 37, 'sem rolagem, a ficha usa a média do dado', {passo: 'estilo'});
+  if (!w || w.est) exLembretes(s, C, add);
   // ---------- profissão ----------
   const grads = ['Profissional', 'Especialista', 'Mestre', 'Grão-Mestre'], nProf = s.profissoes.filter(p => p.n).length;
   if (s.semProf) add('prof', 'Profissão', 1, 1, 134, 'sem profissão, por escolha', {passo: 'profissao'});
@@ -302,16 +320,17 @@ function lembretes(s, C) {
   if ((!w || w.esp) && (varDe(s) || {}).exp) add('exp', 'Perícia com proficiência dobrada', Math.min(1, PERICIAS.filter(([n]) => (s.per[n] || {}).e).length), 1, 22, 'Aptidão Natural dos Humanos Comuns', {passo: 'pericias', aba: 'ficha', sec: 'sec-per'});
   // ---------- habilidades e Técnicas ----------
   if (!w || w.est) {
-    add('hb', 'Habilidades Básicas', hbsDe(s).length, Math.min(N, 3) + 1, 38, '1 inata do Estilo + 1 no 1º, 2º e 3º nível', {passo: 'tecnicas', aba: 'ficha', sec: 'sec-hb'});
+    add('hb', 'Habilidades Básicas', hbsDe(s, true).length, Math.min(N, 3) + 1, 38, '1 inata do Estilo + 1 no 1º, 2º e 3º nível', {passo: 'tecnicas', aba: 'ficha', sec: 'sec-hb'});
     let tecDev = 0;
     s.classes.forEach(c => {
+      if (c.est === 'Herói' || c.est === 'Usuário Ínsito') return;   // só pela Genialidade Inusitada (EC16, EC31)
       tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length;
       if (c.est === 'Rokushiki') tecDev += 2 * [1, 3, 6].filter(l => num(c.nivel) >= l).length;   // 6 Habilidades (p102)
     });
-    const T = s.tecnicas.filter(t => t.fonte !== 'akuma'), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
-    add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
-    if (T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
-    if (T.length >= tecDev && aux === T.length) add('tecCom', 'Técnica de Combate', 0, 1, 35, 'uma das Técnicas do 1º nível é de Combate', tA);
+    const T = s.tecnicas.filter(t => t.fonte !== 'akuma' && !t.gi && !t.uc), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
+    if (tecDev || T.length) add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
+    if (tecDev && T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
+    if (tecDev && T.length >= tecDev && aux === T.length) add('tecCom', 'Técnica de Combate', 0, 1, 35, 'uma das Técnicas do 1º nível é de Combate', tA);
   }
   let mae = 0;
   s.classes.forEach(c => { mae += NIVEIS_MAESTRIA.filter(l => num(c.nivel) >= l).length; });
@@ -319,12 +338,12 @@ function lembretes(s, C) {
   if (s.akuma.tem) {
     const ak = akumaGanhos(s, C);
     add('akNome', 'Nome da Akuma no Mi', sim((s.akuma.nome || '').trim()), 1, 191, 'combine o fruto com o Narrador', {aba: 'akuma'});
-    add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
+    if (ak.tecnicas || !exGenio(s).length) add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
     add('akMp', 'Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário', {aba: 'akuma'});
   }
   // ---------- equipamento inicial: só em ficha criada pelo guia, porque depois os itens são gastos em jogo ----------
   if (w && w.est) {
-    add('eqEst', 'Equipamento do Estilo', sim(w.eq.est), 1, 34, (EST[e1] || {}).equipInicial || '', {passo: 'equipamento'});
+    if (!EQ_ESTILO[e1] || EQ_ESTILO[e1].op.length) add('eqEst', 'Equipamento do Estilo', sim(w.eq.est), 1, 34, (EST[e1] || {}).equipInicial || '', {passo: 'equipamento'});
     add('eqBel', 'Bellys iniciais', sim(w.eq.bel), 1, 34, EQ_ESTILO[e1] ? `${EQ_ESTILO[e1].d.join('d')} × 1000` : '', {passo: 'equipamento'});
   }
   if (w && PROF1[(s.profissoes[0] || {}).n] && !s.semProf) add('eqProf', 'Ferramentas da profissão', sim(w.eq.prof), 1, 133, s.profissoes[0].n, {passo: 'equipamento'});
@@ -348,6 +367,8 @@ function akumaGanhos(s, C) {
     if (m) mps += +m[1];
   }
   if (ak.aspecto === 'MP extra') mps += 1;   // p211: MP adicional no lugar do Aspecto Inato
+  if (exGenio(s).length) tecnicas = 0;                              // Herói e Ínsito não aprendem Técnicas do fruto sozinhos (EC16, EC31)
+  if (exNv(s, 'Usuário Ínsito') >= 19) mps += 1;                    // Poder Sem Limites (EC34)
   return {tecnicas, mps, linhas: col, dica: ate.filter(r => r.nivel).map(r => r.nivel + 'º: ' + r.ganho).join(' · ')};
 }
 function calcOf(f) { try { const s = migrate(f); return {s, c: calc(s)}; } catch (e) { console.warn(e); return null; } }
