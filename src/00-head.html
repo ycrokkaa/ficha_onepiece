@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="grandline">
+<html lang="pt-BR" data-tema="novomundo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a4f8c">
+<meta name="theme-color" content="#091523">
 <title>Ficha OP RPG</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2721%27 fill=%27%230a4f8c%27 stroke=%27%23f2c230%27 stroke-width=%273%27/%3E%3Cpath d=%27M24 7 28 24 24 41 20 24Z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 7 28 24H20Z%27 fill=%27%23c62828%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/webp" href="img/marca.webp">
 <meta name="description" content="Ficha de personagem automatizada para OP RPG (Livro do Jogador 2.1): atributos, perícias, PV, PP, CR, Técnicas, Akuma no Mi com custo automático, Haki, Animal Vinculado, inventário, campanhas e escudo do Narrador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ranchers&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>
-window.TEMA_FONTES={"noite":"Shippori+Mincho+B1:wght@800","fofo":"Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700","yozakura":"Space+Mono:wght@400;700","caverna":"M+PLUS+Rounded+1c:wght@500;800","violeta":"Zen+Maru+Gothic:wght@500;700"};
+window.TEMA_FONTES={"grandline":"Bangers&family=Pirata+One&family=Nunito:wght@400;600;700;800","noite":"Shippori+Mincho+B1:wght@800","fofo":"Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700","yozakura":"Space+Mono:wght@400;700","caverna":"M+PLUS+Rounded+1c:wght@500;800","violeta":"Zen+Maru+Gothic:wght@500;700"};
 window.carregaFonte=function(t){var q=TEMA_FONTES[t];if(!q||document.getElementById('fonte-'+t))return;var l=document.createElement('link');l.id='fonte-'+t;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+q+'&display=swap';document.head.appendChild(l)};
-try{var t=localStorage.getItem('op-tema')||'grandline',m=localStorage.getItem('op-modo')||'';document.documentElement.setAttribute('data-tema',t);carregaFonte(t);if(t==='washi'&&m)document.documentElement.setAttribute('data-theme',m)}catch(e){}
+try{if(!localStorage.getItem('op-visual27')){if(localStorage.getItem('op-tema')==='grandline')localStorage.removeItem('op-tema');localStorage.setItem('op-visual27','1')}var t=localStorage.getItem('op-tema')||'novomundo',m=localStorage.getItem('op-modo')||'';document.documentElement.setAttribute('data-tema',t);carregaFonte(t);if(t==='washi'&&m)document.documentElement.setAttribute('data-theme',m)}catch(e){}
 </script>

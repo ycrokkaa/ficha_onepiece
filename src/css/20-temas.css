@@ -5,7 +5,7 @@
  --acc2:#4b2f8f;--hd:#07060b;--hdink:#ece6f2;--hdacc:#e0313f;--hdshadow:#5c0d16;--gold:#c9c3d9;--frA:#07060b;--frB:#4a1018;--display:"Shippori Mincho B1",serif;
  --bgimg:radial-gradient(ellipse 80% 40% at 50% -10%,#e0313f22,transparent 70%);--herobg:radial-gradient(circle at 85% 30%,#e0313f55 0 60px,#e0313f18 61px 120px,transparent 121px);
  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='white'%3E%3Ccircle cx='10' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='.8'/%3E%3Ccircle cx='75' cy='40' r='1.4'/%3E%3Ccircle cx='30' cy='55' r='.9'/%3E%3Ccircle cx='62' cy='78' r='1.1'/%3E%3Ccircle cx='14' cy='82' r='.7'/%3E%3C/g%3E%3C/svg%3E");--patsize:90px 90px;--patop:.55;--hdline:linear-gradient(90deg,transparent,#e0313f,transparent);--shadow:0 1px 0 #ffffff08 inset,0 8px 24px #0006}
-[data-tema=contraste]{color-scheme:dark;--bg:#000;--paper:#000;--ink:#fff;--mute:#e6e6e6;--line:#fff;--red:#ffe14d;--redbg:#332b00;--ind:#7fd4ff;--field:#000;--onred:#000;
+[data-tema=contraste]{color-scheme:dark;--herobg:none;--bgimg:none;--bg:#000;--paper:#000;--ink:#fff;--mute:#e6e6e6;--line:#fff;--red:#ffe14d;--redbg:#332b00;--ind:#7fd4ff;--field:#000;--onred:#000;
  --acc2:#7fd4ff;--onacc2:#000;--hd:#000;--hdink:#fff;--hdacc:#ffe14d;--hdshadow:#000;--gold:#ffe14d;--frA:#000;--frB:#fff;--display:"Zen Kaku Gothic New",sans-serif;--pat:none;--patop:0;--hdline:#ffe14d}
 [data-tema=contraste] h1,[data-tema=contraste] h2,[data-tema=contraste] h3{font-weight:700}
 [data-tema=contraste] .p,[data-tema=contraste] .hab,[data-tema=contraste] input,[data-tema=contraste] select{border-width:2px}

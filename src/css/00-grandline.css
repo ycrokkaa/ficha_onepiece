@@ -4,11 +4,11 @@
    COLOUR and TYPE: mar #0b5fa5 / papel #f6e7c1 / tinta sépia #2b1d0e / vermelho #c62828 / palha #f2c230;
          Bangers (títulos), Pirata One (placa do nome), Nunito (texto) — todas OFL
    LAYOUT: abas; grade de painéis que vira uma coluna abaixo de 760px */
-:root{color-scheme:light;
+:root,.tcard,[data-tema=grandline]{color-scheme:light;
  --bg:#efe0b9;--paper:#fbf3dc;--ink:#2b1d0e;--mute:#6b5638;--line:#d9c290;--red:#c62828;--redbg:#f6d9cf;--ind:#0b5fa5;--field:#fffaf0;
  --onred:#fff;--acc2:#0b5fa5;--onacc2:#fff;--hd:#0a4f8c;--hdink:#fff7e0;--hdacc:#f2c230;--hdshadow:#062f55;--gold:#e0ae1c;--frA:#e8d3a0;--frB:#dcc185;
  --display:"Bangers","Impact",sans-serif;--plate:"Pirata One","Georgia",serif;--kfont:"Pirata One",serif;--body:"Nunito";--r1:10px;--r2:16px;
- --shadow:0 1px 0 #fff8 inset,0 3px 0 #0000000f;--vitline:#2b1d0e;
+ --shadow:0 1px 0 #fff8 inset,0 3px 0 #0000000f;--vitline:#2b1d0e;--heroop:.95;
  --bgimg:radial-gradient(ellipse 120% 60% at 50% -20%,#ffffff70,transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
  --herobg:linear-gradient(180deg,#0a4f8c 0,#0b6fb8 62%,#1786c9 100%);
  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Cpath d='M0 16c10 0 10-8 20-8s10 8 20 8 10-8 20-8 10 8 20 8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M0 23c10 0 10-6 20-6s10 6 20 6 10-6 20-6 10 6 20 6' fill='none' stroke='white' stroke-width='1' opacity='.6'/%3E%3C/svg%3E");

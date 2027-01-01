@@ -15,10 +15,11 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  C = calc(S); const r = route();
+  C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
-  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
+  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : capa(r) + (r === 'ficha' ? fichaTopo() : '') + (VIEWS()[r] || vHome)();
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();

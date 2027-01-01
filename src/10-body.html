@@ -4,22 +4,22 @@
 <header>
   <div class="top">
     <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" style="stroke:var(--hdacc)" stroke-width="3"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--hdink)" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M24 7 28 24 24 41 20 24Z" style="fill:var(--hdink)"/><path d="M24 7 28 24H20Z" style="fill:var(--red)"/><path d="M7 24 24 20 41 24 24 28Z" style="fill:var(--hdink)" opacity=".55"/><circle cx="24" cy="24" r="3" style="fill:var(--hdacc)"/></svg>
-      <div><h1>Ficha <span class="amp">OP</span> RPG</h1><p>Ficha automatizada · Livro do Jogador 2.1</p></div>
+      <img src="img/marca.webp" alt="" width="40" height="40">
+      <h1>One Piece RPG</h1>
     </div>
-    <div class="chars">
+    <nav id="nav" aria-label="Seções">
+      <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#cartaz">Cartaz</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
+    </nav>
+    <span id="acct" class="hidden"></span>
+  </div>
+  <div class="chars">
       <select id="charSel" aria-label="Personagem"></select>
       <button class="sm" id="bNew">Nova</button>
       <button class="sm" id="bDup">Duplicar</button>
       <button class="sm" id="bIO">Exportar / importar</button>
       <button class="sm" id="bDelTop" title="Excluir a ficha aberta">Excluir</button>
       <span id="status">carregando…</span>
-      <span id="acct" class="hidden"></span>
     </div>
-  </div>
-  <nav id="nav" aria-label="Seções">
-    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#cartaz">Cartaz</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
-  </nav>
 </header>
 <main id="main" tabindex="-1"><p class="muted">Carregando os livros…</p></main>
 
