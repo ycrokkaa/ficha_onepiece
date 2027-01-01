@@ -11,6 +11,12 @@ Site: https://fichaonepiece.netlify.app/
 - Sem `config.js` preenchido, o site funciona só com o navegador (localStorage).
 - Bibliotecas de terceiros, com as licenças ao lado: `supabase.js` (MIT) e `vendor/pdf*.js` (Apache 2.0).
 
+## Visual e imagens
+
+- O tema padrão é o **Novo Mundo** (`src/css/30-visual.css`): mar escuro, palha e a fita vermelha do chapéu. A estrutura (cabeçalho, início com arte, guia de criação) veio do ficha_f-M. Fontes: Ranchers e Alegreya Sans (OFL). Os outros temas continuam na aba *Temas*.
+- As artes em `img/` são ilustrações dos três livros de OP RPG, recortadas por `tools/artes.py`. **Para trocar uma arte, ponha outro arquivo com o mesmo nome em `img/`**: não precisa mexer no código. `hero` é a do início, `capa-*` é o topo de cada aba, `especie-*`, `estilo-*` e `emblema-*` são os personagens e símbolos.
+- As artes têm direitos autorais e estão aqui para uso do grupo. Se o site for aberto ao público em geral, troque os arquivos de `img/`.
+
 ## Passo a passo do Supabase (uma vez)
 
 1. Abra https://supabase.com/dashboard/project/rnxccuhxcwifknumlrop/sql/new
@@ -53,7 +59,7 @@ Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console
 
 ## Cartaz de procurado
 
-A aba **Cartaz** desenha o cartaz num `<canvas>`: papel envelhecido, letreiro, volutas e o símbolo de Belly são feitos pelo próprio código, com a fonte Playfair Display (licença OFL). Nenhuma imagem ou fonte oficial está no repositório. O jogador pode subir uma imagem de papel própria como fundo; ela fica só na ficha dele.
+A aba **Cartaz** desenha o cartaz num `<canvas>`: papel envelhecido, letreiro, volutas e o símbolo de Belly são feitos pelo próprio código, com a fonte Playfair Display (licença OFL). O desenho do cartaz não usa imagem nem fonte oficial. O jogador pode subir uma imagem de papel própria como fundo; ela fica só na ficha dele.
 
 ## Extensão do Owlbear Rodeo (barras de PV e PP no token)
 

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="grandline">
+<html lang="pt-BR" data-tema="novomundo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a4f8c">
+<meta name="theme-color" content="#091523">
 <title>Ficha OP RPG</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Ccircle cx=%2724%27 cy=%2724%27 r=%2721%27 fill=%27%230a4f8c%27 stroke=%27%23f2c230%27 stroke-width=%273%27/%3E%3Cpath d=%27M24 7 28 24 24 41 20 24Z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 7 28 24H20Z%27 fill=%27%23c62828%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/webp" href="img/marca.webp">
 <meta name="description" content="Ficha de personagem automatizada para OP RPG (Livro do Jogador 2.1): atributos, perícias, PV, PP, CR, Técnicas, Akuma no Mi com custo automático, Haki, Animal Vinculado, inventário, campanhas e escudo do Narrador.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Ranchers&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>
-window.TEMA_FONTES={"noite":"Shippori+Mincho+B1:wght@800","fofo":"Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700","yozakura":"Space+Mono:wght@400;700","caverna":"M+PLUS+Rounded+1c:wght@500;800","violeta":"Zen+Maru+Gothic:wght@500;700"};
+window.TEMA_FONTES={"grandline":"Bangers&family=Pirata+One&family=Nunito:wght@400;600;700;800","noite":"Shippori+Mincho+B1:wght@800","fofo":"Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@400;500;700","yozakura":"Space+Mono:wght@400;700","caverna":"M+PLUS+Rounded+1c:wght@500;800","violeta":"Zen+Maru+Gothic:wght@500;700"};
 window.carregaFonte=function(t){var q=TEMA_FONTES[t];if(!q||document.getElementById('fonte-'+t))return;var l=document.createElement('link');l.id='fonte-'+t;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+q+'&display=swap';document.head.appendChild(l)};
-try{var t=localStorage.getItem('op-tema')||'grandline',m=localStorage.getItem('op-modo')||'';document.documentElement.setAttribute('data-tema',t);carregaFonte(t);if(t==='washi'&&m)document.documentElement.setAttribute('data-theme',m)}catch(e){}
+try{if(!localStorage.getItem('op-visual27')){if(localStorage.getItem('op-tema')==='grandline')localStorage.removeItem('op-tema');localStorage.setItem('op-visual27','1')}var t=localStorage.getItem('op-tema')||'novomundo',m=localStorage.getItem('op-modo')||'';document.documentElement.setAttribute('data-tema',t);carregaFonte(t);if(t==='washi'&&m)document.documentElement.setAttribute('data-theme',m)}catch(e){}
 </script>
 <style>
 /* VOICE: ficha de mesa, direta; consulta rápida no meio do combate
@@ -21,11 +21,11 @@ try{var t=localStorage.getItem('op-tema')||'grandline',m=localStorage.getItem('o
    COLOUR and TYPE: mar #0b5fa5 / papel #f6e7c1 / tinta sépia #2b1d0e / vermelho #c62828 / palha #f2c230;
          Bangers (títulos), Pirata One (placa do nome), Nunito (texto) — todas OFL
    LAYOUT: abas; grade de painéis que vira uma coluna abaixo de 760px */
-:root{color-scheme:light;
+:root,.tcard,[data-tema=grandline]{color-scheme:light;
  --bg:#efe0b9;--paper:#fbf3dc;--ink:#2b1d0e;--mute:#6b5638;--line:#d9c290;--red:#c62828;--redbg:#f6d9cf;--ind:#0b5fa5;--field:#fffaf0;
  --onred:#fff;--acc2:#0b5fa5;--onacc2:#fff;--hd:#0a4f8c;--hdink:#fff7e0;--hdacc:#f2c230;--hdshadow:#062f55;--gold:#e0ae1c;--frA:#e8d3a0;--frB:#dcc185;
  --display:"Bangers","Impact",sans-serif;--plate:"Pirata One","Georgia",serif;--kfont:"Pirata One",serif;--body:"Nunito";--r1:10px;--r2:16px;
- --shadow:0 1px 0 #fff8 inset,0 3px 0 #0000000f;--vitline:#2b1d0e;
+ --shadow:0 1px 0 #fff8 inset,0 3px 0 #0000000f;--vitline:#2b1d0e;--heroop:.95;
  --bgimg:radial-gradient(ellipse 120% 60% at 50% -20%,#ffffff70,transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
  --herobg:linear-gradient(180deg,#0a4f8c 0,#0b6fb8 62%,#1786c9 100%);
  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='24'%3E%3Cpath d='M0 16c10 0 10-8 20-8s10 8 20 8 10-8 20-8 10 8 20 8' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M0 23c10 0 10-6 20-6s10 6 20 6 10-6 20-6 10 6 20 6' fill='none' stroke='white' stroke-width='1' opacity='.6'/%3E%3C/svg%3E");
@@ -47,7 +47,7 @@ h1,h2,h3{letter-spacing:.02em}
 .tprev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--hdline,transparent)}
 .tprev b{position:relative;display:block;font:800 22px/1.05 var(--display);text-transform:uppercase;text-shadow:2px 2px 0 var(--hdshadow)}
 .tprev i{position:absolute;right:12px;top:6px;font:44px/1 var(--kfont);font-style:normal;color:var(--hdacc);opacity:.6}
-.tbody{background:var(--bg) var(--bgimg,none);padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tbody{background:var(--bgimg,none);background-color:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .tmini{background:var(--paper);border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;display:flex;align-items:center;gap:10px}
 .tmini .big{font:800 24px/1 var(--display)}
 .tmini .bar{flex:1;margin:0}
@@ -55,7 +55,7 @@ h1,h2,h3{letter-spacing:.02em}
 .tbtn{align-self:flex-start;background:var(--red);color:var(--onred);border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700}
 .tname{font-weight:700;color:var(--ink)}.tdesc{font-size:13px;color:var(--mute)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) var(--bgimg,none) fixed;color:var(--ink);font:16px/1.5 var(--body,"Zen Kaku Gothic New"),system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bgimg,none) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.5 var(--body,"Zen Kaku Gothic New"),system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--display),serif;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:20px;margin-bottom:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 h2 small{font-family:var(--body,"Zen Kaku Gothic New");font-size:13px;color:var(--mute);font-weight:500}
@@ -387,7 +387,6 @@ button.nomebtn{text-decoration:none}button.nomebtn:hover b{text-decoration:under
 [data-tema=grandline] .p{border:1px solid #cdb47e;box-shadow:0 2px 0 #c9ad72,0 8px 18px #5b3d1018}
 [data-tema=grandline] .p>h2{font-size:24px;color:#7a1d1d}
 [data-tema=grandline] .p>h2::before{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,transparent 2.5px),conic-gradient(from -20deg,#c62828 0 40deg,#0a4f8c 0 180deg,#c62828 0 220deg,#0a4f8c 0);box-shadow:0 0 0 2px #2b1d0e}
-[data-tema=grandline] nav a.on{background:var(--bg);box-shadow:inset 0 4px 0 var(--hdacc)}
 [data-tema=grandline] button.pri{box-shadow:0 3px 0 #7d1414}
 [data-tema=grandline] .bar{height:10px;border-radius:999px;background:#e3cf9f;border:1px solid #c5a96c}
 [data-tema=grandline] .bar i{background:linear-gradient(90deg,#c62828,#e65a2b)}
@@ -402,9 +401,9 @@ button.nomebtn{text-decoration:none}button.nomebtn:hover b{text-decoration:under
 
 /* cartaz de procurado (retrato) — vale para todos os temas, cores pelo tema */
 .frame{position:relative;padding:14px 14px 10px;border-radius:4px;background:var(--frA) linear-gradient(180deg,color-mix(in srgb,var(--frB) 60%,transparent),transparent 30%,transparent 70%,color-mix(in srgb,var(--frB) 70%,transparent));
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 10px 22px #0004;transform:rotate(-.6deg)}
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 10px 22px #0004;transform:rotate(-.6deg);container-type:inline-size}
 .frame::before{content:"";position:absolute;inset:6px;border:2px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:2px;pointer-events:none;z-index:1}
-.frame .wanted{font:400 clamp(34px,5vw,46px)/1 var(--display);text-align:center;color:var(--ink);letter-spacing:.06em;margin:4px 0 8px}
+.frame .wanted{font:400 clamp(24px,15cqw,54px)/1 var(--display);text-align:center;color:var(--ink);letter-spacing:.06em;margin:4px 0 8px}
 .frame .tsuba{position:absolute;z-index:2;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9,transparent 45%),#8a8f96;border:1px solid #444}
 .frame .tsuba.a{top:6px;left:50%;margin-left:-7px}.frame .tsuba.b,.frame .tsuba.c,.frame .tsuba.d{display:none}
 .portrait{border:2px solid color-mix(in srgb,var(--ink) 70%,transparent)}
@@ -451,7 +450,7 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
  --acc2:#4b2f8f;--hd:#07060b;--hdink:#ece6f2;--hdacc:#e0313f;--hdshadow:#5c0d16;--gold:#c9c3d9;--frA:#07060b;--frB:#4a1018;--display:"Shippori Mincho B1",serif;
  --bgimg:radial-gradient(ellipse 80% 40% at 50% -10%,#e0313f22,transparent 70%);--herobg:radial-gradient(circle at 85% 30%,#e0313f55 0 60px,#e0313f18 61px 120px,transparent 121px);
  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='white'%3E%3Ccircle cx='10' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='.8'/%3E%3Ccircle cx='75' cy='40' r='1.4'/%3E%3Ccircle cx='30' cy='55' r='.9'/%3E%3Ccircle cx='62' cy='78' r='1.1'/%3E%3Ccircle cx='14' cy='82' r='.7'/%3E%3C/g%3E%3C/svg%3E");--patsize:90px 90px;--patop:.55;--hdline:linear-gradient(90deg,transparent,#e0313f,transparent);--shadow:0 1px 0 #ffffff08 inset,0 8px 24px #0006}
-[data-tema=contraste]{color-scheme:dark;--bg:#000;--paper:#000;--ink:#fff;--mute:#e6e6e6;--line:#fff;--red:#ffe14d;--redbg:#332b00;--ind:#7fd4ff;--field:#000;--onred:#000;
+[data-tema=contraste]{color-scheme:dark;--herobg:none;--bgimg:none;--bg:#000;--paper:#000;--ink:#fff;--mute:#e6e6e6;--line:#fff;--red:#ffe14d;--redbg:#332b00;--ind:#7fd4ff;--field:#000;--onred:#000;
  --acc2:#7fd4ff;--onacc2:#000;--hd:#000;--hdink:#fff;--hdacc:#ffe14d;--hdshadow:#000;--gold:#ffe14d;--frA:#000;--frB:#fff;--display:"Zen Kaku Gothic New",sans-serif;--pat:none;--patop:0;--hdline:#ffe14d}
 [data-tema=contraste] h1,[data-tema=contraste] h2,[data-tema=contraste] h3{font-weight:700}
 [data-tema=contraste] .p,[data-tema=contraste] .hab,[data-tema=contraste] input,[data-tema=contraste] select{border-width:2px}
@@ -555,6 +554,226 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 [data-tema=violeta] .plate small{color:#c9b8ff}
 @media (prefers-reduced-motion:reduce){[data-tema=violeta] *,[data-tema=violeta] *::before,[data-tema=violeta] *::after{animation:none!important}}
 [data-tema=contraste] .hkanji,[data-tema=contraste] .kanji{display:none}
+/* ===== VISUAL 2027 (estrutura trazida do ficha_f-M, do próprio usuário): cabeçalho compacto, home com arte e criação guiada (valem para todos os temas) ===== */
+[data-tema]{--redf:var(--red);--num:var(--display);--okc:light-dark(#2c7a4b,#7fd1a6);--bgink:var(--ink);--bgmute:var(--mute)}
+/* cabeçalho: uma linha no desktop, barra de fichas discreta embaixo */
+header{padding:0}
+.top{flex-wrap:nowrap;gap:8px 20px;padding:8px max(2.4vw,14px);min-height:60px}
+.brand{gap:10px;flex:none}.brand svg{width:30px;height:30px}.brand .kanji{display:none}
+.brand h1{font-size:20px;white-space:nowrap}
+nav{flex:1 1 auto;margin:0;gap:0;scrollbar-width:none;padding-right:26px;scroll-padding:0 40px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
+nav::-webkit-scrollbar{display:none}
+nav a{padding:10px 9px;border-radius:0;font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[hidden]{display:none}
+nav a:hover{opacity:1}
+nav a:focus-visible{outline:2px solid var(--hdacc);outline-offset:-3px;opacity:1}
+nav a.on{background:none;color:inherit;box-shadow:inset 0 -3px 0 var(--hdacc)}
+#nav a[data-falta]::after{margin-left:5px;min-width:18px;padding:0 5px;background:var(--redf);color:var(--onred)}
+#acct{flex:none}#acct button{white-space:nowrap}
+.chars{padding:6px max(2.4vw,14px) 9px;border-top:1px solid color-mix(in srgb,var(--hdink) 14%,transparent);background:color-mix(in srgb,var(--hdink) 4%,transparent);gap:6px}
+.chars select{padding:4px 8px;min-height:34px;font-size:15px;width:auto}
+body[data-route=inicio] .chars,body[data-route=criar] .chars{display:none}
+@media(max-width:1379px){.top{flex-wrap:wrap}.top nav{order:3;flex:1 0 100%}.top{padding-bottom:0}.brand{flex:1 1 auto}}
+@media(max-width:600px){.top{gap:8px 10px}#acct button{font-size:13px;padding:4px 8px}.brand h1{font-size:16px}.brand svg{width:26px;height:26px}.top{min-height:52px}.chars{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chars>*{flex:none}.chars select{max-width:170px}}
+
+.row:has(>label>small){align-items:start}
+.portrait:not(:has(img)){align-content:end;padding-bottom:18px;color:var(--ink);background:linear-gradient(#0000 55%,var(--field) 88%),url(img/retrato.webp) 50% 0/auto 100% no-repeat var(--field)}
+
+/* home */
+.hero.heroimg{margin:-18px calc(50% - 50vw) 0;border:0;border-bottom:3px solid var(--hdacc);outline:0;border-radius:0;min-height:min(600px,76vh);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;padding:48px max(4vw,calc(50vw - 550px)) 52px;isolation:isolate}
+.hero.heroimg::before{content:"";position:absolute;inset:0 0 0 auto;width:min(74%,1150px);z-index:-1;background:url(img/hero.webp) var(--herofoco,22% 50%)/cover no-repeat;opacity:var(--heroop,.62);
+ -webkit-mask-image:linear-gradient(90deg,#0000,#000 46%),linear-gradient(#000 62%,#0000);mask-image:linear-gradient(90deg,#0000,#000 46%),linear-gradient(#000 62%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
+.hero.heroimg h2{font-size:clamp(40px,7.2vw,88px);line-height:.98;margin:0;max-width:9em}
+.hero.heroimg p{font-size:18px;line-height:1.5;max-width:30em;margin:16px 0 22px;opacity:1}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+.hbtns button{min-height:46px;padding:10px 20px;font-weight:700}
+.hbtns button:not(.pri){background:color-mix(in srgb,var(--hd) 72%,transparent);color:var(--hdink);border-color:color-mix(in srgb,var(--hdink) 45%,transparent)}
+.faixas{display:flex;flex-direction:column;color:var(--bgink)}
+.faixa{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto 1fr;gap:10px clamp(20px,5vw,64px);padding:34px 0;border-top:1px solid color-mix(in srgb,var(--bgink) 18%,transparent)}
+.faixa:first-child{border-top:0}
+.faixa figure{margin:0;grid-row:1/-1;grid-column:1;overflow:hidden;border:1px solid color-mix(in srgb,var(--bgink) 24%,transparent);border-radius:var(--r1);line-height:0;align-self:center}
+.faixa .cena{width:100%;aspect-ratio:16/10;object-fit:cover}
+.faixa>:not(figure){grid-column:2}.faixa>div{grid-row:1/-1;align-self:center}
+.faixa h3{font-size:clamp(24px,3vw,34px);align-self:end}.faixa p{margin:6px 0;color:var(--bgmute);max-width:34em}.faixa button{justify-self:start;align-self:start;background:var(--paper);color:var(--ink)}
+.faixa:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.faixa:nth-child(even) figure{grid-column:2}.faixa:nth-child(even)>:not(figure){grid-column:1}
+@media(max-width:760px){.hero.heroimg{min-height:0;padding-top:min(66vw,420px);padding-bottom:34px}.hero.heroimg::before{inset:0 0 auto;width:100%;height:min(88vw,540px);background-position:47% 0;-webkit-mask-image:linear-gradient(#000 52%,#0000 96%);mask-image:linear-gradient(#000 52%,#0000 96%);-webkit-mask-composite:source-over;mask-composite:add}
+ .faixa,.faixa:nth-child(even){display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:22px 0}.faixa figure{align-self:stretch}.faixa h3,.faixa button{align-self:start}}
+
+
+/* criação guiada */
+.wz{--b:color-mix(in srgb,var(--bgink) 22%,transparent);max-width:1100px;margin:0 auto;padding-bottom:84px;color:var(--bgink)}
+.wz button{transition:border-color .12s,background-color .12s}
+.wz button:focus-visible,.wz input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wz label{color:var(--bgmute)}
+.wzsteps{list-style:none;display:flex;margin:0 0 26px;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.wzsteps::-webkit-scrollbar{display:none}
+.wzsteps li{display:flex;align-items:center;flex:1 0 auto}.wzsteps li:last-child{flex:0 0 auto}
+.wzsteps li:not(:last-child)::after{content:"";flex:1 1 18px;min-width:18px;height:1px;background:var(--b);margin:0 10px}
+.wzsteps .wzs{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px;font:700 17px/1 var(--display),serif;color:var(--bgmute);white-space:nowrap;padding:0 2px;border-bottom:2px solid transparent}
+.wzsteps .wzs:hover{color:var(--bgink)}.wzsteps .wzs.on{color:var(--bgink);border-color:var(--red)}
+.wzsteps .wzs:focus-visible{outline:3px solid var(--red);outline-offset:-2px}
+.wzs .wzok{display:none;font:700 14px/1 system-ui,sans-serif;color:var(--okc,light-dark(#2c7a4b,#7fd1a6))}.wzs.ok .wzok{display:inline}
+.wzhead{margin-bottom:20px}.wzhead h2{font-size:clamp(28px,4.4vw,42px);margin:0}.wzhead p{margin:8px 0 0;max-width:62ch;color:var(--bgmute)}
+.wz .pg{font-size:.86em;white-space:nowrap;opacity:.85}
+.wzh{font-size:24px;margin:30px 0 10px}.wzh+p{margin:0 0 12px;color:var(--bgmute);max-width:62ch}
+.wzconc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.wzret{cursor:pointer;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;border:1px solid var(--b);border-radius:var(--r1);background:linear-gradient(color-mix(in srgb,var(--ink) 20%,var(--paper)),var(--paper));text-align:center;position:relative}
+.wzret img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.wzret:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.wzcampos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wzcampos .larga,.wzcampos label:has(textarea){grid-column:1/-1}
+.wzcampos input,.wzcampos select{min-height:44px}
+.wzcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wzcard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:4px;overflow:hidden;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);padding-bottom:14px}
+.wzcard>b,.wzcard>small{padding:0 14px}.wzcard>b{font:700 19px/1.2 var(--display),serif;margin-top:10px}.wzcard>small{font-size:14px;line-height:1.45;color:var(--mute)}
+.wzimg{display:flex;align-items:flex-end;justify-content:center;height:190px;padding-top:10px;background:linear-gradient(color-mix(in srgb,var(--ink) 20%,var(--paper)),color-mix(in srgb,var(--ink) 4%,var(--paper)));overflow:hidden}
+.wzimg img{height:100%;max-width:92%;object-fit:contain;object-position:50% 100%;transition:transform .25s}
+.wzcard:hover{border-color:var(--red)}.wzcard:hover .wzimg img{transform:scale(1.04);transform-origin:50% 100%}
+.wzcard:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wzcard.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.wztag{display:none;position:absolute;top:0;right:0;background:var(--redf);color:var(--onred);font:700 13px/1 var(--num),system-ui;padding:7px 11px}.wzcard.on .wztag{display:block}
+.wzdet{margin-top:16px;padding:16px 18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);font-size:15px;line-height:1.6}
+.wzdet h3,.wzdet h4{font-family:var(--display);margin:0 0 6px}.wzdet label{color:var(--mute)}.wzdet p{margin:6px 0;max-width:78ch}
+.wzseg{display:flex;max-width:520px;border:1px solid var(--b);border-radius:var(--r1);overflow:hidden;margin-bottom:16px}
+.wzseg button{flex:1 1 0;border:0;border-radius:0;min-height:44px;padding:8px 6px;background:var(--paper);color:var(--mute);font-weight:600;box-shadow:none}
+.wzseg button+button{border-left:1px solid var(--line)}.wzseg button.on{background:var(--redf);color:var(--onred)}
+.wzseg button:focus-visible{outline-offset:-4px}
+.wzatr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center}
+.wzrows{display:flex;flex-direction:column;gap:6px}
+.wzrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 44px 44px;align-items:center;gap:2px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);padding:3px 10px 3px 12px;min-height:54px}
+.wzrow b{display:block;font-weight:600}.wzrow small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.wzrow button{min-height:44px;padding:0;border:0;background:none;box-shadow:none;font-size:22px;line-height:1}.wzrow button:hover:not(:disabled){color:var(--red)}.wz button:disabled{opacity:.35;cursor:not-allowed}
+.wzrow .v{font:700 24px/1 var(--num),system-ui;text-align:center}.wzrow .m{font:700 17px/1 var(--num),system-ui;text-align:right;color:var(--red)}
+.wzroda{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;container-type:inline-size}
+.wzroda>img{position:absolute;left:50%;top:52%;height:62%;max-width:66%;object-fit:contain;transform:translate(-50%,-50%);opacity:.72;-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
+.wzroda::before{content:"";position:absolute;inset:11%;border:1px solid var(--b);border-radius:50%}
+.wzn{--g:calc(var(--i)*60deg - 90deg);position:absolute;left:50%;top:50%;width:21cqw;height:21cqw;margin:-10.5cqw;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--paper);color:var(--ink);border:2px solid var(--red);transform:rotate(var(--g)) translate(39cqw) rotate(calc(var(--g)*-1))}
+.wzn b{font:700 clamp(22px,8cqw,32px)/1 var(--num),system-ui}.wzn small{font:600 clamp(11px,3.3cqw,14px)/1 var(--num),system-ui;color:var(--mute);white-space:nowrap}
+.wzcap{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);font:700 18px/1 var(--display),serif;background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:var(--r1);white-space:nowrap}
+.wzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.wzp{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;align-items:center;gap:0 8px;min-height:48px;padding:6px 10px 6px 12px;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);box-shadow:none;font-weight:400}
+.wzp b{font-weight:600;grid-column:1;line-height:1.2}.wzp small{grid-column:1;grid-row:2;color:var(--mute);font-size:12px;line-height:1.2}.wzp .v{grid-column:2;grid-row:1/3;font:700 20px/1 var(--num),system-ui}.wzp>i{grid-column:3;grid-row:1/3;font:700 15px/1 var(--num),system-ui;text-align:center;color:var(--mute)}
+.wzp:hover{border-color:var(--red)}.wzp.t{border-color:var(--red);background:var(--redbg)}.wzp.t>i{color:var(--red)}
+.wzp.m{background:var(--redf);border-color:var(--redf);color:var(--onred)}.wzp.m small,.wzp.m>i{color:inherit}
+.wzapt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.wzapt>*{display:grid;grid-template-columns:1fr 1fr;gap:4px;text-align:center;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);padding:10px 8px 8px}
+.wzapt>*>:not(button){grid-column:1/-1}.wzapt small{color:var(--mute);font-size:13px}.wzapt b,.wzapt .v{font:700 30px/1 var(--num),system-ui}.wzapt button{min-height:42px;padding:0;font-size:20px;background:var(--field);border:1px solid var(--line);box-shadow:none}
+.wzq{min-height:46px;margin-bottom:10px;background:var(--field);color:var(--ink)}
+.wzlist{display:flex;flex-direction:column;gap:6px}
+.wzit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:var(--r1);padding:10px 12px}
+.wzit b{display:block;font-weight:700}.wzit small{display:block;color:var(--mute);font-size:14px;line-height:1.45}.wzit.on{border-color:var(--red);background:var(--redbg)}.wzit button{min-height:42px}
+.wzvagas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,180px),1fr));gap:10px;margin-bottom:14px}
+.wz .wzvaga{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:92px;padding:11px 13px;text-align:left;border-radius:var(--r1);border:1px dashed var(--bgmute);background:none;color:var(--bgink);box-shadow:none;font-weight:400}
+.wzvaga small{font-size:13px;line-height:1.2;opacity:.85}.wzvaga b{font:700 18px/1.2 var(--display),serif}
+.wz button.wzvaga:hover{border-color:var(--red);border-style:solid}
+.wz .wzvaga.on{background:var(--paper);color:var(--ink);border:1px solid var(--red)}
+.wzvaga button{margin-top:auto;min-height:36px;padding:4px 10px;font-size:14px}
+.wzeqt{margin-top:26px;scroll-margin-top:12px}.wzeqt .wzseg{max-width:640px;margin-bottom:10px}
+.wzeql{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:8px}.wzeql .wzit{align-items:start}.wzeql .wzit small+small{margin-top:3px}
+.wzcusto,.wztg{display:inline-block;margin-right:4px}.wzcusto{font-weight:700;color:var(--ink)}.wztg.w{color:var(--red);font-weight:700}.wzit small .wzdano{display:inline;color:var(--ink)}
+.wzres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.wzres>*{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);padding:14px}
+.wzfalta{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wzfalta>*{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--redbg);color:var(--ink);border-left:3px solid var(--red);padding:8px 12px;border-radius:0 var(--r1) var(--r1) 0}
+.wzfalta button{min-height:40px}
+.wznav{display:flex;justify-content:space-between;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid var(--b)}
+.wznav button{min-height:46px;padding:10px 20px;font-weight:700}.wznav button:only-child{margin-left:auto}
+.wzbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:clamp(14px,3vw,38px);padding:9px max(4vw,14px) calc(9px + env(safe-area-inset-bottom));background:var(--hd);color:var(--hdink);border-top:2px solid var(--hdacc);overflow-x:auto;scrollbar-width:none}
+.wzbar span{display:flex;flex-direction:column;flex:none}.wzbar small{font-size:12px;line-height:1.2;opacity:.8}.wzbar b{font:700 21px/1.1 var(--num),system-ui}
+body[data-route=criar] #toast{bottom:82px}
+@media(max-width:820px){.wzcards{grid-template-columns:repeat(2,minmax(0,1fr))}.wzatr{grid-template-columns:1fr;gap:20px}.wzroda{max-width:340px}.wzapt{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:560px){.wzcards{gap:10px}.wzimg{height:150px}.wzcard>b{font-size:16px}.wzcard>b,.wzcard>small{padding:0 10px}.wzcard>small{font-size:13px}.wzconc{grid-template-columns:96px minmax(0,1fr);gap:12px}.wzcampos{grid-template-columns:1fr}.wzgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wzp{padding:6px 8px;grid-template-columns:minmax(0,1fr) auto 16px;gap:0 5px}.wzp b{font-size:14px;overflow-wrap:anywhere}.wzbar{justify-content:space-between;gap:12px}.wzbar b{font-size:18px}.wzbar small{font-size:11px}.wzit{grid-template-columns:1fr}.wzit button{justify-self:start}.wzsteps{margin-bottom:18px}.wznav button{flex:1 1 0;padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){.wz button,.wzimg img{transition:none}.wzcard:hover .wzimg img{transform:none}}
+/* ===== Ficha: topo fixo com vida e energia + sub-abas ===== */
+.fxtopo{position:sticky;top:0;z-index:15;background:var(--hd);color:var(--hdink);border:1px solid color-mix(in srgb,var(--hdink) 24%,transparent);border-radius:var(--r1);overflow:hidden}
+.fxid{display:flex;align-items:center;gap:clamp(12px,2vw,26px);padding:10px 14px}
+.fxfoto{position:relative;flex:none;width:72px;height:72px;margin:0;border-radius:var(--r1);overflow:hidden;border:1px solid color-mix(in srgb,var(--hdink) 30%,transparent);cursor:pointer}
+.fxfoto img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 0}.fxfoto.vazia img{opacity:.55}.fxfoto input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.fxfoto span{position:absolute;inset:auto 0 0;padding:3px 0;text-align:center;font:600 12px/1.2 var(--num),system-ui;color:#fff;background:#000b;opacity:0}.fxfoto.vazia span,.fxfoto:hover span,.fxfoto:focus-within span{opacity:1}.fxfoto:focus-within{outline:3px solid var(--red);outline-offset:-3px}
+.fxnome{flex:1 1 150px;min-width:0}.fxnome b{display:block;font:700 20px/1.15 var(--display),serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fxnome small{display:block;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxv{flex:1 1 130px;max-width:190px}.fxv span{white-space:nowrap}.fxv small,.fxn small{font-size:12px;opacity:.8;margin-right:6px}.fxv b{font:700 24px/1 var(--num,var(--display)),system-ui}.fxv .bar{margin:5px 0 0;background:color-mix(in srgb,var(--hdink) 20%,transparent)}
+.fxn{flex:none}.fxn small{display:block;margin:0}.fxn b{font:700 22px/1.1 var(--num,var(--display)),system-ui;white-space:nowrap}
+body[data-route=ficha] .grid>section{scroll-margin-top:140px}
+@media(max-width:900px){.fxn.ex{display:none}}
+@media(max-width:560px){.fxid{flex-wrap:nowrap;gap:10px;padding:8px 10px}.fxnome small,#fxPend{display:none}.fxfoto{width:46px;height:46px}.fxfoto span{font-size:10px;padding:1px 0}.fxnome{flex:1 1 60px}.fxnome b{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fxv{flex:1 1 84px}.fxv b{font-size:20px}.fxabas a,.fxabas a.on{padding:8px 6px;font-size:13.5px}.fxabas a[data-falta]::after{margin-left:4px;min-width:16px;padding:0 4px;font-size:11px}}
+
+/* ===== CAPAS DAS ABAS: cada aba abre com a arte que a representa (src/js/12b-artes.js) ===== */
+.capa{position:relative;isolation:isolate;margin:-18px calc(50% - 50vw) 16px;min-height:clamp(120px,15vw,190px);display:flex;flex-direction:column;justify-content:flex-end;padding:22px max(4vw,calc(50vw - 645px)) 18px;background:var(--hd);color:var(--hdink);border-bottom:3px solid var(--hdacc);overflow:hidden}
+.capa::before{content:"";position:absolute;inset:0 0 0 auto;width:min(72%,1200px);z-index:-1;background:var(--arte) var(--foco,50% 40%)/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#0000,#000 55%);mask-image:linear-gradient(90deg,#0000,#000 55%)}
+.capa h2{font-size:clamp(32px,4.6vw,54px);margin:0;display:block;line-height:1}
+.capa p{margin:6px 0 0;max-width:34em;font-size:16px;line-height:1.4}
+@media(max-width:600px){.capa{min-height:132px;padding-top:56px;padding-bottom:12px}.capa::before{width:100%;-webkit-mask-image:linear-gradient(#000 20%,#0006 70%,#0003);mask-image:linear-gradient(#000 20%,#0006 70%,#0003)}.capa p{font-size:14px}.capa h2,.capa p{text-shadow:0 1px 6px var(--hd),0 0 2px var(--hd)}}
+[data-tema=contraste] .capa::before,[data-tema=contraste] .hero.heroimg::before{display:none}
+/* cartões de tema: cada um com as cores dele */
+.tbtn{background:var(--redf)}.tcard .tdesc{font-weight:400}.lchip .pg{text-transform:none}
+/* emblema do Estilo no lugar do retrato vazio */
+.fcimg.emb{background:var(--field)}.fcimg.emb img{object-fit:contain;padding:6px}
+.fxfoto.emb img{object-fit:contain;padding:6px;opacity:1}.fxtopo{margin-bottom:14px}
+.faixa figure.inteira .cena{aspect-ratio:auto}.faixa figure.solta{border:0;overflow:visible}.faixa figure.solta .cena{aspect-ratio:auto;max-height:340px;object-fit:contain}
+
+/* ===== Novo Mundo (padrão): mar fundo e noturno, riscado de lápis de cor dos livros, creme de vela,
+   palha do chapéu e vermelho da fita. A "fita do chapéu" (palha, vermelho, palha) é a assinatura: fecha o
+   cabeçalho, o herói e as capas; o resto fica quieto. Títulos em Ranchers, texto em Alegreya Sans (OFL). ===== */
+[data-tema=novomundo]{color-scheme:dark;--bg:#0c1a2c;--paper:#11243b;--ink:#f7eedb;--mute:#a9b9ca;--line:#2b4563;--red:#ff8f78;--redf:#c5362b;--redbg:#3a1d24;--ind:#8fcdf0;--field:#0a1728;--onred:#fff;
+ --acc2:#1d5b8a;--onacc2:#fff;--hd:#091523;--hdink:#f7eedb;--hdacc:#f0bd4f;--hdshadow:transparent;--gold:#f0bd4f;--frA:#ecd9ab;--frB:#d9bd80;
+ --display:"Ranchers";--plate:"Ranchers";--kfont:"Ranchers";--body:"Alegreya Sans";--num:"Ranchers";--r1:8px;--r2:8px;--vitline:#2b4563;--heroop:1;--shadow:none;
+ --bgimg:url(img/textura.webp);--herobg:none;--pat:none;--patop:0;--fita:linear-gradient(#f0bd4f 0 2px,#c5362b 2px 7px,#f0bd4f 7px);--hdline:var(--fita)}
+[data-tema=novomundo] body{font-size:17px;font-variant-numeric:lining-nums}
+[data-tema=novomundo] :is(input,select,textarea,button){font-variant-numeric:lining-nums}
+[data-tema=novomundo] :is(h1,h2,h3,.fcb b,.ht b,.choice b,.pjh b,.wzcard>b,.tprev b,.fxnome b,.vit .big,.attr .mod,.attr b,.stat b,td.tot,.lchip b,.tmini .big,.gfcd,.count b,.apt b,.seal,.rpnum,.wzsteps .wzs,.wzvaga b,.wzn b,.wzbar b,.wzrow .v,.wzrow .m,.wzapt b,.wzapt .v,.fxv b,.fxn b){font-weight:400;letter-spacing:.012em}
+[data-tema=novomundo] header::after{height:9px}[data-tema=novomundo] header{padding-bottom:9px}
+[data-tema=novomundo] .brand h1,[data-tema=novomundo] .hero h2{text-transform:none;text-shadow:none}
+[data-tema=novomundo] .brand h1{font-size:26px}[data-tema=novomundo] .brand h1 .amp,[data-tema=novomundo] .hero .amp{color:inherit}
+[data-tema=novomundo] nav a{font-size:16.5px}
+[data-tema=novomundo] button{border-color:#47658a;font-weight:700}[data-tema=novomundo] button.ghost{border-color:var(--line)}[data-tema=novomundo] button:hover{border-color:#86a5c6}
+[data-tema=novomundo] :is(button.pri,.top #acct .pri){background:var(--redf);border-color:var(--redf);color:#fff}[data-tema=novomundo] button.pri:hover{background:#d9463a;border-color:#d9463a}
+[data-tema=novomundo] .del,[data-tema=novomundo] .wzrow button{border:0}
+[data-tema=novomundo] :is(input,select,textarea){border-color:#3c5878}
+[data-tema=novomundo] input[type=checkbox]{appearance:none;border:2px solid #5d7ea3;border-radius:5px;background:var(--field) center/16px no-repeat}
+[data-tema=novomundo] input[type=checkbox]:checked{border-color:var(--gold);background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='%23091523' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+[data-tema=novomundo] input[type=checkbox]:disabled{opacity:.5}
+[data-tema=novomundo] :is(input,select,textarea,button,summary,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[data-tema=novomundo] .p{padding:0 16px 16px}
+[data-tema=novomundo] .p>h2{font-size:25px;margin:0 -16px 14px;padding:12px 16px 9px;border-bottom:1px solid var(--line)}
+[data-tema=novomundo] .p>h2::before{display:none}
+[data-tema=novomundo] .p:not(:has(>h2)){padding-top:14px}
+[data-tema=novomundo] h2 small{font-size:14.5px}
+[data-tema=novomundo] .vit{border-width:1px;border-top:4px solid var(--redf)}[data-tema=novomundo] .vit:nth-child(2){border-top-color:#3f95cf}[data-tema=novomundo] .vit:nth-child(n+3){border-top-color:#47658a}
+[data-tema=novomundo] .vit .big{font-size:clamp(36px,4.4vw,48px)}[data-tema=novomundo] td.tot{font-size:21px}[data-tema=novomundo] .stat b{font-size:31px;line-height:1.1}[data-tema=novomundo] .lchip b{font-size:26px}
+[data-tema=novomundo] .bar{height:9px;border-radius:5px;background:#21384f}[data-tema=novomundo] .bar i{background:#dd4a3c}[data-tema=novomundo] .bar.pe i{background:#3f95cf}
+/* atributos como Log Pose: vidro redondo com aro de palha */
+[data-tema=novomundo] .attr{border:0;padding:4px}[data-tema=novomundo] .attr>b{font-size:18px;margin-bottom:8px}
+[data-tema=novomundo] .attrs .attr .mod{width:82px;height:82px;margin:0 auto 6px;display:grid;place-items:center;border:3px solid var(--gold);border-radius:50%;background:radial-gradient(circle at 34% 26%,#3b6f97,#123454 46%,#0a1728);font-size:36px}
+[data-tema=novomundo] .stat{background:#0e1f34}
+[data-tema=novomundo] th{color:var(--gold);font-size:13.5px;font-weight:700;padding:7px 6px}[data-tema=novomundo] td{padding:4px 6px}[data-tema=novomundo] tbody tr:hover td{background:#ffffff08}
+[data-tema=novomundo] .lchip{background:#0e1f34}[data-tema=novomundo] .lchip>span{text-transform:none;letter-spacing:0;font-size:14px}[data-tema=novomundo] .lchip.falta{background:#2c2a26}
+[data-tema=novomundo] .hgroup>.hhead h3{font-size:22px}[data-tema=novomundo] .ht b{font-size:20px}[data-tema=novomundo] .fcb b{font-size:22px}
+[data-tema=novomundo] .seal small{font-family:var(--body)}[data-tema=novomundo] .hctl{background:#0e1f34}
+[data-tema=novomundo] .obrbox summary{font-size:22px}
+/* o cartaz continua papel claro em cima do mar escuro */
+[data-tema=novomundo] .frame{--ink:#2b1d0e;--mute:#5f4a2c;--field:#f6e9c8;--red:#a3261d;color:#2b1d0e}
+[data-tema=novomundo] .frame .wanted{letter-spacing:.05em}[data-tema=novomundo] .frame .portrait:not(:has(img)){color:#2b1d0e;font-weight:700}
+[data-tema=novomundo] .frame .bounty input{color:#2b1d0e;width:6.6em}[data-tema=fofo] .frame .wanted{font-size:clamp(20px,12cqw,40px)}
+[data-tema=novomundo] .fcimg{border:1px solid #47658a}
+[data-tema=novomundo] .plate small,[data-tema=novomundo] .frame .marine{font-family:var(--body);font-weight:700;letter-spacing:.06em}
+[data-tema=novomundo] dialog{border:1px solid var(--line);padding:24px}
+[data-tema=novomundo] #toast{background:#091523;border-color:var(--gold)}
+[data-tema=novomundo] .hero.heroimg{padding-bottom:58px}
+[data-tema=novomundo] .capa{border-bottom:1px solid var(--line)}
+[data-tema=novomundo] .hero.heroimg{border-bottom:0}
+[data-tema=novomundo] .hero.heroimg::after{content:"";position:absolute;inset:auto 0 0;height:9px;background:var(--fita);opacity:1;animation:none}
+[data-tema=novomundo] .hero.heroimg h2{font-size:clamp(56px,9.4vw,124px);line-height:.88;max-width:5em}
+[data-tema=novomundo] .hero.heroimg p{font-size:20px}
+[data-tema=novomundo] .faixa h3{font-size:clamp(30px,3.6vw,44px)}[data-tema=novomundo] .faixa p{font-size:18px}
+[data-tema=novomundo] .wzsteps .wzs{font-size:20px}[data-tema=novomundo] .wzsteps .wzs.on{color:var(--gold);border-color:var(--gold)}
+[data-tema=novomundo] .wzhead h2{font-size:clamp(34px,5vw,52px)}[data-tema=novomundo] .wzh{font-size:28px}
+[data-tema=novomundo] .wzcard>b{font-size:22px}[data-tema=novomundo] .wzimg{background:radial-gradient(ellipse 80% 70% at 50% 100%,#2f6c99,#163a5a 70%)}
+[data-tema=novomundo] .wzcard:is(:hover,.on){border-color:var(--gold)}[data-tema=novomundo] .wzcard.on{box-shadow:0 0 0 2px var(--gold)}[data-tema=novomundo] .wztag{background:var(--gold);color:#091523}
+[data-tema=novomundo] .wzn{background:radial-gradient(circle at 34% 26%,#3b6f97,#123454 46%,#0a1728);border-color:var(--gold)}
+[data-tema=novomundo].tcard .tprev{background:linear-gradient(90deg,#091523 20%,#09152300 75%),url(img/hero.webp) 58% 40%/cover}[data-tema=novomundo].tcard .tprev i{display:none}
+[data-tema=novomundo] .tcard:not([data-tema=novomundo]) .bar{background-color:var(--line)}
+[data-tema=novomundo].tcard .tprev b{text-transform:none;text-shadow:none}
+@media(max-width:760px){[data-tema=novomundo] .hero.heroimg{padding-bottom:40px}[data-tema=novomundo] .hero.heroimg h2{font-size:clamp(56px,18vw,96px)}}
 </style>
 </head>
 <body>
@@ -562,22 +781,22 @@ label.filebtn{display:inline-flex;align-items:center;cursor:pointer;border:1px s
 <header>
   <div class="top">
     <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" style="stroke:var(--hdacc)" stroke-width="3"/><circle cx="24" cy="24" r="15" fill="none" style="stroke:var(--hdink)" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M24 7 28 24 24 41 20 24Z" style="fill:var(--hdink)"/><path d="M24 7 28 24H20Z" style="fill:var(--red)"/><path d="M7 24 24 20 41 24 24 28Z" style="fill:var(--hdink)" opacity=".55"/><circle cx="24" cy="24" r="3" style="fill:var(--hdacc)"/></svg>
-      <div><h1>Ficha <span class="amp">OP</span> RPG</h1><p>Ficha automatizada · Livro do Jogador 2.1</p></div>
+      <img src="img/marca.webp" alt="" width="40" height="40">
+      <h1>One Piece RPG</h1>
     </div>
-    <div class="chars">
+    <nav id="nav" aria-label="Seções">
+      <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#cartaz">Cartaz</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
+    </nav>
+    <span id="acct" class="hidden"></span>
+  </div>
+  <div class="chars">
       <select id="charSel" aria-label="Personagem"></select>
       <button class="sm" id="bNew">Nova</button>
       <button class="sm" id="bDup">Duplicar</button>
       <button class="sm" id="bIO">Exportar / importar</button>
       <button class="sm" id="bDelTop" title="Excluir a ficha aberta">Excluir</button>
       <span id="status">carregando…</span>
-      <span id="acct" class="hidden"></span>
     </div>
-  </div>
-  <nav id="nav" aria-label="Seções">
-    <a href="#inicio">Início</a><a href="#ficha">Ficha</a><a href="#cartaz">Cartaz</a><a href="#habilidades">Habilidades</a><a href="#tecnicas">Técnicas</a><a href="#akuma">Akuma no Mi</a><a href="#haki">Haki</a><a href="#companheiros">Companheiros</a><a href="#inventario">Inventário e registro</a><a href="#guia">Guia</a><a href="#campanhas">Campanhas</a><a href="#temas">Temas</a>
-  </nav>
 </header>
 <main id="main" tabindex="-1"><p class="muted">Carregando os livros…</p></main>
 
@@ -1210,10 +1429,11 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  C = calc(S); const r = route();
+  C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
-  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : (VIEWS()[r] || vHome)();
+  $('#main').innerHTML = S._vazia && daFicha ? vSemFicha() : capa(r) + (r === 'ficha' ? fichaTopo() : '') + (VIEWS()[r] || vHome)();
   if (r === 'campanhas') enterCamp(); else campTimer(false);
   if (r === 'habilidades' && !S._vazia) renderCatalog();
   upd();
@@ -1885,26 +2105,27 @@ function vHome() {
   const fs = fichas(); if (!S._vazia && !fs.find(f => f.id === S.id) && S.updated) fs.push(S);
   fs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const cards = fs.map(f => { const r = calcOf(f); if (!r) return ''; const {s, c} = r;
-    return `<article class="fc ${s.id === S.id ? 'on' : ''}"><div class="fcimg">${s.imagem ? `<img src="${esc(s.imagem)}" alt="">` : '<span>☠</span>'}</div>
+    return `<article class="fc ${s.id === S.id ? 'on' : ''}">${s.imagem ? `<div class="fcimg"><img src="${esc(s.imagem)}" alt=""></div>` : arteEmblema(s.classes[0].est) ? `<div class="fcimg emb"><img src="${arteEmblema(s.classes[0].est)}" alt=""></div>` : '<div class="fcimg"><span>☠</span></div>'}
       <div class="fcb"><b>${esc(s.nome || 'Sem nome')}</b><small>${esc(s.classes.map(x => x.est + ' ' + x.nivel).join(' / '))} · ${esc(s.especie)}</small>
       <small>PV ${c.pvAtual}/${c.pvMax} · PP ${c.ppAtual}/${c.ppMax}${s.recompensa ? ' · ฿ ' + esc(s.recompensa) : ''}${s.campId && CINFO[s.campId] ? ' · ' + esc(CINFO[s.campId].nome) : ''}</small>
       <div class="row" style="gap:6px;margin-top:8px"><button class="sm pri" data-act="hAbrir" data-id="${esc(s.id)}">Abrir</button><button class="sm ghost" data-act="hDup" data-id="${esc(s.id)}">Duplicar</button><button class="sm ghost" data-act="hDel" data-id="${esc(s.id)}">Excluir</button></div></div></article>`; }).join('');
-  const login = supaOn() && !RB;
+  const faixa = (img, solta, h, p, act) => `<article class="faixa"><figure class="${solta ? 'solta' : 'inteira'}"><img class="cena" src="img/${img}.webp" alt="" loading="lazy"></figure><h3>${h}</h3><p>${p}</p>${act}</article>`;
   return `<div class="home">
-  <section class="hero"><span class="hkanji" aria-hidden="true">☠</span>
-    <h2>Ficha <span class="amp">OP</span> RPG</h2><p>Monte sua ficha automatizada pelo Livro do Jogador 2.1 ou reúna sua tripulação numa campanha.</p>
-    <div class="choices">
-      <button class="choice" data-act="hNova"><span class="ck" aria-hidden="true">⚓</span><b>Criar ficha</b><small>PV, PP, CR, CDs, perícias e lembretes de nível calculados sozinhos.</small></button>
-      <button class="choice ind" data-act="hCamp"><span class="ck" aria-hidden="true">🧭</span><b>Criar campanha</b><small>Você vira o Narrador, convida por link e tem o escudo.</small></button>
-    </div>
-    ${login ? `<p class="note" style="margin-top:14px">Entre com o Google para salvar na sua conta e usar campanhas. <button class="sm pri" id="bIn">Entrar com Google</button></p>` : ''}</section>
+  <section class="hero heroimg"><h2>One Piece RPG</h2><p>Crie seu pirata e deixe a ficha fazer as contas enquanto você joga.</p>
+    <div class="hbtns"><button class="pri" data-act="hNova">Criar ficha</button><button data-act="hCamp">Criar campanha</button></div></section>
   <section class="p"><h2>Minhas fichas <small>${fs.length}</small></h2>
-    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Você não tem nenhuma ficha. Tudo bem ficar assim: crie uma quando quiser em Criar ficha.</p>'}</section></div>`;
+    ${cards ? `<div class="fcgrid">${cards}</div>` : '<p class="note">Você ainda não tem nenhuma ficha. Crie uma quando quiser em Criar ficha.</p>'}</section>
+  <div class="faixas">
+    ${faixa('cena-dado', true, 'A ficha faz a conta', 'PV, PP, CR, CDs, perícias e custo de Técnica mudam sozinhos quando você sobe de nível ou ganha uma habilidade.', '<button data-act="hNova">Criar ficha</button>')}
+    ${faixa('cena-tripulacao', true, 'A tripulação numa campanha', 'O Narrador manda um link, e as fichas do grupo aparecem juntas no escudo, com PV, PP e condições.', '<button data-act="hCamp">Abrir campanhas</button>')}
+    ${faixa('cena-mapa', false, 'O livro à mão', 'Busque qualquer regra do Livro do Jogador e do Guia do Narrador. Cada trecho mostra a página.', '<button data-act="hGuia">Abrir o guia</button>')}
+  </div></div>`;
 }
 
 /* ================= TEMAS ================= */
 const TEMAS = [
-  {id: 'grandline', nome: 'Grand Line', k: '⚓', d: 'O padrão: mar azul vivo, papel de cartaz de procurado, vermelho e amarelo-palha, corda e ondas no cabeçalho.', pad: 'Ondas, corda e rosa dos ventos'},
+  {id: 'novomundo', nome: 'Novo Mundo', k: '', d: 'O padrão: mar fundo, creme de vela, palha e a fita vermelha do chapéu, com as artes dos livros.', pad: 'Lápis de cor'},
+  {id: 'grandline', nome: 'Grand Line', k: '⚓', d: 'Claro: mar azul vivo, papel de cartaz de procurado, vermelho e amarelo-palha, corda e ondas no cabeçalho.', pad: 'Ondas, corda e rosa dos ventos'},
   {id: 'washi', nome: 'Papel Claro', k: '紙', d: 'Papel claro e tinta escura com vermelho. Pode seguir o claro ou escuro do aparelho.', pad: 'Ondas seigaiha'},
   {id: 'noite', nome: 'Noite Sem Lua', k: '夜', d: 'Preto profundo, carmesim e um céu estrelado. Feito para sessões de madrugada.', pad: 'Estrelas'},
   {id: 'fofo', nome: 'Sakura Fofinho', k: '桜', d: 'Rosa, florzinhas de sakura e estrelinhas, cantos bem redondos e letras gordinhas.', pad: 'Sakuras e estrelinhas'},
@@ -1913,7 +2134,7 @@ const TEMAS = [
   {id: 'violeta', nome: 'Céu Violeta', k: '星', d: 'Preto com roxo e lilás que brilha: estrelas cadentes, lótus e vitórias-régias.', pad: 'Estrelas cadentes e lótus'},
   {id: 'contraste', nome: 'Alto contraste', k: '視', d: 'Preto, branco e amarelo, bordas grossas e sem padrões. Para leitura fácil.', pad: 'Sem padrão'}
 ];
-const temaAtual = () => document.documentElement.getAttribute('data-tema') || 'grandline';
+const temaAtual = () => document.documentElement.getAttribute('data-tema') || 'novomundo';
 const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 function aplicaTema(id, modo) {
   const el = document.documentElement; el.setAttribute('data-tema', id); carregaFonte(id);
@@ -1921,13 +2142,13 @@ function aplicaTema(id, modo) {
   const m = lsGet('op-modo');
   if (id === 'washi' && m) el.setAttribute('data-theme', m); else el.removeAttribute('data-theme');
   try { localStorage.setItem('op-tema', id); } catch (e) {}
-  const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = getComputedStyle(el).getPropertyValue('--hd').trim() || '#0a4f8c';
+  const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = getComputedStyle(el).getPropertyValue('--hd').trim() || '#091523';
 }
 function vTemas() {
   TEMAS.forEach(t => carregaFonte(t.id));
   const cur = temaAtual(), modo = lsGet('op-modo');
-  return `<div class="grid"><section class="p c12"><h2>Temas <small>muda só a aparência; suas fichas não mudam</small></h2>
-    <p class="note" style="margin:-4px 0 14px">A escolha fica salva neste aparelho. Nenhum tema usa arte, logotipo ou fonte oficial de One Piece.</p>
+  return `<div class="grid"><section class="p c12"><h2>Escolha um tema</h2>
+    <p class="note" style="margin:-4px 0 14px">A escolha fica salva neste aparelho.</p>
     <div class="themes">${TEMAS.map(t => `<button class="tcard ${t.id === cur ? 'on' : ''}" data-tema="${t.id}" data-act="temaUsar" data-id="${t.id}" aria-pressed="${t.id === cur}">
       <div class="tprev"><i aria-hidden="true">${t.k}</i><b>Pirata</b><small style="position:relative;font-size:12px;opacity:.8">${esc(t.pad)}</small></div>
       <div class="tbody"><div class="tmini"><span class="big">25</span><div class="bar"><i style="width:72%"></i></div></div>
@@ -1936,6 +2157,55 @@ function vTemas() {
         <span class="tbtn">${t.id === cur ? 'Em uso ✓' : 'Usar este tema'}</span></div></button>`).join('')}</div></section>
     ${cur === 'washi' ? `<section class="p c12"><h2>Claro ou escuro</h2><div class="row" style="align-items:center">
       ${[['', 'Automático (segue o aparelho)'], ['light', 'Sempre claro'], ['dark', 'Sempre escuro']].map(([v, l]) => `<button class="sm ${modo === v ? 'pri' : 'ghost'}" data-act="temaModo" data-v="${v}">${l}</button>`).join('')}</div></section>` : ''}</div>`;
+}
+/* ================= ARTES =================
+   Todas as imagens ficam em img/ e saem dos livros por tools/artes.py.
+   Para trocar uma arte, ponha outro arquivo com o mesmo nome em img/. */
+const arteSlug = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ARTE_ESTILOS = ['atirador', 'aventureiro', 'brutamontes', 'carateca-homem-peixe', 'ciborgue', 'espadachim', 'guerrilheiro', 'lutador', 'rokushiki', 'samurai'];
+const ARTE_EMBLEMAS = [...ARTE_ESTILOS, 'ninja', 'okama-kenpo'];
+const ARTE_ESPECIES = ['anoes', 'celestiais', 'gigantes', 'humanos', 'lunarianos', 'mesticos', 'minks', 'povo-do-mar'];
+function arteEmblema(nome) { const s = arteSlug(nome); return ARTE_EMBLEMAS.includes(s) ? `img/emblema-${s}.webp` : ''; }
+// Ninja e Okama Kenpo não têm personagem recortado nos livros: usam o emblema do Estilo
+function arteEstilo(nome) { const s = arteSlug(nome); return ARTE_ESTILOS.includes(s) ? `img/estilo-${s}.webp` : arteEmblema(nome); }
+function arteEspecie(nome) { const s = arteSlug(nome); return ARTE_ESPECIES.includes(s) ? `img/especie-${s}.webp` : ''; }
+
+/* Capa de cada aba: [título, frase, ponto da imagem que não pode ser cortado] */
+const CAPAS = {
+  cartaz: ['Cartaz', 'O rosto, o nome e a recompensa que o mundo vai conhecer.', '50% 34%'],
+  habilidades: ['Habilidades', 'O que o personagem aprendeu, com a página do livro.', '60% 40%'],
+  tecnicas: ['Técnicas', 'Monte o golpe, confira o custo e gaste os PP ao usar.', '55% 45%'],
+  akuma: ['Akuma no Mi', 'O poder da fruta, o preço do mar.', '60% 45%'],
+  haki: ['Haki', 'Armamento, Observação e a vontade de um rei.', '50% 26%'],
+  companheiros: ['Companheiros', 'Quem luta ao seu lado sem ser da tripulação dos jogadores.', '60% 50%'],
+  inventario: ['Inventário e registro', 'Armas, equipamento, Bellys e as anotações da viagem.', '50% 50%'],
+  guia: ['Guia', 'As regras dos livros com a página para conferir.', '50% 50%'],
+  campanhas: ['Campanhas', 'A tripulação inteira no mesmo lugar, com o escudo do Narrador.', '50% 22%'],
+  temas: ['Temas', 'Mude a aparência do site. Suas fichas continuam iguais.', '60% 50%']
+};
+function capa(r) {
+  const c = CAPAS[r]; if (!c) return '';
+  return `<div class="capa" style="--arte:url(img/${r === 'guia' ? 'cena-mapa' : 'capa-' + r}.webp);--foco:${c[2]}"><h2>${c[0]}</h2><p>${c[1]}</p></div>`;
+}
+
+/* No celular o menu rola de lado: traz a aba aberta para a vista */
+function menuNaAba() {
+  const n = $('#nav'), a = n.querySelector('a.on'); if (!a) return;
+  n.scrollLeft += a.getBoundingClientRect().left - n.getBoundingClientRect().left - (n.clientWidth - a.offsetWidth) / 2;
+}
+
+/* Topo fixo da ficha: retrato, PV, PP e números de combate sempre à vista */
+function fichaTopo() {
+  const m = flat(), est = S.classes.map(c => c.est + ' ' + c.nivel).join(' / '), emb = arteEmblema(S.classes[0].est);
+  return `<section class="fxtopo" aria-label="Resumo da ficha"><div class="fxid">
+    <label class="fxfoto ${S.imagem ? '' : 'vazia ' + (emb ? 'emb' : '')}" for="fImg"><img src="${esc(S.imagem || emb || 'img/retrato.webp')}" alt=""><span>Foto</span></label>
+    <div class="fxnome"><b>${esc(S.nome || 'Sem nome')}</b><small>${esc(est)} · ${esc(S.especie)}</small></div>
+    <div class="fxv"><span><small>PV</small><b>${cv('pvAtual', C.pvAtual)}</b> / ${cv('pvMax', C.pvMax)}</span><div class="bar"><i data-w="pvW" style="width:${m.pvW}"></i></div></div>
+    <div class="fxv"><span><small>PP</small><b>${cv('ppAtual', C.ppAtual)}</b> / ${cv('ppMax', C.ppMax)}</span><div class="bar pe"><i data-w="ppW" style="width:${m.ppW}"></i></div></div>
+    <div class="fxn"><small>CR</small><b>${cv('cr', C.cr)}</b></div>
+    <div class="fxn ex"><small>CD</small><b>${cv('cd', C.cd)}</b></div>
+    <div class="fxn ex"><small>Iniciativa</small><b>${cv('ini', sg(C.ini))}</b></div>
+    <div class="fxn ex"><small>Desloc.</small><b>${cv('desl', fmtM(C.desl))}</b></div></div></section>`;
 }
 /* ================= CAMPANHAS E ESCUDO DO NARRADOR ================= */
 const MKEY = 'op-escudo-v1';
@@ -2675,6 +2945,7 @@ main.addEventListener('click', async e => {
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
   if (a === 'hImp') { $('#bIO').click(); return; }
   if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hGuia') { location.hash = '#guia'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }

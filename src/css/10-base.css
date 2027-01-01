@@ -9,7 +9,7 @@
 .tprev::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--hdline,transparent)}
 .tprev b{position:relative;display:block;font:800 22px/1.05 var(--display);text-transform:uppercase;text-shadow:2px 2px 0 var(--hdshadow)}
 .tprev i{position:absolute;right:12px;top:6px;font:44px/1 var(--kfont);font-style:normal;color:var(--hdacc);opacity:.6}
-.tbody{background:var(--bg) var(--bgimg,none);padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tbody{background:var(--bgimg,none);background-color:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .tmini{background:var(--paper);border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;display:flex;align-items:center;gap:10px}
 .tmini .big{font:800 24px/1 var(--display)}
 .tmini .bar{flex:1;margin:0}
@@ -17,7 +17,7 @@
 .tbtn{align-self:flex-start;background:var(--red);color:var(--onred);border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700}
 .tname{font-weight:700;color:var(--ink)}.tdesc{font-size:13px;color:var(--mute)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) var(--bgimg,none) fixed;color:var(--ink);font:16px/1.5 var(--body,"Zen Kaku Gothic New"),system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bgimg,none) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.5 var(--body,"Zen Kaku Gothic New"),system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--display),serif;font-weight:800;line-height:1.05;margin:0}
 h2{font-size:20px;margin-bottom:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 h2 small{font-family:var(--body,"Zen Kaku Gothic New");font-size:13px;color:var(--mute);font-weight:500}

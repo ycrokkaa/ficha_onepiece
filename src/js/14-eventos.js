@@ -82,6 +82,7 @@ main.addEventListener('click', async e => {
   if (a === 'temaModo') { aplicaTema('washi', b.dataset.v); render(); return; }
   if (a === 'hImp') { $('#bIO').click(); return; }
   if (a === 'hNova') { await saveNow(); S = blank(); await saveNow(); refreshChars(); location.hash = '#ficha'; return; }
+  if (a === 'hGuia') { location.hash = '#guia'; return; }
   if (a === 'hCamp') { location.hash = '#campanhas'; return; }
   if (a === 'hAbrir') { const id = b.dataset.id; if (id !== S.id) { await saveNow(); const f = loadLocal().fichas[id]; if (f) { S = migrate(f); const all = loadLocal(); all.atual = S.id; saveLocal(all); } } refreshChars(); location.hash = '#ficha'; return; }
   if (a === 'hDup') { await saveNow(); const f = (loadLocal().fichas || {})[b.dataset.id] || S; const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.nome = (f.nome || 'Ficha') + ' (cópia)'; c.campId = ''; c.updated = Date.now(); S = migrate(c); await saveNow(); render(); return; }
