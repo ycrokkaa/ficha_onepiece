@@ -48,7 +48,7 @@ function indPP(s) { const d = indQt(indDef(s, 'Vício')) - 2; return d > 0 ? [pt
 function indAvisos(s, C) {
   const A = C.avisos;
   for (const a of ['CON', 'VON']) if (indAtr(s, a) && C.A[a].v <= 0) A.push(a === 'CON' ? 'Doença Terminal: a Constituição chegou a 0 e o personagem morre (p169).' : 'Teimoso: a Vontade chegou a 0 (p167).');
-  const atk = soma(indD20(s, 'atk')); if (atk && s.armas.length) A.push(`Os ataques com arma são digitados à mão: aplique ${atk} neles enquanto durar.`);
+  const atk = soma(indD20(s, 'atk')); if (atk && s.armas.length) A.push(`Nos ataques que você digitou à mão, aplique ${atk} neles enquanto durar.`);
   const im = indHab(s, 'Negativo') ? s.conds.filter(c => NEG_IMUNE.includes(c)) : []; if (im.length) A.push(`Negativo: você é imune a ${im.join(', ')} (p164).`);
   const ig = indHab(s, 'Ignorante'); if (ig && (s.profissoes.filter(p => p.n).length > 1 || s.profissoes.some(p => p.n && (p.grad || 'Profissional') !== 'Profissional'))) A.push('Ignorante: só uma profissão, e a graduação dela não sobe (p169).');
 }

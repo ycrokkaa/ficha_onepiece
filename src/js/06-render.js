@@ -39,10 +39,11 @@ function flat() {
     pvNeg: Math.max(0, num(S.pv.dano) - C.pvMax), cr: C.cr, cd: C.cd, atkTec: sg(C.atkTec), cdAk: C.cdAk, atkAk: sg(C.atkAk), cdHaki: C.cdHaki,
     ini: sg(C.ini), desl: fmtM(C.desl), nado: fmtM(C.nado), carga: String(+C.carga.toFixed(1)).replace('.', ','), cargaMax: C.cargaMax, oficio: sg(C.oficio),
     dvLiv: C.dvLivres, ptTotal: C.ptTotal, ptGasto: C.ptGasto, paTotal: C.paTotal, paLivre: C.paLivre, paGasto: C.paGasto, hakiEst: C.hakiEstagio,
-    desAtk: sg(C.desarmado.atk), desDano: C.desarmado.dano + (C.desarmado.extra ? ' + ' + C.desarmado.extra : ''), xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
+    xpInfo: xpInfo(), pvTemp: num(S.pv.temp), ppTemp: num(S.pp.temp), nPend: C.pend.length,
     pvSrc: partsTxt(C.pvParts), ppSrc: partsTxt(C.ppParts), crSrc: partsTxt(C.crParts), cdSrc: partsTxt(C.cdParts),
     pvW: pct(C.pvAtual, C.pvMax), ppW: pct(C.ppAtual, C.ppMax), negW: pct(Math.max(0, num(S.pv.dano) - C.pvMax), C.pvMax)};
   for (const a of ATR) { m['m' + a] = sg(C.A[a].m); m['v' + a] = C.A[a].v; m['s' + a] = sg(C.salv[a].t); m['ss' + a] = partsTxt(C.salv[a].parts); m['sf' + a] = C.salv[a].fl; }
+  for (const a of C.ataques) { m['aqA' + a.k] = a.acerto; m['aqD' + a.k] = a.dano; m['aqS' + a.k] = a.src; }
   for (const [n] of PERICIAS) { m['p' + n] = sg(C.per[n].t); m['pp' + n] = C.per[n].pas; m['ps' + n] = partsTxt(C.per[n].parts); m['pf' + n] = C.per[n].fl; }
   return m;
 }
@@ -148,8 +149,6 @@ function vFicha() {
     <div class="p"><h2>Salvaguardas ${pg(11)}</h2><table><thead><tr><th>Atributo</th><th>Prof.</th><th class="n">Outros</th><th class="n">Total</th></tr></thead><tbody>
       ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
     </tbody></table><p class="note">Multiestilo não dá salvaguardas novas: valem as do 1º Estilo ${pg(113)}.</p></div>
-    <div class="p"><h2>Ataque desarmado ${pg(290)}</h2><p><b>${cv('desAtk', sg(C.desarmado.atk))}</b> para acertar · dano <b>${cv('desDano', m.desDano)}</b> Contundente <span class="note">(${esc(C.desarmado.atr)}; ${esc(C.desarmado.fonte)})</span></p>
-      <label class="chk">${inp('corporal', 'checkbox', 'data-r')} Arma favorita: corpo (usa o atributo primário)</label></div>
   </section>
 
   <section class="p c12"><h2>Estatísticas <small>o campo sob cada número soma outros bônus</small></h2>
@@ -157,7 +156,7 @@ function vFicha() {
       <div class="stat"><span>Classe de Resistência ${pg(12)}</span><b>${cv('cr', C.cr)}</b>${inp('outros.cr', 'number', 'aria-label="Outros bônus de CR"')}${partsHtml(C.crParts, 'crSrc')}
         <label class="chk">${inp('togs.armadura', 'checkbox', 'data-r')} de armadura</label>${temHB(S, 'Defesa Ofensiva') ? `<label class="chk">${inp('togs.armaFav', 'checkbox', 'data-r')} empunhando a arma favorita</label>` : ''}</div>
       <div class="stat"><span>CD das Técnicas ${pg(36)}</span><b>${cv('cd', C.cd)}</b><div class="row" style="gap:4px;flex-wrap:nowrap">${sel('cdAtr', atrsCD(S.classes[0].est).map(a => [a, a]), 'data-r style="padding:3px;font-size:13px" aria-label="Atributo da CD"')}${inp('outros.cd', 'number', 'style="width:60px" aria-label="Outros bônus de CD"')}</div>${partsHtml(C.cdParts, 'cdSrc')}</div>
-      <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}${C.indAtk.length ? ' · ' + esc(partsTxt(C.indAtk)) : ''}</small></div>
+      <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}${C.exD20 ? ' · exaustão ' + C.exD20 : ''}${C.indAtk.length ? ' · ' + esc(partsTxt(C.indAtk)) : ''}</small></div>
       ${S.akuma.tem ? `<div class="stat"><span>CD da Akuma no Mi ${pg(192)}</span><b>${cv('cdAk', C.cdAk)}</b>${inp('outros.cdAk', 'number', 'aria-label="Outros bônus de CD da Akuma"')}<small class="src">8 + proficiência + mod. ${esc(C.akAtr)} · ataque ${cv('atkAk', sg(C.atkAk))}</small></div>` : ''}
       ${C.hakiDesperto ? `<div class="stat"><span>CD do Haki ${pg(233)}</span><b>${cv('cdHaki', C.cdHaki)}</b><small class="src">8 + proficiência + mod. VON</small></div>` : ''}
       <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
@@ -168,13 +167,9 @@ function vFicha() {
   <section class="p c12" id="sec-hb"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
     <div class="row"><label>Inata do Estilo${sel('hbInata', [['', '— escolha —'], ...(e1.hbInata || [])], 'data-r')}</label>
       ${[0, 1, 2].map(i => `<label>${i + 1}º nível${sel('hbs.' + i, [['', '— escolha —'], ...DATA.habilidadesBasicas.map(h => h.nome)], 'data-r' + (C.N < i + 1 ? ' disabled' : ''))}</label>`).join('')}</div>
-    ${temHB(S, 'Quebrador de Regras') ? `<p class="note" style="margin-top:6px">Quebrador de Regras: <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Vitalidade Exuberante" ${(S.quebrador || []).includes('Vitalidade Exuberante') ? 'checked' : ''}> Vitalidade Exuberante (dado de vida sobe um passo)</label></p>` : ''}
+    ${temHB(S, 'Quebrador de Regras') ? `<p class="note" style="margin-top:6px">Quebrador de Regras: <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Vitalidade Exuberante" ${(S.quebrador || []).includes('Vitalidade Exuberante') ? 'checked' : ''}> Vitalidade Exuberante (dado de vida sobe um passo)</label> <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Força Magnífica" ${(S.quebrador || []).includes('Força Magnífica') ? 'checked' : ''}> Força Magnífica (dado do ataque sobe um passo; escolha a arma em Ataques)</label></p>` : ''}
     <div class="hlist" style="margin-top:8px">${hbsDe(S).map(n => HB[n] ? `<details class="hab k-esp"><summary><span class="seal" aria-hidden="true">${esc(n[0])}</span><span class="ht"><b>${esc(n)}</b><span class="hsub">${esc(preview(HB[n].texto, n))}</span></span><span class="hend"><span class="chev" aria-hidden="true"></span></span><span class="chips"><span class="chip">Habilidade Básica</span><span class="chip plain">p${HB[n].p}</span></span></summary><div class="body">${txt(HB[n].texto)}</div></details>` : '').join('')}</div></section>
 
-  <section class="p c12"><h2>Ataques <small>pegue armas prontas no Inventário</small></h2>
-    <div class="scroll"><table><thead><tr><th>Arma</th><th>Bônus</th><th>Dano</th><th>Propriedades</th><th></th></tr></thead><tbody>
-    ${S.armas.map((a, i) => `<tr>${['nome', 'bonus', 'dano', 'props'].map(k => `<td>${inp('armas.' + i + '.' + k, 'text', `style="min-width:${k === 'nome' || k === 'props' ? 140 : 70}px" aria-label="${k}"`)}</td>`).join('')}<td><button class="del" data-act="rmArma" data-i="${i}" aria-label="Remover ataque">×</button></td></tr>`).join('')}
-    </tbody></table></div><button class="sm ghost" data-act="addArma" style="margin-top:6px">+ Ataque</button>
-    <p class="note">Ataque comum = proficiência (se proficiente) + mod. de FOR, ou DES com Acuidade/à distância ${pg(290)}.</p></section>
+  ${vAtaques()}
   </div>`;
 }

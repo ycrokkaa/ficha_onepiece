@@ -125,9 +125,10 @@ main.addEventListener('click', async e => {
     gastaDV() { const c = calc(S); if (c.dvLivres <= 0) { toast('Sem dados de vida sobrando.'); return; } const d = +b.dataset.d, r = 1 + Math.floor(Math.random() * d), cura = Math.max(0, r + c.A.CON.m);
       S.dvGastos = num(S.dvGastos) + 1; S.pv.dano = Math.max(0, num(S.pv.dano) - cura); toast(`d${d} rolou ${r} ${sg(c.A.CON.m)} CON = +${cura} PV.`); },
     addArma() { S.armas.push({nome: '', bonus: '', dano: '', props: ''}); }, rmArma() { S.armas.splice(i, 1); },
+    atkOff() { S.atk.off.push(b.dataset.n); toast('Ataque escondido. Dá para mostrar de novo logo abaixo.'); }, atkOn() { S.atk.off = S.atk.off.filter(k => k !== b.dataset.n); },
     addInv() { S.inv.push({nome: '', qtd: 1, peso: '', nota: ''}); }, rmInv() { S.inv.splice(i, 1); },
-    pegaArma() { const w = DATA.armas[+b.dataset.k]; if (!w) return; const acu = /Acuidade|distância/i.test(w.prop + w.cat); const atk = C.prof + (acu ? Math.max(C.A.FOR.m, C.A.DES.m) : C.A.FOR.m);
-      S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); S.armas.push({nome: w.nome, bonus: sg(atk), dano: w.dano || w.danoNota || '', props: w.prop}); toast(w.nome + ' foi para o inventário e os ataques (bônus supondo proficiência).'); },
+    pegaArma() { const w = DATA.armas[+b.dataset.k]; if (!w) return;
+      S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.cat === 'Munição' ? w.nome + ' foi para o inventário.' : w.nome + ' foi para o inventário, e o ataque já aparece na aba Ficha.'); },
     pegaEq() { const w = DATA.equipamentos[+b.dataset.k]; if (!w) return; S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.nome + ' foi para o inventário.'); },
     ganhaB() { S.belly = num(S.belly) + num(($('#qB') || {}).value); }, gastaB() { const v = num(($('#qB') || {}).value); if (v > num(S.belly)) { toast('Bellys insuficientes.'); return; } S.belly = num(S.belly) - v; },
     etapa() { const x = S.treinos[i], k = +b.dataset.k; x.feitas = num(x.feitas) === k ? k - 1 : k; if (x.feitas >= x.etapas) toast(x.n + ' concluído!'); },

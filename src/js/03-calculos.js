@@ -177,23 +177,14 @@ function calc(s) {
   C.cdParts = cdp;
   C.cd = soma(cdp);
   C.indAtk = indD20(s, 'atk'); const ia = soma(C.indAtk);
-  C.atkTec = C.prof + M(C.cdAtr) + num(s.outros.atk) + ia;
+  C.atkTec = C.prof + M(C.cdAtr) + num(s.outros.atk) + ia + C.exD20;
   // Akuma no Mi (p192): 8 + proficiência + atributo apropriado
   const akA = s.akuma.cdAtr || C.cdAtr;
   C.akAtr = akA;
   C.cdAk = 8 + C.prof + M(akA) + num(s.outros.cdAk) + (temHB(s, 'Dificuldade Inefável') ? Math.max(Math.floor(C.prof / 2), N >= 9 ? 3 : N >= 6 ? 2 : 0) : 0);
-  C.atkAk = C.prof + M(akA) + ia;
+  C.atkAk = C.prof + M(akA) + ia + C.exD20;
   // Haki do Rei (p233)
   C.cdHaki = 8 + C.prof + M('VON');
-  // ---------- ataque desarmado (p290 e Corpo de Guerreiro p38) ----------
-  const fav = s.corporal;
-  const atrD = (exTipos(s).includes('poder') ? ['VON'] : []).reduce((a, b) => M(b) > M(a) ? b : a, fav ? C.prim : 'FOR');   // Punho da Vontade (EC16)
-  let dado = '1';
-  if (cg) dado = (DATA.ataqueDesarmado.faixas.find(f => Math.min(N, 20) >= f.de && Math.min(N, 20) <= f.ate) || {}).dado || '1d4';
-  if (exZoan(s)) dado = PASSO_DADO[Math.min(PASSO_DADO.length - 1, PASSO_DADO.indexOf(dado) + 1)];   // +1 passo (EC32)
-  if (exNv(s, 'Herói') >= 7 && exT(s).super && dado !== '2d6') dado = '1d12';   // Super Hero (EC20)
-  const exDn = exDanoAtaque(s, true);
-  C.desarmado = {atk: M(atrD) + C.prof + ia, dano: dado === '1' ? Math.max(1, 1 + Math.max(0, M(atrD))) + '' : dado + (M(atrD) ? ' ' + sg(M(atrD)) : ''), extra: exDn.join(' + '), atr: atrD, fonte: cg ? 'Corpo de Guerreiro p38' : 'p290'};
   // ---------- iniciativa (teste de Destreza, p289) e deslocamento ----------
   C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste'));
   C.iniFl = indIni(s);
@@ -258,6 +249,7 @@ function calc(s) {
     const req = pre[c.est];
     if (req && !requisitoAtr(req, C)) C.avisos.push(`Multiestilo em ${c.est} pede ${req} (p113).`);
   });
+  calcAtaques(s, C);   // depois do Haki, que também entra nos ataques
   exAvisos(s, C); indAvisos(s, C);
   if (s.classes.length > 1 && new Set(s.classes.map(c => c.est)).size < s.classes.length) C.avisos.push('O mesmo Estilo aparece duas vezes na lista de Estilos.');
   if (num(s.pv.dano) > C.pvMax + C.pvNegMax) C.avisos.push('Dano acumulado passa dos PV negativos: pelas regras o personagem morreu (p293).');

@@ -1,0 +1,13 @@
+/* ===== Ataques calculados ===== */
+.atq .exh .del{margin-left:auto}
+.atqn{display:flex;flex-wrap:wrap;gap:4px 18px}
+.atqn>span{display:flex;flex-direction:column;min-width:0}
+.atqn small{color:var(--mute);font-size:13px}
+.atqn b{font-family:var(--num),system-ui;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.atqd{margin-top:auto}.atqd summary{cursor:pointer;font-size:14px;font-weight:700;padding:6px 0}
+.atqd small{display:block;color:var(--mute);font-size:13.5px;line-height:1.45;margin-bottom:8px}
+#sec-atq h3{margin:16px 0 8px}#sec-atq h3 small{font-weight:400}
+.atqsel{flex:1 1 230px}
+#sec-atq h3 small{font:400 14px/1.4 "Alegreya Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0}
+#sec-atq .cgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.atqn b{word-spacing:.18em}

@@ -60,14 +60,6 @@ function wzSinc() {
 function eqLinha(nome, q, tag) {
   const w = DATA.armas.find(a => a.nome === nome) || DATA.equipamentos.find(a => a.nome === nome);
   S.inv.push({nome, qtd: q, peso: w && !/L$/.test(w.peso || '') ? pesoNum(w.peso) || '' : '', nota: 'inicial', wz: tag});
-  if (w && w.dano && w.cat !== 'Munição' && !S.armas.some(a => a.wz === tag && a.nome === nome)) S.armas.push({nome, bonus: sg(ataqueDe(w)), dano: w.dano, props: w.prop, wz: tag});
-}
-// proficiência + FOR, ou DES com Acuidade/à distância; a arma favorita pode usar o atributo primário (p37)
-function ataqueDe(w) {
-  const m = a => C.A[a].m, L = [/Acuidade|distância/i.test(w.prop + w.cat) || w.cat === 'Fogo' ? m('DES') : m('FOR')];
-  if (/Acuidade|Arremesso/i.test(w.prop)) L.push(m('FOR'));
-  if (S.armaFav === w.nome) L.push(m(C.prim));
-  return C.prof + Math.max(...L);
 }
 function eqDevolve(tag) {
   const w = wzSt(); S.inv = S.inv.filter(x => x.wz !== tag); S.armas = S.armas.filter(x => x.wz !== tag);

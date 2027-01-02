@@ -20,7 +20,7 @@ function blank() {
     habs: [], tecnicas: [], ex: {u: {}, t: {}, e: {}},
     akuma: {tem: false, nome: '', tipo: 'Paramecia', usuario: 'simples', desperto: false, categoria: '', aspecto: '', cdAtr: '', mps: [], tecnicas: [], tracos: [], points: [], notas: ''},
     haki: {desperto: false, prematuro: false, aptidao: 'Haki do Armamento', principal: 'Haki do Armamento', rei: false, tal: {}, extra: 0, usado: 0},
-    treinos: [], armas: [], inv: [], belly: 0,
+    treinos: [], armas: [], atk: {t: {}, o: {}, off: []}, inv: [], belly: 0,
     comp: [], cartaz: {}, avOff: {},
     reg: {aparencia: '', personalidade: '', historia: '', idade: '', altura: '', peso: '', ideais: '', ligacoes: '', notas: ''}
   };
@@ -34,6 +34,7 @@ function migrate(f) {
   for (const k of ['classes', 'profissoes', 'hbs', 'quebrador', 'pvRol', 'conds', 'habs', 'tecnicas', 'treinos', 'armas', 'inv', 'comp']) if (!Array.isArray(o[k])) o[k] = blank()[k];
   for (const k of ['mps', 'tecnicas', 'tracos', 'points']) if (!Array.isArray(o.akuma[k])) o.akuma[k] = [];
   o.ex = Object.assign({}, f.ex || {}); for (const k of ['u', 't', 'e']) if (!o.ex[k] || typeof o.ex[k] !== 'object') o.ex[k] = {};
+  o.atk = Object.assign({}, f.atk || {}); for (const k of ['t', 'o']) if (!o.atk[k] || typeof o.atk[k] !== 'object') o.atk[k] = {}; if (!Array.isArray(o.atk.off)) o.atk.off = [];
   if (!o.profissoes.length) o.profissoes = blank().profissoes;
   // guia de criação: ficha de antes do guia não tem wz
   if (o.wz) { if (typeof o.wz !== 'object') delete o.wz; else for (const k of ['ob', 'b', 'vis', 'eq']) if (!o.wz[k] || typeof o.wz[k] !== 'object') o.wz[k] = {}; }
