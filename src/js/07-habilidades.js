@@ -11,7 +11,7 @@ function catalogo() {
   DATA.antecedentes.forEach(x => add('Antecedente', 'gen', x));
   DATA.profissoes.forEach(x => add('Profissão', 'apt', x));
   DATA.variacoesRaras.forEach(x => add('Variação Rara', 'cla', x));
-  DATA.treinamentos.forEach(x => add(x.cat, 'desp', x, {pt: x.pt, req: x.req, tempo: x.tempo, tutor: x.tutor}));
+  DATA.treinamentos.filter(x => x.pt != null).forEach(x => add(x.cat, 'desp', x, {pt: x.pt, req: x.req, tempo: x.tempo, tutor: x.tutor}));
   return CAT = L;
 }
 // automáticas: características do Estilo até o nível, espécie, variação, antecedente
@@ -29,15 +29,16 @@ function habCard(h, o = {}) {
   const chips = [`<span class="chip">${esc(h.cat || h.g || '')}</span>`];
   if (h.p) chips.push(`${ecChip(h.p)}<span class="chip plain">${esc(pgTx(h.p))}</span>`);
   if (h.nv) chips.push(`<span class="chip plain">nível ${h.nv}</span>`);
+  if (h.k === 'desp' && trEspecie(h.n)) chips.push(`<span class="chip plain">só ${esc(trEspecie(h.n))}</span>`);
   if (h.pt) chips.push(`<span class="chip plain">${h.pt} PT</span>`);
   if (h.req && h.req !== 'Nenhum') chips.push(`<span class="chip plain">${esc(h.req)}</span>`);
   if (o.usos) chips.push(`<span class="chip plain">usos ${esc(o.usos)}</span>`);
   const seal = h.nv ? `<span class="seal" aria-label="Nível ${h.nv}"><span><small>nv</small>${h.nv}</span></span>` : `<span class="seal" aria-hidden="true">${esc((h.n || '?').trim()[0] || '?')}</span>`;
   return `<details class="hab k-${h.k || 'gen'} ${o.ribbon ? 'has-ribbon' : ''} ${o.have ? 'have' : ''}"${o.open ? ' open' : ''}><summary>${o.ribbon ? `<span class="ribbon">${esc(o.ribbon)}</span>` : ''}${seal}
-    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || preview(h.d, h.n))}</span></span>
+    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || (h.k === 'desp' && (trInfo(h.n) || {}).r) || preview(h.d, h.n))}</span></span>
     <span class="hend">${o.end ? `<span data-stop>${o.end}</span>` : ''}<span class="chev" aria-hidden="true"></span></span>
     <span class="chips">${chips.join('')}</span></summary>
-    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : txt(h.d))}</div></details>`;
+    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : (h.k === 'desp' ? trSobre(h.n) : '') + txt(h.d))}</div></details>`;
 }
 function usarBtn(n, l, extra = '') { n = parseInt(n, 10); if (!n) return ''; return `<button class="sm usar" data-act="usarPP" data-n="${n}" data-l="${esc(l || '')}" ${extra} title="Gastar ${n} PP">Usar · ${n}</button>`; }
 function habList(withAuto) {
@@ -98,11 +99,16 @@ function addDoCatalogo(id) {
     if (k == null) { toast(C.N < 3 ? `No nível ${C.N} você escolhe ${C.N} Habilidade${C.N > 1 ? 's Básicas' : ' Básica'} além da inata. Remova uma na aba Ficha para trocar.` : 'As três Habilidades Básicas de nível já estão escolhidas. Remova uma na aba Ficha para trocar.'); return; }
     S.hbs[k] = h.n; toast(h.n + ' entrou como Habilidade Básica do ' + (k + 1) + 'º nível.'); return;
   }
-  if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }
+  if (h.k === 'desp') {
+    const t = {n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}, atalho = {'Entusiasta de Plantas': 'Conexão com a Natureza', 'Conhecimento Celestial': 'Afinidade Cultural'}[h.n];
+    S.treinos.push(t);
+    if (atalho && trT(S, atalho)) { Object.assign(t, {pt: 1, feitas: t.etapas, semReq: true}); toast(`${h.n} entrou pronto por 1 PT, graças a ${atalho} (p187).`); return; }
+    toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return;
+  }
   if (h.cat === 'Antecedente') { S.antecedente = h.n; toast('Antecedente: ' + h.n); return; }
   S.habs.push({id: h.id, n: h.n, cat: h.cat, k: h.k, p: h.p, nv: h.nv || '', d: h.d, on: true, custo: ppDe(h.d), ua: '', um: ''});
   if (h.n === 'Ambição do Rei') S.haki.rei = true;   // libera o Haki do Rei (p231)
   toast('Adicionada: ' + h.n);
 }
-// treinamento: uma etapa por dia/semana do tempo do livro, até 10 caixas
-function etapasDe(h) { const m = String(h.tempo || '').match(/(\d+)/); return Math.max(1, Math.min(10, m ? +m[1] : 1)); }
+// treinamento: uma etapa por dia do tempo do livro
+function etapasDe(h) { const m = String(h.tempo || '').match(/(\d+)/); return Math.max(1, Math.min(20, m ? +m[1] : 1)); }

@@ -184,6 +184,7 @@ function exTecDadas(s) {
 // dados a mais numa Técnica, para mostrar no cartão
 function exDadosTec(s, t) {
   const L = [], e = exE(s), b = exNv(s, 'Black Leg'), g = +t.grau || 1;
+  L.push(...trDadosTec(s, t));
   if (t.tipo === 'auxiliar') return L;
   if (b >= 3 && exT(s).diable) L.push(`+${b >= 19 ? g : Math.max(1, Math.floor(g / 2))} dado(s) de Fogo`);
   if (e.insTec === t.id && exNv(s, 'Usuário Ínsito') >= 3) L.push('principal: +2 dados');

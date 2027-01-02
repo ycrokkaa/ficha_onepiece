@@ -148,6 +148,15 @@ DATA['multiestiloPre'] = pre
 # técnicas de exemplo fora dos estilos (Akuma no Mi, p. 190–229)
 DATA['tecnicasExemplo'] = [dict(t, nome=cap(t['nome']), tipo='auxiliar' if t.get('aux') else 'combate')
                            for t in tec_todas if t['p'] >= 190]
+# Técnicas que os Treinamentos com Arma dão (p. 183–186)
+DATA['tecnicasTreino'] = [dict(t, nome=cap(t['nome']), tipo='auxiliar' if t.get('aux') else 'combate')
+                          for t in tec_todas if 183 <= t['p'] <= 186]
+for t in DATA['tecnicasTreino']:
+    t['desc'] = t['desc'].removeprefix('– ')
+# a caixa desta tem os rótulos fora do lugar de sempre, então o leitor não a encontra
+DATA['tecnicasTreino'].append({'nome': 'My Little Friend', 'p': 184, 'dur': 'Instantâneo', 'alc': 'Até 15 metros, Cone', 'grau': 3, 'pp': 5,
+    'req': 'Escopeta (30 munições esféricas) ou metralhadora (60 munições perfurantes), Ação Poderosa', 'dano': '6d6 de dano Contundente ou Perfurante', 'ac': 'Possível', 'tipo': 'combate',
+    'desc': 'Ao assumir uma postura intimidadora, você realiza 3 rajadas de tiro para todas as direções. Toda criatura dentro da área da Técnica deve fazer uma Salvaguarda de Destreza. Sofrendo todo o dano se falhar ou metade desse dano se obtiver sucesso.\nSalvaguardas utilizam o mesmo cálculo do seu Estilo de Combate. Caso possua mais de 1 Estilo de Combate, escolha qual deles será utilizado para determinar a CD.'})
 
 
 # ---------------- grandes blocos por título grande (espécies, profissões, maestrias) ----------------

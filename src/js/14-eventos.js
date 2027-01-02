@@ -64,6 +64,7 @@ main.addEventListener('change', e => {
     pegaPoint() { const m = DATA.akuma.pointsModelo[+val]; S.akuma.points.push({n: m.nome, d: ''}); },
     pegaTecEx() { const x = DATA.tecnicasExemplo[+val]; S.akuma.tecnicas.push({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.aux ? 'auxiliar' : 'combate', p: x.p}); toast(x.nome + ' copiada: troque o texto para o seu fruto com o Narrador.'); },
     talHaki() {},
+    trGrau() { const x = S.treinos[i], g = +val; Object.assign(x, {gr: g, pt: GI_PT[g], tempo: GI_DIAS[g] + ' dias', etapas: x.tut ? Math.ceil(GI_DIAS[g] / 2) : GI_DIAS[g]}); x.feitas = Math.min(num(x.feitas), x.etapas - 1); },
     treinoA() { S.comp[i].treinos.push(val); },
     animal() {}
   };
@@ -96,6 +97,7 @@ main.addEventListener('click', async e => {
   if (a === 'impExporta') { inimExportar(); return; }
   if (/^ex[A-Z]/.test(a)) { exAct(a, b); queueSave(); keepScroll(render); return; }
   if (/^ind[A-Z]/.test(a)) { indAct(a, S.habs[i]); queueSave(); keepScroll(render); return; }
+  if (/^tr[A-Z]/.test(a)) { if (trAct(a, S.treinos[i], b) === false) return; queueSave(); keepScroll(render); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { const [x] = getP(S, b.dataset.b).splice(i, 1); if (x && x.gi) S.treinos = S.treinos.filter(t => t.gi !== x.id); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -110,14 +112,14 @@ main.addEventListener('click', async e => {
     quebrador() { const n = b.dataset.n; const k = S.quebrador.indexOf(n); if (k >= 0) S.quebrador.splice(k, 1); else S.quebrador.push(n); },
     rmHb() { const n = b.dataset.n; if (S.hbInata === n) S.hbInata = ''; S.hbs = S.hbs.map(h => h === n ? '' : h); toast(n + ' removida.'); },
     salvP() { const x = S.salv[b.dataset.a] = S.salv[b.dataset.a] || {}; x.p = !C.salv[b.dataset.a].prof; },
-    dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.`); },
+    dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.` + trDano(v)); },
     cura() { const v = num(($('#qPV') || {}).value); if (!v) return; S.pv.dano = Math.max(0, num(S.pv.dano) - v); toast(`+${v} PV.`); },
     gastaPP() { gastaPP(num(($('#qPP') || {}).value), 'gasto manual'); },
     recPP() { const v = num(($('#qPP') || {}).value); S.pp.gasto = Math.max(0, num(S.pp.gasto) - v); toast(`+${v} PP.`); },
     usarPP() { const n = +b.dataset.n, l = b.dataset.l || 'Técnica', id = b.dataset.t; if (exPagaPV(n, l, id)) return; if (gastaPP(n, l)) exPagou(id, n, l); },
     descCurto() { if (indQt(indDef(S, 'Vício')) >= 2) { toast('Vício: com 2 dias ou mais sem consumir, o descanso curto não dá benefício.'); return; }
-      exDescanso(false); const r = indDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
-    descLongo() { exDescanso(true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
+      exDescanso(false); const r = indDescanso(S, false); trDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
+    descLongo() { exDescanso(true); trDescanso(S, true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
       S.pp.gasto = num(S.exaustao) > 0 ? Math.max(0, num(S.pp.gasto) - Math.floor(c.ppMax / 2)) : 0; S.pp.temp = 0;
       S.dvGastos = Math.max(0, num(S.dvGastos) - Math.max(1, Math.floor(c.N / 2)));
       const ex = num(S.exaustao) > 0, menos = Math.min(num(S.exaustao), 1 + indDescanso(S, true).ex); if (ex) S.exaustao = num(S.exaustao) - menos;
@@ -132,7 +134,7 @@ main.addEventListener('click', async e => {
       S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.cat === 'Munição' ? w.nome + ' foi para o inventário.' : w.nome + ' foi para o inventário, e o ataque já aparece na aba Ficha.'); },
     pegaEq() { const w = DATA.equipamentos[+b.dataset.k]; if (!w) return; S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.nome + ' foi para o inventário.'); },
     ganhaB() { S.belly = num(S.belly) + num(($('#qB') || {}).value); }, gastaB() { const v = num(($('#qB') || {}).value); if (v > num(S.belly)) { toast('Bellys insuficientes.'); return; } S.belly = num(S.belly) - v; },
-    etapa() { const x = S.treinos[i], k = +b.dataset.k; x.feitas = num(x.feitas) === k ? k - 1 : k; if (x.feitas >= x.etapas) toast(x.n + ' concluído!'); },
+    etapa() { const x = S.treinos[i], k = +b.dataset.k; x.feitas = num(x.feitas) === k ? k - 1 : k; trFim(x); },
     rmTreino() { S.treinos.splice(i, 1); },
     addHab() { addDoCatalogo(b.dataset.id); }, rmHab() { S.habs.splice(i, 1); },
     custom() { S.habs.push({id: 'custom-' + uid(), custom: true, n: 'Nova habilidade', cat: 'Personalizada', k: 'gen', d: '', on: true, custo: '', ua: '', um: ''}); },

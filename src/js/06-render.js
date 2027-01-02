@@ -15,7 +15,7 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  wzSinc(); exSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
+  wzSinc(); exSinc(); trSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
@@ -126,6 +126,7 @@ function vFicha() {
   </section>
   ${exPainel()}
   ${indPainel()}
+  ${trPainel()}
   ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
@@ -147,7 +148,7 @@ function vFicha() {
 
   <section class="c5" style="display:flex;flex-direction:column;gap:14px">
     <div class="p"><h2>Salvaguardas ${pg(11)}</h2><table><thead><tr><th>Atributo</th><th>Prof.</th><th class="n">Outros</th><th class="n">Total</th></tr></thead><tbody>
-      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
+      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} ${C.salv[a].resil ? 'disabled title="Vem do treinamento Resiliência"' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
     </tbody></table><p class="note">Multiestilo não dá salvaguardas novas: valem as do 1º Estilo ${pg(113)}.</p></div>
   </section>
 
@@ -159,8 +160,8 @@ function vFicha() {
       <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}${C.exD20 ? ' · exaustão ' + C.exD20 : ''}${C.indAtk.length ? ' · ' + esc(partsTxt(C.indAtk)) : ''}</small></div>
       ${S.akuma.tem ? `<div class="stat"><span>CD da Akuma no Mi ${pg(192)}</span><b>${cv('cdAk', C.cdAk)}</b>${inp('outros.cdAk', 'number', 'aria-label="Outros bônus de CD da Akuma"')}<small class="src">8 + proficiência + mod. ${esc(C.akAtr)} · ataque ${cv('atkAk', sg(C.atkAk))}</small></div>` : ''}
       ${C.hakiDesperto ? `<div class="stat"><span>CD do Haki ${pg(233)}</span><b>${cv('cdHaki', C.cdHaki)}</b><small class="src">8 + proficiência + mod. VON</small></div>` : ''}
-      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
-      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small></div>
+      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza${C.iniTr.length ? ' · ' + esc(partsTxt(C.iniTr)) : ''}</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
+      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small>${C.deslNt.length ? `<small class="indfl">${esc(C.deslNt.join(' · '))}</small>` : ''}</div>
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
 

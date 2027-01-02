@@ -8,7 +8,7 @@ const mediaDado = d => { const m = /^(\d+)d(\d+)$/.exec(d); return m ? m[1] * (+
 const maiorDado = (a, b) => mediaDado(b) > mediaDado(a) ? b : a;
 // fora da escala do livro (2d8, 3d10…) o passo não muda o dado
 const sobeDado = (d, n) => { const i = PASSO_DADO.indexOf(d); return i < 0 ? d : PASSO_DADO[Math.min(PASSO_DADO.length - 1, i + n)]; };
-const treinoOk = (s, n) => s.treinos.some(t => nrm(t.n) === nrm(n) && num(t.etapas) > 0 && num(t.feitas) >= num(t.etapas));
+const treinoOk = (s, n) => !!trT(s, n);
 const maeTem = (s, n) => s.habs.some(h => h.cat === 'Maestria' && h.n === n && h.on !== false);
 const ehEsp = (s, e) => s.especie === e || (s.especie === 'Mestiços' && [s.especie2, s.especie2b].includes(e));
 const ehArma = (a, ...L) => !!a.w && L.some(n => a.w.nome.split('/').includes(n) || a.w.nome === n);
@@ -87,25 +87,30 @@ const REGRAS_ATK = [
   // Treinamentos concluídos
   TR('Guerreiro Treinado', 181, PURO, {dado: '1d4'}),
   {l: 'Punho Bêbado', p: 182, se: s => treinoOk(s, 'Punho Bêbado') && s.conds.includes('Bêbado'), al: PURO, dado: '1d8', atrDn: 'DES', nt: 'com vantagem'},
-  TR('Arqueiro Treinado', 183, a => ehArma(a, 'Arco') && !a.estil, {prof: true, dado: '1d10'}),
-  TR('Estilingueiro Treinado', 184, a => ehArma(a, 'Estilingue') && a.estil, {prof: true, dado: '1d10'}),
+  TR('Arqueiro Treinado', 183, a => ehArma(a, 'Arco') && !a.estil, {prof: true, dado: '1d10', nt: 'alcance 36/45 m; ignora meia-cobertura e cobertura de três quartos'}),
+  TR('Estilingueiro Treinado', 184, a => ehArma(a, 'Estilingue') && a.estil, {prof: true, dado: '1d10', nt: 'dano do tipo que quiser; ignora meia-cobertura e cobertura de três quartos'}),
   TR('Bombardeador', 183, a => ehArma(a, 'Canhão', 'Bazuca'), {prof: true}),
-  TR('Combatente Exótico', 183, a => ehArma(a, 'Chicote', 'Mangual', 'Naginata', 'Zarabatana'), {prof: true}),
+  TR('Combatente Exótico', 183, a => ehArma(a, 'Chicote', 'Mangual', 'Naginata', 'Zarabatana'), {prof: true, nt: 'vantagem no primeiro ataque depois da iniciativa'}),
   TR('Combatente Versátil', 183, a => !!a.w && a.w.cat === 'Fogo', {prof: true}),
   TR('Espadachim Treinado', 184, a => CORT(a) && !ehArma(a, 'Machado Grande'), {prof: true}),
-  TR('Ceifador', 185, a => ehArma(a, 'Foice'), {prof: true}),
-  TR('Guerreiro Atroz', 185, a => ehArma(a, 'Martelo de Guerra'), {prof: true}),
+  TR('Ceifador', 185, a => ehArma(a, 'Foice'), {prof: true, nt: 'crítico natural corta uma cabeça ou causa +2d10; ação bônus: outro ataque, Contundente'}),
+  TR('Guerreiro Atroz', 185, a => ehArma(a, 'Martelo de Guerra'), {prof: true, nt: (s, C) => `19 ou 20 no dado: Salvaguarda de CON CD ${C.cd} ou Atordoado`}),
   TR('Lutar com Machado', 185, a => ehArma(a, 'Machado', 'Machado Grande'), {prof: true}),
   TR('Lutar com Machado', 185, a => a.arr && ehArma(a, 'Machado'), {ex: '1d6'}),
+  TR('Lutar com Machado', 185, a => ehArma(a, 'Machado Grande') && !a.arr, {nt: 'ação bônus: ataque em círculo de 1,5 m, só com o dano da arma'}),
   TR('Lanceiro Treinado', 186, a => ehArma(a, 'Lança', 'Tridente'), {prof: true}),
+  TR('Lanceiro Treinado', 186, a => ehArma(a, 'Lança', 'Tridente') && !a.arr, {nt: 'ação bônus: outro ataque, Contundente'}),
   TR('Lanceiro Treinado', 186, a => a.arr && ehArma(a, 'Lança', 'Tridente'), {atr: 'DES', ex: (s, C, v, a) => '1' + a.dado.replace(/^\d+/, '') + ' Perfurante'}),
-  TR('Combatente Ardiloso', 186, a => ehArma(a, 'Adaga', 'Kunai', 'Kogatana') && !a.dist, {cr: 18}),
-  TR('Espadachim Negro', 186, a => ehArma(a, 'Espada Montante', 'Naginata'), {prof: true}),
+  TR('Combatente Ardiloso', 186, a => ehArma(a, 'Adaga', 'Kunai', 'Kogatana') && !a.dist, {cr: 18, nt: 'ação bônus: um ataque extra'}),
+  TR('Espadachim Negro', 186, a => ehArma(a, 'Espada Montante', 'Naginata'), {prof: true, nt: 'ação bônus: ataque em círculo de 1,5 m, só com o dano da arma'}),
   TR('Pequeno Gigante', 187, AT, {dado: '1d12'}),
   TR('Guerreiro Nato', 187, CC, {dado: '1d12', at: 1}),
   TR('Expertise Cultural', 187, a => ehArma(a, 'Tridente'), {prof: true}),
   {l: 'Expertise Cultural', p: 187, se: s => treinoOk(s, 'Expertise Cultural'), op: 'submerso', r: 'Estou submerso (+2 corpo a corpo)', al: CC, at: 2},
-  {l: 'Corpo Magro', p: 179, se: s => treinoOk(s, 'Controle Corporal') && /Zoan/.test(s.akuma.tipo) && s.akuma.tem, op: 'magro', r: 'Controle Corporal: Corpo Magro', al: AT, at: 1},
+  {l: 'Corpo Magro', p: 179, se: s => (trT(s, 'Controle Corporal') || {}).forma === 'magro' && /Zoan/.test(s.akuma.tipo) && s.akuma.tem, al: AT, at: 1},
+  {l: 'Combate Aéreo', p: 180, se: s => trLig(s, 'Especialista em Combate Aéreo'), al: AT, nt: 'com vantagem (no ar)'},
+  {l: 'Combatente Montado', p: 179, se: s => trLig(s, 'Combatente Montado'), al: CC, nt: 'vantagem contra quem está a pé e é menor que a montaria'},
+  {l: 'Resistência à Kairoseki', p: 180, se: s => trKairo(s) === 1, al: AT, nt: 'no máximo 2 ataques por rodada (kairoseki)'},
   // Haki, espécie, fruto, maestria e singularidade
   {l: 'Previsão (Haki da Observação)', p: 238, se: (s, C) => talF(s, C, 'Previsão'), al: AT, at: (s, C) => talF(s, C, 'Previsão')},
   {l: 'Endurecimento Ofensivo', p: 236, se: (s, C) => talF(s, C, 'Endurecimento Ofensivo') === 1, al: AT, dn: 1},
@@ -133,6 +138,7 @@ const temQtd = i => i.qtd === '' || i.qtd == null || num(i.qtd) > 0;
 const MUN_DE = {'Arco/Estilingue': ['Flecha'], Pistola: ['Munição Perfurante', 'Munição Esférica', 'Munição de Kairoseki'], Mosquete: ['Munição Perfurante', 'Munição Esférica', 'Munição de Kairoseki'], 'Canhão/Bazuca': ['Bola de Chumbo', 'Bola Explosiva'], Zarabatana: ['Dardo']};
 // armas de área: o alvo faz Salvaguarda de DES CD 16, sem jogada de ataque (p253–254)
 const AREA_ARMA = {Escopeta: ['3d8 Contundente', 'cone de 3 m; sucesso evita tudo'], Metralhadora: ['4d6 Perfurante', 'cone de 6 m; sucesso sofre metade'], Dinamite: ['3d6 Fogo', 'raio de 1,5 m; sucesso sofre metade']};
+const GANGSTER = {Escopeta: ['3d8 Contundente', 'cone de 4,5 m; sucesso sofre metade (Gangster, p184)'], Metralhadora: ['4d6 Perfurante', 'cone de 9 m; sucesso sempre sofre metade (Gangster, p184)']};
 const danoDe = t => { const m = /^(\d+d\d+|\d+)\s*(.*)$/.exec(t || ''); return m ? [m[1], m[2]] : ['', t || '']; };
 function profArma(s, w) {
   const CAT = {Cortantes: 'Armas Cortantes', Fogo: 'Armas de Fogo', Especiais: 'Armas Especiais', Marciais: 'Armas Marciais'};
@@ -150,10 +156,11 @@ function basesAtk(s) {
   const mun = s.inv.filter(temQtd).map(i => armaDoNome(i.nome, true)).filter(Boolean);
   for (const it of s.inv) {
     const w = temQtd(it) && armaDoNome(it.nome), k = w && atkK(it.nome); if (!w || visto.has(k)) continue; visto.add(k);
-    if (AREA_ARMA[w.nome]) { L.push({k, nome: it.nome, w, area: AREA_ARMA[w.nome], pr: [w.prop], nt: []}); continue; }
+    if (AREA_ARMA[w.nome]) { const gg = w.nome !== 'Dinamite' && treinoOk(s, 'Gangster');
+      L.push({k, nome: it.nome, w, area: gg ? GANGSTER[w.nome] : AREA_ARMA[w.nome], pr: [gg ? w.prop + ' (ignora recarga: Gangster)' : w.prop], nt: []}); continue; }
     const estil = /estilingue/.test(nrm(it.nome)) && (!/arco/.test(nrm(it.nome)) || (treinoOk(s, 'Estilingueiro Treinado') && !treinoOk(s, 'Arqueiro Treinado')));
     const dist = w.cat === 'Fogo' || /^Distância/.test(w.prop), ac = /Acuidade/.test(w.prop), marc = w.cat === 'Marciais';
-    const a = {k, nome: it.nome, w, estil, marc, des: marc, dist, fav: s.armaFav === w.nome || (marc && !!s.corporal), prof: !!profArma(s, w), atrs: dist ? ['DES'] : ac ? ['FOR', 'DES'] : ['FOR'], pr: [w.prop === '-' ? '' : w.prop].filter(Boolean), nt: []};
+    const a = {k, nome: it.nome, w, estil, marc, des: marc, dist, fav: s.armaFav === w.nome || (marc && !!s.corporal), prof: !!profArma(s, w) || trProfArma(s, w), atrs: dist ? ['DES'] : ac ? ['FOR', 'DES'] : ['FOR'], pr: [w.prop === '-' ? '' : w.prop].filter(Boolean), nt: []};
     if (MUN_DE[w.nome]) {
       const ok = estil ? [] : mun.filter(m => MUN_DE[w.nome].includes(m.nome)), m = ok.sort((x, y) => mediaDado(danoDe(y.dano)[0]) - mediaDado(danoDe(x.dano)[0]))[0] || (estil ? null : DATA.armas.find(x => x.nome === MUN_DE[w.nome][0]));
       a.mun = m ? m.nome : 'pedras e objetos'; [a.dado, a.tipo] = m ? danoDe(m.nome === 'Bola Explosiva' ? '3d10 Contundente' : m.dano) : ['1d4', 'à escolha'];
@@ -283,7 +290,7 @@ function atkCartao(a) {
 function vAtaques() {
   const off = (S.atk || {}).off || [], L = C.ataques.filter(a => !off.includes(a.k)), esco = C.ataques.filter(a => off.includes(a.k));
   const M = S.armas.map((a, i) => [a, i]).filter(([a]) => !armaCopia(a)), dup = M.some(([x]) => x.nome && C.ataques.some(a => nrm(a.nome) === nrm(x.nome)));
-  const favs = [...new Set([...S.classes.flatMap(c => favoritasDe(c.est)).filter(n => n !== 'Corporal'), ...C.ataques.filter(a => a.w && !a.sag).map(a => a.w.nome), S.armaFav].filter(Boolean))];
+  const favs = [...new Set([...S.classes.flatMap(c => favoritasDe(c.est)).filter(n => n !== 'Corporal'), ...C.ataques.filter(a => a.w && !a.sag).map(a => a.w.nome), ...trFavs(S), S.armaFav].filter(Boolean))];
   return `<section class="p c12" id="sec-atq"><h2>Ataques ${pg(290)} <small>${C.nAtaques > 1 ? C.nAtaques + ' ataques na ação Atacar · ' : ''}calculados pelas suas habilidades e pelas armas do inventário</small></h2>
     <div class="row"><label style="flex:1 1 200px">Arma favorita ${pg(37)}${sel('armaFav', [['', '— nenhuma —'], ...favs], 'data-r')}</label><label class="chk" style="flex:1 1 220px;align-self:end">${inp('corporal', 'checkbox', 'data-r')} Arma favorita: corpo (usa o atributo primário)</label></div>
     <div class="exg">${L.map(atkCartao).join('')}</div>

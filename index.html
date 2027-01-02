@@ -862,6 +862,13 @@ body[data-route=ficha] .grid>section{scroll-margin-top:140px}
 #sec-atq h3 small{font:400 14px/1.4 "Alegreya Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0}
 #sec-atq .cgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .atqn b{word-spacing:.18em}
+/* ===== Treinamentos ===== */
+.trtec{margin:8px 0;border-left:3px solid var(--red)}
+.trag{margin:0 0 10px}.trag:empty{display:none}
+.trdias{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.trdias .tsteps input{width:24px;height:24px}
+.trusa{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+#sec-treinos .body p{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -971,7 +978,7 @@ const profDe = n => (XP_TAB().find(r => r.nivel === Math.min(20, Math.max(1, n))
 const estagioDe = n => (XP_TAB().find(r => r.nivel === Math.min(20, Math.max(1, n))) || {}).estagio || '';
 // dado de vida "D12" → 12
 // s: nos Estilos Exclusivos o dado muda com a escolha feita na ficha (exDv)
-const dvDe = (est, s) => { const d = (EST[est] && EST[est].dv) || 10; return s ? exDv(est, s, d) : d; };
+const dvDe = (est, s) => { if (s && trT(s, 'Resistência dos Gigantes')) return 12; const d = (EST[est] && EST[est].dv) || 10; return s ? exDv(est, s, d) : d; };
 const atrsPrimarios = est => (EST[est] && EST[est].primario.length ? EST[est].primario : ['FOR']);
 const atrsCD = est => (EST[est] && EST[est].cdAtr && EST[est].cdAtr.length ? EST[est].cdAtr : atrsPrimarios(est));
 /* ================= ESTADO ================= */
@@ -1066,7 +1073,7 @@ function calc(s) {
   C.A = {};
   for (const a of ATR) {
     const x = s.atr[a] || {};
-    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0) + indAtr(s, a);
+    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0) + indAtr(s, a) + trAtr(s, a);
     C.A[a] = {v, m: mod(v)};
     if (v > 30) C.avisos.push(`${ATRN[a]} ${v} passa de 30, o máximo das Bênçãos Épicas (p116).`);
     else if (v > 20 && N < 12 && !C.epico) C.avisos.push(`${ATRN[a]} ${v} passa de 20: o AVA só leva acima de 20 a partir do 12º nível (p41 e seguintes).`);
@@ -1083,14 +1090,15 @@ function calc(s) {
   for (const a of ATR) {
     const x = s.salv[a] || {};
     const mente = ['SAB', 'VON', 'PRE'].includes(a) && exNv(s, 'Solfista') >= 14;   // Mente Imprevisível (EC27)
-    const prof = x.p === undefined || x.p === null ? salvEst.includes(a) || mente : !!x.p;
+    const resil = trEsc(s, 'Resiliência') === a;
+    const prof = resil || (x.p === undefined || x.p === null ? salvEst.includes(a) || mente : !!x.p);
     const parts = [pt('mod. ' + a, M(a), 11)];
-    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : mente ? ' (Mente Imprevisível)' : ''), C.prof, mente && !salvEst.includes(a) ? 'EC27' : 11));
+    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : mente ? ' (Mente Imprevisível)' : resil ? ' (Resiliência)' : ''), C.prof, mente && !salvEst.includes(a) ? 'EC27' : 11));
     if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
-    parts.push(...indD20(s, 'salv'));
-    C.salv[a] = {fl: indSalv(s, a), t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente};
+    parts.push(...indD20(s, 'salv'), ...trSalv(s, a));
+    C.salv[a] = {fl: [indSalv(s, a), ...trSalvFl(s, C, a, prof)].filter(Boolean).join(' · '), t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente, resil};
   }
   // ---------- perícias (p260) ----------
   C.per = {};
@@ -1106,13 +1114,13 @@ function calc(s) {
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     if (x.p && !x.e && !som && (indHab(s, 'Estudioso') || {}).esc === n) parts.push(pt('Estudioso (proficiência em dobro)', C.prof, 164));
     if (n === 'Intimidação' && indHab(s, 'Aparência Inofensiva')) parts.push(pt('Aparência Inofensiva', -5, 164));
-    parts.push(...indD20(s, 'teste'));
+    parts.push(...indD20(s, 'teste'), ...trPer(s, C, n, atr, !!(x.p || x.e)));
     const t = soma(parts);
-    C.per[n] = {fl: indPer(s, n, atr, !!(x.p || x.e)), t, parts, atr, pas: 10 + t};
+    C.per[n] = {fl: [indPer(s, n, atr, !!(x.p || x.e)), ...trPerFl(s, n, atr)].filter(Boolean).join(' · '), t, parts, atr, pas: 10 + t};
   }
   // Treinado em Haki dá proficiência na perícia Haki (p232) — calculado depois do Haki
   // ---------- teste de profissão (p131/p132): atributo + proficiência ----------
-  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20 + soma(indD20(s, 'teste'));
+  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20 + soma(indD20(s, 'teste')) + soma(trPlano(s));
   // ---------- Pontos de Vida ----------
   const pvp = [];
   const dv1 = Math.max(dvDe(c1.est, s), 0);
@@ -1148,13 +1156,13 @@ function calc(s) {
   if (C.epico) { const vig = DATA.epicos.linhas.filter(r => r.nivel <= C.epico && r.nivel % 2 === 1).length; if (vig) pvp.push(pt(`Vigor Lendário × ${vig}`, 20 * vig, 116)); }
   const tracoRob = (s.akuma.tracos || []).includes('Criatura Robusta');
   if (s.akuma.tem && tracoRob) pvp.push(pt('Criatura Robusta (Traço Ancestral)', 20, 219));
-  pvp.push(...exPVParts(s));
+  pvp.push(...exPVParts(s), ...trPV(s, C));
   for (const h of s.habs) if (h.on !== false && num(h.pv)) pvp.push(pt(h.n, num(h.pv), h.p));
   if (num(s.outros.pv)) pvp.push(pt('outros', num(s.outros.pv)));
   C.pvParts = pvp;
   C.pvMax = Math.max(1, soma(pvp));
   // Heavy Point (Físico Animalesco, p221): PV fixos pela tabela quando ativo
-  C.heavy = s.akuma.tem && (s.akuma.points || []).some(p => /heavy/i.test(p.n || p)) ? DATA.akuma.heavyPoint.pv[Math.min(20, N) - 1] : 0;
+  C.heavy = s.akuma.tem && (s.akuma.points || []).some(p => /heavy/i.test(p.n || p)) ? DATA.akuma.heavyPoint.pv[Math.min(20, N) - 1] + (trT(s, 'Resistência dos Gigantes') ? 3 * N : 0) : 0;   // +3 por nível (p187)
   C.pvAtual = Math.max(0, C.pvMax - num(s.pv.dano));
   C.pvNegMax = C.pvMax;
   // ---------- Pontos de Poder (p36; épicos p116) ----------
@@ -1184,7 +1192,7 @@ function calc(s) {
   } else crp.push(musc('DES') ? pt('mod. FOR no lugar de DES, Armadura de Músculos', M('FOR'), 162) : pt('mod. DES', M('DES'), 12));
   // Tanker (EC17): a até 3 m dele a CR se torna 10 + proficiência + VON
   if (exTipos(s).includes('harem') && exT(s).tanker && s.comp.some(x => x.tipo === 'heroi' && x.modelo === 'Tanker')) crp.splice(1, crp.length, pt('proficiência (perto do Tanker)', C.prof, 'EC17'), pt('mod. VON (perto do Tanker)', M('VON'), 'EC17'));
-  crp.push(...exCRParts(s));
+  crp.push(...exCRParts(s), ...trCR(s, C));
   for (const h of s.habs) if (h.on !== false && num(h.cr)) crp.push(pt(h.n, num(h.cr), h.p));
   if (num(s.outros.cr)) crp.push(pt('outros (escudo, armadura, efeitos)', num(s.outros.cr)));
   C.crParts = crp;
@@ -1208,14 +1216,18 @@ function calc(s) {
   // Haki do Rei (p233)
   C.cdHaki = 8 + C.prof + M('VON');
   // ---------- iniciativa (teste de Destreza, p289) e deslocamento ----------
-  C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste'));
+  C.iniTr = [...trMeia(s, C), ...trPlano(s)];
+  C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste')) + soma(C.iniTr);
   C.iniFl = indIni(s);
   const de = deslEspecie(s), dx = exDesl(s);
   C.deslFonte = dx && dx.v > de.d ? dx : null;
   if (C.deslFonte) de.d = dx.v;
+  C.deslNt = trDesl(s, de);
   if (exNv(s, 'Black Leg') >= 5) de.n = Math.max(de.n || 0, de.d);   // Blue Walk (EC5)
   C.desl = Math.max(0, de.d + num(s.outros.desl) - C.exDesl);
   C.nado = Math.max(0, (de.n || 0) + num(s.outros.nado) - (de.n ? C.exDesl : 0));
+  const kai = trKairo(s);   // enfraquecido por kairoseki, com o treinamento (p180 e p182)
+  if (kai) { C.desl = Math.max(0, de.d + (kai === 1 ? Math.min(0, num(s.outros.desl)) : num(s.outros.desl)) - C.exDesl - (kai === 1 ? 3 : 1.5)); C.nado = 0; C.deslNt.push(kai === 1 ? 'kairoseki: −3 m' : 'kairoseki: −1,5 m'); }
   // ---------- carga (p265): 10 × FOR, dobra por categoria acima de Médio, metade se Miúdo ----------
   const ti = TAMANHOS.indexOf(s.tamanho || 'Médio');
   const multT = ti <= 0 ? 0.5 : ti <= 2 ? 1 : Math.pow(2, ti - 2);
@@ -1235,16 +1247,17 @@ function calc(s) {
   // ---------- Haki (p231–232) ----------
   const h = s.haki;
   const pap = [];
+  C.hakiDesperto = N >= 8 || !!h.prematuro;
   if (N >= 8) {
     pap.push(pt('5 PA no 8º nível', 5, 231));
     if (N > 8) pap.push(pt(`12 PA por nível após o 8º (${N - 8})`, 12 * (N - 8), 231));
   } else if (h.prematuro) pap.push(pt('Despertar Prematuro: 2 + 2 por nível', 2 + 2 * Math.max(0, N - num(h.premNivel || N)), 231));
   if ((N >= 8 || h.prematuro) && h.aptidao) pap.push(pt('Aptidão para Haki (' + h.aptidao + ')', 2, 232));
   if ((N >= 8 || h.prematuro) && indHab(s, 'Haki da Observação Inato')) pap.push(pt('Haki da Observação Inato', 5, 165));
+  if (C.hakiDesperto && trPA(s, N)) pap.push(pt('Iniciada em Haki', trPA(s, N), 188));
   if (num(h.extra)) pap.push(pt('recompensas do Narrador / outros', num(h.extra), 234));
   C.paParts = pap;
   C.paTotal = soma(pap);
-  C.hakiDesperto = N >= 8 || !!h.prematuro;
   const talPA = DATA.hakiTalentos.reduce((a, t) => {
     const f = (h.tal || {})[t.nome];
     return a + (f ? (t.pa || 0) * ({possui: 1, dominado: 2, avancado: 3}[f] || 0) : 0);
@@ -1255,9 +1268,9 @@ function calc(s) {
   if (C.paLivre < 0) C.avisos.push(`Talentos de Haki usam ${talPA} PA, mas você tem ${C.paTotal - num(h.usado)} (p231).`);
   if (C.paLivre > 20) C.avisos.push(`${C.paLivre} PA ociosos: o máximo guardado é 20, o excedente se perde (p231).`);
   if ((C.hakiEstagio === 'Treinado' || C.hakiEstagio === 'Perito') && !(s.per.Haki || {}).p) {
-    const x = C.per.Haki;
-    x.parts.push(pt('proficiência (Haki Treinado)', C.prof, 232));
-    x.t += C.prof; x.pas += C.prof;
+    const x = C.per.Haki, d = x.t;
+    x.parts = [...x.parts.filter(p => !/^Versatilidade Humana/.test(p.l)), pt('proficiência (Haki Treinado)', C.prof, 232)];
+    x.t = soma(x.parts); x.pas += x.t - d;
   }
   // ---------- dados de vida ----------
   const dvs = {};
@@ -1272,7 +1285,7 @@ function calc(s) {
     if (req && !requisitoAtr(req, C)) C.avisos.push(`Multiestilo em ${c.est} pede ${req} (p113).`);
   });
   calcAtaques(s, C);   // depois do Haki, que também entra nos ataques
-  exAvisos(s, C); indAvisos(s, C);
+  exAvisos(s, C); indAvisos(s, C); trAvisos(s, C);
   if (s.classes.length > 1 && new Set(s.classes.map(c => c.est)).size < s.classes.length) C.avisos.push('O mesmo Estilo aparece duas vezes na lista de Estilos.');
   if (num(s.pv.dano) > C.pvMax + C.pvNegMax) C.avisos.push('Dano acumulado passa dos PV negativos: pelas regras o personagem morreu (p293).');
   lembretes(s, C);
@@ -1351,6 +1364,7 @@ function lembretes(s, C) {
       tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length;
       if (c.est === 'Rokushiki') tecDev += 2 * [1, 3, 6].filter(l => num(c.nivel) >= l).length;   // 6 Habilidades (p102)
     });
+    tecDev += trGenios(s, false);   // cada Genialidade Inusitada concluída (p178)
     const T = s.tecnicas.filter(t => t.fonte !== 'akuma' && !t.gi && !t.uc), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
     if (tecDev || T.length) add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
     if (tecDev && T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
@@ -1362,7 +1376,7 @@ function lembretes(s, C) {
   if (s.akuma.tem) {
     const ak = akumaGanhos(s, C);
     add('akNome', 'Nome da Akuma no Mi', sim((s.akuma.nome || '').trim()), 1, 191, 'combine o fruto com o Narrador', {aba: 'akuma'});
-    if (ak.tecnicas || !exGenio(s).length) add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
+    if (ak.tecnicas || !exGenio(s).length) add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas + trGenios(s, true), 211, ak.dica, {aba: 'akuma'});
     add('akMp', 'Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário', {aba: 'akuma'});
   }
   // ---------- equipamento inicial: só em ficha criada pelo guia, porque depois os itens são gastos em jogo ----------
@@ -1374,6 +1388,7 @@ function lembretes(s, C) {
   // ---------- pontos que podem ficar guardados ----------
   if (C.ptTotal) add('pt', 'PT gastos', C.ptGasto, C.ptTotal, 176, 'podem ficar guardados', {aba: 'inventario', livre: true});
   if (C.hakiDesperto && C.paTotal) add('pa', 'PA de Haki gastos', C.paGasto + num(s.haki.usado), C.paTotal, 231, 'até 20 podem ficar guardados', {aba: 'haki', livre: true});
+  trLembretes(s, C, add);
   C.pend = L.filter(x => x.st !== 'ok' && !x.ign);
 }
 // ganhos da Akuma no Mi pelo tipo de usuário (tabelas p211, p217, p225)
@@ -1582,6 +1597,7 @@ function exTecDadas(s) {
 // dados a mais numa Técnica, para mostrar no cartão
 function exDadosTec(s, t) {
   const L = [], e = exE(s), b = exNv(s, 'Black Leg'), g = +t.grau || 1;
+  L.push(...trDadosTec(s, t));
   if (t.tipo === 'auxiliar') return L;
   if (b >= 3 && exT(s).diable) L.push(`+${b >= 19 ? g : Math.max(1, Math.floor(g / 2))} dado(s) de Fogo`);
   if (e.insTec === t.id && exNv(s, 'Usuário Ínsito') >= 3) L.push('principal: +2 dados');
@@ -1746,7 +1762,7 @@ const mediaDado = d => { const m = /^(\d+)d(\d+)$/.exec(d); return m ? m[1] * (+
 const maiorDado = (a, b) => mediaDado(b) > mediaDado(a) ? b : a;
 // fora da escala do livro (2d8, 3d10…) o passo não muda o dado
 const sobeDado = (d, n) => { const i = PASSO_DADO.indexOf(d); return i < 0 ? d : PASSO_DADO[Math.min(PASSO_DADO.length - 1, i + n)]; };
-const treinoOk = (s, n) => s.treinos.some(t => nrm(t.n) === nrm(n) && num(t.etapas) > 0 && num(t.feitas) >= num(t.etapas));
+const treinoOk = (s, n) => !!trT(s, n);
 const maeTem = (s, n) => s.habs.some(h => h.cat === 'Maestria' && h.n === n && h.on !== false);
 const ehEsp = (s, e) => s.especie === e || (s.especie === 'Mestiços' && [s.especie2, s.especie2b].includes(e));
 const ehArma = (a, ...L) => !!a.w && L.some(n => a.w.nome.split('/').includes(n) || a.w.nome === n);
@@ -1825,25 +1841,30 @@ const REGRAS_ATK = [
   // Treinamentos concluídos
   TR('Guerreiro Treinado', 181, PURO, {dado: '1d4'}),
   {l: 'Punho Bêbado', p: 182, se: s => treinoOk(s, 'Punho Bêbado') && s.conds.includes('Bêbado'), al: PURO, dado: '1d8', atrDn: 'DES', nt: 'com vantagem'},
-  TR('Arqueiro Treinado', 183, a => ehArma(a, 'Arco') && !a.estil, {prof: true, dado: '1d10'}),
-  TR('Estilingueiro Treinado', 184, a => ehArma(a, 'Estilingue') && a.estil, {prof: true, dado: '1d10'}),
+  TR('Arqueiro Treinado', 183, a => ehArma(a, 'Arco') && !a.estil, {prof: true, dado: '1d10', nt: 'alcance 36/45 m; ignora meia-cobertura e cobertura de três quartos'}),
+  TR('Estilingueiro Treinado', 184, a => ehArma(a, 'Estilingue') && a.estil, {prof: true, dado: '1d10', nt: 'dano do tipo que quiser; ignora meia-cobertura e cobertura de três quartos'}),
   TR('Bombardeador', 183, a => ehArma(a, 'Canhão', 'Bazuca'), {prof: true}),
-  TR('Combatente Exótico', 183, a => ehArma(a, 'Chicote', 'Mangual', 'Naginata', 'Zarabatana'), {prof: true}),
+  TR('Combatente Exótico', 183, a => ehArma(a, 'Chicote', 'Mangual', 'Naginata', 'Zarabatana'), {prof: true, nt: 'vantagem no primeiro ataque depois da iniciativa'}),
   TR('Combatente Versátil', 183, a => !!a.w && a.w.cat === 'Fogo', {prof: true}),
   TR('Espadachim Treinado', 184, a => CORT(a) && !ehArma(a, 'Machado Grande'), {prof: true}),
-  TR('Ceifador', 185, a => ehArma(a, 'Foice'), {prof: true}),
-  TR('Guerreiro Atroz', 185, a => ehArma(a, 'Martelo de Guerra'), {prof: true}),
+  TR('Ceifador', 185, a => ehArma(a, 'Foice'), {prof: true, nt: 'crítico natural corta uma cabeça ou causa +2d10; ação bônus: outro ataque, Contundente'}),
+  TR('Guerreiro Atroz', 185, a => ehArma(a, 'Martelo de Guerra'), {prof: true, nt: (s, C) => `19 ou 20 no dado: Salvaguarda de CON CD ${C.cd} ou Atordoado`}),
   TR('Lutar com Machado', 185, a => ehArma(a, 'Machado', 'Machado Grande'), {prof: true}),
   TR('Lutar com Machado', 185, a => a.arr && ehArma(a, 'Machado'), {ex: '1d6'}),
+  TR('Lutar com Machado', 185, a => ehArma(a, 'Machado Grande') && !a.arr, {nt: 'ação bônus: ataque em círculo de 1,5 m, só com o dano da arma'}),
   TR('Lanceiro Treinado', 186, a => ehArma(a, 'Lança', 'Tridente'), {prof: true}),
+  TR('Lanceiro Treinado', 186, a => ehArma(a, 'Lança', 'Tridente') && !a.arr, {nt: 'ação bônus: outro ataque, Contundente'}),
   TR('Lanceiro Treinado', 186, a => a.arr && ehArma(a, 'Lança', 'Tridente'), {atr: 'DES', ex: (s, C, v, a) => '1' + a.dado.replace(/^\d+/, '') + ' Perfurante'}),
-  TR('Combatente Ardiloso', 186, a => ehArma(a, 'Adaga', 'Kunai', 'Kogatana') && !a.dist, {cr: 18}),
-  TR('Espadachim Negro', 186, a => ehArma(a, 'Espada Montante', 'Naginata'), {prof: true}),
+  TR('Combatente Ardiloso', 186, a => ehArma(a, 'Adaga', 'Kunai', 'Kogatana') && !a.dist, {cr: 18, nt: 'ação bônus: um ataque extra'}),
+  TR('Espadachim Negro', 186, a => ehArma(a, 'Espada Montante', 'Naginata'), {prof: true, nt: 'ação bônus: ataque em círculo de 1,5 m, só com o dano da arma'}),
   TR('Pequeno Gigante', 187, AT, {dado: '1d12'}),
   TR('Guerreiro Nato', 187, CC, {dado: '1d12', at: 1}),
   TR('Expertise Cultural', 187, a => ehArma(a, 'Tridente'), {prof: true}),
   {l: 'Expertise Cultural', p: 187, se: s => treinoOk(s, 'Expertise Cultural'), op: 'submerso', r: 'Estou submerso (+2 corpo a corpo)', al: CC, at: 2},
-  {l: 'Corpo Magro', p: 179, se: s => treinoOk(s, 'Controle Corporal') && /Zoan/.test(s.akuma.tipo) && s.akuma.tem, op: 'magro', r: 'Controle Corporal: Corpo Magro', al: AT, at: 1},
+  {l: 'Corpo Magro', p: 179, se: s => (trT(s, 'Controle Corporal') || {}).forma === 'magro' && /Zoan/.test(s.akuma.tipo) && s.akuma.tem, al: AT, at: 1},
+  {l: 'Combate Aéreo', p: 180, se: s => trLig(s, 'Especialista em Combate Aéreo'), al: AT, nt: 'com vantagem (no ar)'},
+  {l: 'Combatente Montado', p: 179, se: s => trLig(s, 'Combatente Montado'), al: CC, nt: 'vantagem contra quem está a pé e é menor que a montaria'},
+  {l: 'Resistência à Kairoseki', p: 180, se: s => trKairo(s) === 1, al: AT, nt: 'no máximo 2 ataques por rodada (kairoseki)'},
   // Haki, espécie, fruto, maestria e singularidade
   {l: 'Previsão (Haki da Observação)', p: 238, se: (s, C) => talF(s, C, 'Previsão'), al: AT, at: (s, C) => talF(s, C, 'Previsão')},
   {l: 'Endurecimento Ofensivo', p: 236, se: (s, C) => talF(s, C, 'Endurecimento Ofensivo') === 1, al: AT, dn: 1},
@@ -1871,6 +1892,7 @@ const temQtd = i => i.qtd === '' || i.qtd == null || num(i.qtd) > 0;
 const MUN_DE = {'Arco/Estilingue': ['Flecha'], Pistola: ['Munição Perfurante', 'Munição Esférica', 'Munição de Kairoseki'], Mosquete: ['Munição Perfurante', 'Munição Esférica', 'Munição de Kairoseki'], 'Canhão/Bazuca': ['Bola de Chumbo', 'Bola Explosiva'], Zarabatana: ['Dardo']};
 // armas de área: o alvo faz Salvaguarda de DES CD 16, sem jogada de ataque (p253–254)
 const AREA_ARMA = {Escopeta: ['3d8 Contundente', 'cone de 3 m; sucesso evita tudo'], Metralhadora: ['4d6 Perfurante', 'cone de 6 m; sucesso sofre metade'], Dinamite: ['3d6 Fogo', 'raio de 1,5 m; sucesso sofre metade']};
+const GANGSTER = {Escopeta: ['3d8 Contundente', 'cone de 4,5 m; sucesso sofre metade (Gangster, p184)'], Metralhadora: ['4d6 Perfurante', 'cone de 9 m; sucesso sempre sofre metade (Gangster, p184)']};
 const danoDe = t => { const m = /^(\d+d\d+|\d+)\s*(.*)$/.exec(t || ''); return m ? [m[1], m[2]] : ['', t || '']; };
 function profArma(s, w) {
   const CAT = {Cortantes: 'Armas Cortantes', Fogo: 'Armas de Fogo', Especiais: 'Armas Especiais', Marciais: 'Armas Marciais'};
@@ -1888,10 +1910,11 @@ function basesAtk(s) {
   const mun = s.inv.filter(temQtd).map(i => armaDoNome(i.nome, true)).filter(Boolean);
   for (const it of s.inv) {
     const w = temQtd(it) && armaDoNome(it.nome), k = w && atkK(it.nome); if (!w || visto.has(k)) continue; visto.add(k);
-    if (AREA_ARMA[w.nome]) { L.push({k, nome: it.nome, w, area: AREA_ARMA[w.nome], pr: [w.prop], nt: []}); continue; }
+    if (AREA_ARMA[w.nome]) { const gg = w.nome !== 'Dinamite' && treinoOk(s, 'Gangster');
+      L.push({k, nome: it.nome, w, area: gg ? GANGSTER[w.nome] : AREA_ARMA[w.nome], pr: [gg ? w.prop + ' (ignora recarga: Gangster)' : w.prop], nt: []}); continue; }
     const estil = /estilingue/.test(nrm(it.nome)) && (!/arco/.test(nrm(it.nome)) || (treinoOk(s, 'Estilingueiro Treinado') && !treinoOk(s, 'Arqueiro Treinado')));
     const dist = w.cat === 'Fogo' || /^Distância/.test(w.prop), ac = /Acuidade/.test(w.prop), marc = w.cat === 'Marciais';
-    const a = {k, nome: it.nome, w, estil, marc, des: marc, dist, fav: s.armaFav === w.nome || (marc && !!s.corporal), prof: !!profArma(s, w), atrs: dist ? ['DES'] : ac ? ['FOR', 'DES'] : ['FOR'], pr: [w.prop === '-' ? '' : w.prop].filter(Boolean), nt: []};
+    const a = {k, nome: it.nome, w, estil, marc, des: marc, dist, fav: s.armaFav === w.nome || (marc && !!s.corporal), prof: !!profArma(s, w) || trProfArma(s, w), atrs: dist ? ['DES'] : ac ? ['FOR', 'DES'] : ['FOR'], pr: [w.prop === '-' ? '' : w.prop].filter(Boolean), nt: []};
     if (MUN_DE[w.nome]) {
       const ok = estil ? [] : mun.filter(m => MUN_DE[w.nome].includes(m.nome)), m = ok.sort((x, y) => mediaDado(danoDe(y.dano)[0]) - mediaDado(danoDe(x.dano)[0]))[0] || (estil ? null : DATA.armas.find(x => x.nome === MUN_DE[w.nome][0]));
       a.mun = m ? m.nome : 'pedras e objetos'; [a.dado, a.tipo] = m ? danoDe(m.nome === 'Bola Explosiva' ? '3d10 Contundente' : m.dano) : ['1d4', 'à escolha'];
@@ -2021,7 +2044,7 @@ function atkCartao(a) {
 function vAtaques() {
   const off = (S.atk || {}).off || [], L = C.ataques.filter(a => !off.includes(a.k)), esco = C.ataques.filter(a => off.includes(a.k));
   const M = S.armas.map((a, i) => [a, i]).filter(([a]) => !armaCopia(a)), dup = M.some(([x]) => x.nome && C.ataques.some(a => nrm(a.nome) === nrm(x.nome)));
-  const favs = [...new Set([...S.classes.flatMap(c => favoritasDe(c.est)).filter(n => n !== 'Corporal'), ...C.ataques.filter(a => a.w && !a.sag).map(a => a.w.nome), S.armaFav].filter(Boolean))];
+  const favs = [...new Set([...S.classes.flatMap(c => favoritasDe(c.est)).filter(n => n !== 'Corporal'), ...C.ataques.filter(a => a.w && !a.sag).map(a => a.w.nome), ...trFavs(S), S.armaFav].filter(Boolean))];
   return `<section class="p c12" id="sec-atq"><h2>Ataques ${pg(290)} <small>${C.nAtaques > 1 ? C.nAtaques + ' ataques na ação Atacar · ' : ''}calculados pelas suas habilidades e pelas armas do inventário</small></h2>
     <div class="row"><label style="flex:1 1 200px">Arma favorita ${pg(37)}${sel('armaFav', [['', '— nenhuma —'], ...favs], 'data-r')}</label><label class="chk" style="flex:1 1 220px;align-self:end">${inp('corporal', 'checkbox', 'data-r')} Arma favorita: corpo (usa o atributo primário)</label></div>
     <div class="exg">${L.map(atkCartao).join('')}</div>
@@ -2034,6 +2057,193 @@ function vAtaques() {
     </tbody></table></div>` : ''}${dup ? '<p class="note">Um ataque digitado tem o mesmo nome de um calculado. Se for o mesmo, apague o digitado no ×.</p>' : ''}
     <button class="sm ghost" data-act="addArma" style="margin-top:6px">+ Ataque</button></section>`;
 }
+/* ================= TREINAMENTOS NA CONTA (p176–188) =================
+   Um treinamento só mexe na ficha depois de concluído. Cada um guarda o próprio estado em S.treinos[i]:
+   on: false = fora da conta · esc, esc2: escolhas · lig: a situação vale agora · usd: usos gastos
+   nv: nível em que terminou · forma: forma do Controle Corporal · cop: Técnicas do Copiador · gr: grau da Genialidade · tut: teve tutor
+   Os bônus de ataque das armas ficam em 03d-ataques.js. */
+const trIgual = (t, n) => { const x = nrm(t.n), y = nrm(n); return x === y || x.startsWith(y + ' apenas'); };
+const trFeito = t => num(t.etapas) > 0 && num(t.feitas) >= num(t.etapas);
+const trT = (s, n) => (s.treinos || []).find(t => t.on !== false && trFeito(t) && trIgual(t, n));
+const trLig = (s, n) => !!(trT(s, n) || {}).lig;
+const trEsc = (s, n) => (trT(s, n) || {}).esc || '';
+const trBase = n => DATA.treinamentos.find(x => x.pt != null && trIgual({n: x.nome}, n)) || DATA.treinamentos.find(x => x.pt != null && nrm(x.nome) === nrm(n));
+// os treinamentos de espécie vêm em ordem, depois do título com o nome da espécie (p187–188)
+let TR_ESP = null;
+function trEspecie(n) {
+  if (!TR_ESP) { TR_ESP = {}; let e = ''; for (const x of DATA.treinamentos) if (x.cat === 'Treinamento de Espécie') { if (x.pt == null) e = x.nome === 'Anão' ? 'Anões' : x.nome; else TR_ESP[nrm(x.nome)] = e; } }
+  const b = trBase(n); return b ? TR_ESP[nrm(b.nome)] || '' : '';
+}
+const trRepete = n => /^(Autoaperfeicoamento|Genialidade Inusitada)/i.test(String(n).normalize('NFD').replace(/[̀-ͯ]/g, ''));
+const trDias = t => { const b = trBase(t.n), m = String((b || t).tempo || t.tempo || '').match(/\d+/); return m ? +m[0] : 1; };
+
+/* ---------- o que cada um dá ----------
+   r: resumo · au: o que a ficha já aplica · g: Técnicas que ele ensina · ex: explica a coisa que ele libera · nu: números de agora
+   u: usos [máximo, descanso] · lig: situação que liga e desliga · esc: escolhas [campo, rótulo, opções] */
+const ARMAS_TR = () => DATA.armas.filter(a => ['Cortantes', 'Fogo', 'Especiais', 'Marciais'].includes(a.cat)).map(a => a.nome);
+const perTx = (C, n) => `${n} ${sg(C.per[n].t)}`;
+const favTx = 'A arma dele também entra na lista de Arma favorita, na aba Ficha.';
+const TREINO = {
+  'Apostador': {r: 'Antes de saber se a Técnica acertou, aposte num d6. De 1 a 3 ela erra; 4, 5 ou 6 dá 1, 2 ou 3 dados de dano extra, ou devolve 1, 2 ou 3 PP.'},
+  'Bom Nadador': {r: 'Nada 15 m, prende a respiração por 10 minutos e luta na água sem penalidade.', fx: s => s.akuma.tem ? '' : 'nado de 15 m'},
+  'Corredor': {r: 'Escolha um: ignorar o terreno difícil ou ter deslocamento de 15 m.', esc: [['esc', 'O que você treinou', () => [['longa', 'Longa Distância: deslocamento de 15 m'], ['obst', 'Obstáculos: ignora terreno difícil']]]],
+    fx: s => ({longa: 'deslocamento de 15 m', obst: 'aviso de terreno difícil no Deslocamento'})[trEsc(s, 'Corredor')]},
+  'Desarmador': {r: 'Uma vez por rodada, troque o dano de um ataque corpo a corpo por um desarme. No crítico natural o alvo perde a arma sem teste.', nu: () => 'O alvo faz Salvaguarda de DES CD 18.'},
+  'Improvisador': {r: 'Resolva a falta de um material com algo adaptado, se o Narrador aprovar.', nu: C => `Teste de Sabedoria ${sg(C.A.SAB.m + C.exD20)}.`},
+  'Jogador Experiente': {r: 'Lê jogos de azar: percebe trapaça, mede os jogadores e estima chances.', fx: () => 'vantagem em Intuição para jogos de azar'},
+  'Ladrão': {r: 'Rouba um objeto sem a vítima notar e acha onde os ladrões se reúnem.', nu: C => `Furtar: ${perTx(C, 'Prestidigitação')} contra CD 16. Achar o ponto dos ladrões: ${perTx(C, 'Percepção')} contra CD 14.`},
+  'Genialidade Inusitada': {r: 'Você aprende mais uma Técnica, do Estilo ou da Akuma no Mi. Pode repetir, e o grau define PT e dias.'},
+  'Soru': {g: ['Soru'], r: 'Você aprende o Soru do Rokushiki: uma investida que dá +6 m de deslocamento sem sofrer reações, e vantagem no próximo ataque comum.'},
+  'Geppo': {g: ['Geppo'], r: 'Você aprende o Geppo do Rokushiki: salta no ar e ganha voo igual ao seu deslocamento por uma rodada.', nu: C => `Voo de ${fmtM(C.desl)}. Se levar dano, Salvaguarda de CON ${sg(C.salv.CON.t)} contra CD ${17 - C.A.CON.m} para não cair.`},
+  'Kamie': {g: ['Kamie'], r: 'Você aprende o Kamie do Rokushiki: o corpo fica mole como papel e você tenta esquivar de cada ataque comum com um d20.', nu: C => `Role 1d20 ${sg(C.prof)}: se passar do número que saiu no dado do ataque, você não sofre dano.`},
+  'Tekkai': {g: ['Tekkai'], r: 'Você aprende o Tekkai do Rokushiki: endurece o corpo e ganha 6d10 PV temporários contra dano físico, mas não sai do lugar.'},
+  'Entusiasta de Plantas': {r: 'Conhece a flora do mundo e pode usar e cultivar Pop Greens.', fx: () => 'vantagem em seis perícias quando o assunto é planta',
+    ex: [['Pop Green', 91, 'Sementes que viram plantas de combate na hora, cada tipo com um efeito. Você arremessa a até 9 m como ataque comum à distância, ou dispara com pistola ou mosquete modificados, ou com o Kabuto. Sem este treinamento é preciso passar em Prestidigitação CD 15 para não acionar a semente sem querer. Para cultivar: Prestidigitação CD 20; a planta mãe floresce em uma semana e, a cada dia, 15 ou mais num d20 dá uma semente aleatória.']]},
+  'Combatente Montado': {r: 'Doma montarias, ataca com vantagem quem está a pé e é menor que ela, e pode sofrer o dano no lugar dela.', lig: 'Estou montado', nu: C => `Domar: ${perTx(C, 'Persuasão')} contra CD 12 + ND do animal.`, fx: s => trLig(s, 'Combatente Montado') && 'lembrete de vantagem nos ataques corpo a corpo'},
+  'Copiador': {r: 'Depois de ver uma Técnica duas vezes, você pode repeti-la. Guarda até 3 e paga o custo original + 1 PP.', nu: C => `Salvaguardas contra as Técnicas copiadas: CD ${C.cd}.`},
+  'Controle Corporal': {r: 'Controla cabelo, pelos e metabolismo. Usuário de Zoan em forma híbrida pode mudar o corpo por 1 minuto, 3 vezes por descanso longo.', u: [3, 'longo'], fx: s => ({largo: '+1 dado de dano nas suas Técnicas', magro: '+1 nos ataques comuns', grande: '20 PV temporários'})[(trT(s, 'Controle Corporal') || {}).forma]},
+  'Especialista em Combate Aéreo': {r: 'No ar, sobe sem penalidade e luta com vantagem. Com 1 PP a mais numa Técnica de voo, voa 9 m por 1 minuto.', lig: 'Estou lutando no ar', fx: s => trLig(s, 'Especialista em Combate Aéreo') && 'vantagem nos ataques comuns e na Salvaguarda de Destreza'},
+  'Estrategista': {r: 'Quem segue o seu plano ganha +2 em Testes de Atributo e Salvaguardas enquanto tudo sair como planejado.', lig: 'Estou seguindo o plano', fx: s => trLig(s, 'Estrategista') && '+2 em perícias, iniciativa e Salvaguardas'},
+  'Resistência à Kairoseki': {r: 'O contato com kairoseki enfraquece você bem menos que o normal (a água do mar não conta).', lig: 'Kairoseki está me enfraquecendo', fx: s => trLig(s, 'Resistência à Kairoseki') && !trT(s, 'Resistência à Kairoseki Superior') && '−3 m de deslocamento, nado 0 e desvantagem em Força e na Salvaguarda de Constituição', nu: () => 'Enfraquecido assim: sem reações nem ações poderosas, sem poderes do fruto e no máximo 2 ataques por rodada.'},
+  'Resistência à Kairoseki Superior': {r: 'O kairoseki quase não pesa: você só perde o fruto, o nado e um pouco de força.', lig: 'Kairoseki está me enfraquecendo', fx: s => trLig(s, 'Resistência à Kairoseki Superior') && '−1,5 m de deslocamento, nado 0 e −2 em testes e Salvaguardas de Força', nu: () => 'Enfraquecido assim: sem poderes do fruto.'},
+  'Técnica Ás': {r: 'Uma Técnica de Combate vira o seu trunfo: vantagem no ataque (ou desvantagem na Salvaguarda do alvo) e você rola o dano duas vezes e fica com o maior. Troca a cada nível.',
+    esc: [['esc', 'Técnica Ás', () => [...S.tecnicas, ...S.akuma.tecnicas].filter(t => t.tipo !== 'auxiliar' && t.id).map(t => [t.id, t.n || 'sem nome'])]], fx: s => trEsc(s, 'Técnica Ás') && 'etiqueta na Técnica escolhida'},
+  'Algoz de Usuários de Akuma no Mi': {r: 'Resiste a poderes de Akuma no Mi, pode transformar 3 falhas em sucesso e ganha uma arma capaz de ferir usuários, combinada com o Narrador.', u: [3, 'longo'], ub: 'Transformar falha em sucesso', fx: () => 'lembrete nas Salvaguardas'},
+  'Arte do Tempo': {r: 'Entende o clima e pode lutar com o Clima-Tact.',
+    ex: [['Clima-Tact', 92, 'Bastão desmontável em 3 partes que cria fenômenos climáticos. Com uma ação bônus, solta bolhas num ataque comum à distância: 1d6 de dano Elétrico (Thunder Ball), de Frio (Cool Ball) ou de Fogo (Heat Ball), a 6/9 m. O Perfect causa 1d8 a 12/18 m e o Sorcery 1d10 a 15/21 m. Precisa ser construído com dials.']]},
+  'Autoaperfeiçoamento': {r: '+1 permanente num atributo, até 20. Pode repetir.', esc: [['esc', 'Atributo', t => ATR.filter(a => t.esc === a || C.A[a].v < 20).map(a => [a, ATRN[a]])]], fx: (s, t) => t.esc && `+1 em ${ATRN[t.esc]}`},
+  'Conhecimento Celestial': {r: 'Identifica e usa qualquer dial com proficiência. Absorver pode custar só a reação; apertar o botão, só uma ação bônus.',
+    ex: [['Dial', 85, 'Conchas das ilhas do céu que guardam e soltam algo: fogo, vento, frio, som, impacto. Cada uma tem um botão para absorver e liberar, e pode virar peça de arma nas mãos de um inventor. Sem este treinamento, usar um dial em combate gasta a ação, e a absorção rápida exige Preparar.']]},
+  'Guerreiro Treinado': {r: 'Mais vida, soco de 1d4 no mínimo e, uma vez por descanso longo, dano máximo num ataque comum que não seja crítico.', u: [1, 'longo'], ub: 'Dano máximo', fx: (s, t, C) => `+${3 * C.prof} PV e dado desarmado de pelo menos 1d4`},
+  'Hipnotizador': {r: 'Com uma ação, põe em transe por 1 minuto quem falhar na Salvaguarda, a até 15 m. Depois, com ação bônus, interroga, ilude ou comanda.', nu: C => `O alvo faz Salvaguarda de SAB CD ${8 + C.A.SAB.m + C.prof}. Cada hipnose dá a ele +3 contra as próximas, por 24 horas.`},
+  'Punho Bêbado': {r: 'Bêbado, você luta melhor: soco de 1d8 com vantagem, ninguém tem vantagem contra você e andar não provoca reações. No início de cada turno, um d12 decide como ele vai ser.', fx: s => s.conds.includes('Bêbado') && 'desarmado de 1d8 com Destreza'},
+  'Bombardeador': {r: 'Proficiência com canhões, armas de navio e bazucas. ' + favTx, fx: () => 'proficiência nos Ataques'},
+  'Combatente Exótico': {r: 'Proficiência com chicote, mangual, naginata, zarabatana e mais uma arma. O primeiro ataque depois da iniciativa tem vantagem. ' + favTx, esc: [['esc', 'Arma extra', ARMAS_TR]], fx: () => 'proficiência nos Ataques'},
+  'Combatente Versátil': {r: 'Proficiência com todas as armas de fogo e mais duas armas. ' + favTx, esc: [['esc', 'Arma extra', ARMAS_TR], ['esc2', 'Outra arma extra', ARMAS_TR]], fx: () => 'proficiência nos Ataques'},
+  'Arqueiro Treinado': {g: ['Chuva de Flechas'], r: 'Domina o arco: 1d10 de dano, alcance de 36/45 m, ignora cobertura parcial, e aprende a Chuva de Flechas. ' + favTx, fx: () => 'proficiência e dado do arco nos Ataques', nu: C => `Técnicas que pedem arco: ${sg(C.A.DES.m)} no dano em alvo único, ${sg(Math.floor(C.A.DES.m / 2))} com vários alvos.`},
+  'Espadachim Treinado': {g: ['Lâmina Voadora'], r: 'Proficiência com armas cortantes, menos o machado grande, e aprende a Lâmina Voadora. ' + favTx, fx: () => 'proficiência nos Ataques'},
+  'Estilingueiro Treinado': {g: ['Hissatsu – Metallic Star'], r: 'Domina o estilingue: 1d10 de dano do tipo que quiser, munição sem fim, ignora cobertura parcial, e aprende a Metallic Star. ' + favTx, fx: () => 'proficiência e dado do estilingue nos Ataques', nu: C => `Técnicas que pedem estilingue: ${sg(C.A.DES.m)} no dano em alvo único, ${sg(Math.floor(C.A.DES.m / 2))} com vários alvos.`},
+  'Gangster': {g: ['My Little Friend'], r: 'Para quem já é proficiente com armas de fogo: escopeta e metralhadora sem recarga, com cone maior e sempre pelo menos metade do dano. ' + favTx, fx: () => 'cone e dano mínimo nos Ataques'},
+  'Ceifador': {r: 'Domina a foice: no crítico natural corta uma cabeça (ou causa +2d10), e a ação bônus dá um golpe com o cabo. ' + favTx, fx: () => 'proficiência nos Ataques'},
+  'Guerreiro Atroz': {g: ['Rompe Montanhas'], r: 'Domina o martelo de guerra: com 19 ou 20 no dado, o alvo pode ficar Atordoado. Aprende a Rompe Montanhas. ' + favTx, fx: () => 'proficiência nos Ataques', nu: C => `Salvaguarda de CON CD ${C.cd}.`},
+  'Lutar com Machado': {r: 'Domina os machados: o pequeno causa +1d6 arremessado e o grande faz um ataque em círculo com a ação bônus. ' + favTx, fx: () => 'proficiência e +1d6 do arremesso nos Ataques'},
+  'Lanceiro Treinado': {g: ['Perfuração Giratória'], r: 'Domina lança e tridente: arremessa a 9/15 m com um dado a mais, bate com o cabo na ação bônus e aprende a Perfuração Giratória. ' + favTx, fx: () => 'proficiência e arremesso nos Ataques'},
+  'Combatente Ardiloso': {g: ['Adagas Voadoras'], r: 'Com adaga, kunai ou kogatana: crítico com 18 a 20, um ataque extra com a ação bônus e arremesso longo sem desvantagem. Aprende as Adagas Voadoras. ' + favTx, fx: () => 'margem de crítico nos Ataques'},
+  'Espadachim Negro': {r: 'Domina espada montante e naginata: ataque em círculo com a ação bônus e defesa com a lâmina na reação. ' + favTx, lig: 'Reação: me defendendo com a lâmina', fx: s => 'proficiência nos Ataques' + (trLig(s, 'Espadachim Negro') ? ', +3 na CR e na Salvaguarda de Destreza até o fim do seu próximo turno' : '')},
+  'Pequeno Gigante': {r: 'Ataques comuns de 1d12, +2 na CR com mais da metade da vida e, uma vez por dia, sucesso garantido numa Salvaguarda.', u: [1, 'longo'], ub: 'Sucesso na Salvaguarda', fx: (s, t, C) => 'dado de 1d12 nos Ataques' + (C.pvAtual > C.pvMax / 2 ? ' e +2 na CR' : '; a CR perdeu o +2 porque você está com metade da vida ou menos')},
+  'Conexão com a Natureza': {r: '+2 em Sobrevivência na mata, conversa com insetos e animais não hostis com vantagem, e pega Entusiasta de Plantas por 1 PT, sem treinar.', lig: 'Estou em meio à vegetação', fx: s => trLig(s, 'Conexão com a Natureza') && '+2 em Sobrevivência'},
+  'Afinidade Cultural': {r: 'Em alturas elevadas, vantagem em Acrobacia e na Salvaguarda de Destreza. Queda causa 2d6 a menos. Pega Conhecimento Celestial por 1 PT, sem treinar.', fx: () => 'lembretes em Acrobacia e na Salvaguarda de Destreza'},
+  'Guerreiro Nato': {r: '+1 para acertar e 1d12 de dano no corpo a corpo. Quando um golpe tira 10 ou mais, você recupera 1d6 + CON, se estiver consciente.', fx: () => 'acerto e dado nos Ataques, e a cura quando você aplica 10 ou mais de dano na ficha'},
+  'Resistência dos Gigantes': {r: 'Seu dado de vida é sempre o d12, e o Heavy Point ganha 3 PV por nível.', fx: (s, t, C) => 'd12 em todos os níveis' + (C.heavy ? ` e +${3 * C.N} PV no Heavy Point` : '')},
+  'Expertise Cultural': {r: 'Proficiência com tridente, +2 corpo a corpo debaixo d’água, conversa com animais marinhos com vantagem e enxerga a 36 m no mar.', fx: () => 'proficiência nos Ataques; o botão de submerso fica lá'},
+  'Iniciada em Haki': {r: 'Pontos de Ambição iguais ao seu nível, mais 2 a cada nível par depois disso, até 10. Não desperta o Haki.', fx: (s, t, C) => C.hakiDesperto ? `+${trPA(s, C.N)} Pontos de Ambição` : ''},
+  'Resiliência': {r: 'Proficiência em uma Salvaguarda.', esc: [['esc', 'Salvaguarda', () => ATR.map(a => [a, ATRN[a]])]], fx: s => trEsc(s, 'Resiliência') && `proficiência na Salvaguarda de ${ATRN[trEsc(s, 'Resiliência')]}`},
+  'Versatilidade Humana': {r: 'Metade da proficiência em todo Teste de Atributo em que você ainda não é proficiente.', fx: (s, t, C) => `+${Math.floor(C.prof / 2)} nas perícias sem proficiência e na iniciativa`},
+  'Hakka': {r: 'Com a reação, um ataque comum que acertou você causa 0 de dano e devolve 1 uso do Heat.', u: [3, 'longo'], ub: 'Converter o golpe em calor'},
+  'Asas Funcionais': {r: 'Plana por até 15 m e sofre 2d6 a menos em quedas.'},
+  'Leão da Lua': {r: 'Fica consciente na forma Sulong por 5 minutos sem desgaste; depois, cada minuto custa 2 PP ou 1 nível de exaustão. Imune a dano Elétrico.', u: [1, 'curto'], ub: 'Entrar na forma Sulong', fx: () => 'vantagem nas Salvaguardas de Constituição e Vontade'},
+  'Furtividade Animal': {r: 'Ninguém tem vantagem em Percepção para achar você, nem com Haki da Observação.', fx: () => 'lembrete em Furtividade'}
+};
+const trInfo = n => { const k = Object.keys(TREINO).find(x => trIgual({n}, x)); return k ? TREINO[k] : null; };
+
+/* ---------- parcelas para calc() ---------- */
+const trAtr = (s, a) => s.treinos.filter(t => t.on !== false && trFeito(t) && trIgual(t, 'Autoaperfeiçoamento') && t.esc === a).length;
+const trKairo = s => trLig(s, 'Resistência à Kairoseki Superior') ? 2 : trT(s, 'Resistência à Kairoseki Superior') ? 0 : trLig(s, 'Resistência à Kairoseki') ? 1 : 0;
+const PLANTA = ['História', 'Intuição', 'Investigação', 'Percepção', 'Prestidigitação', 'Sobrevivência'];
+const trPlano = s => trLig(s, 'Estrategista') ? [pt('Estrategista (dentro do plano)', 2, 180)] : [];
+const trMeia = (s, C) => trT(s, 'Versatilidade Humana') ? [pt('Versatilidade Humana (½ proficiência)', Math.floor(C.prof / 2), 188)] : [];
+function trPer(s, C, n, atr, prof) {
+  const L = [...(prof ? [] : trMeia(s, C)), ...trPlano(s)];
+  if (n === 'Sobrevivência' && trLig(s, 'Conexão com a Natureza')) L.push(pt('Conexão com a Natureza', 2, 187));
+  if (atr === 'FOR' && trKairo(s) === 2) L.push(pt('kairoseki', -2, 182));
+  return L;
+}
+function trPerFl(s, n, atr) {
+  const L = [];
+  if (PLANTA.includes(n) && trT(s, 'Entusiasta de Plantas')) L.push('vantagem com plantas');
+  if (n === 'Intuição' && trT(s, 'Jogador Experiente')) L.push('vantagem em jogos de azar');
+  if (n === 'Acrobacia' && trT(s, 'Afinidade Cultural')) L.push('vantagem em alturas elevadas');
+  if (n === 'Furtividade' && trT(s, 'Furtividade Animal')) L.push('ninguém procura você com vantagem');
+  if (atr === 'FOR' && trKairo(s) === 1) L.push('desvantagem (kairoseki)');
+  return L;
+}
+function trSalv(s, a) {
+  const L = trPlano(s);
+  if (a === 'DES' && trLig(s, 'Espadachim Negro')) L.push(pt('Espadachim Negro (contra dano)', 3, 186));
+  if (a === 'FOR' && trKairo(s) === 2) L.push(pt('kairoseki', -2, 182));
+  return L;
+}
+function trSalvFl(s, C, a, prof) {
+  const L = [];
+  if (a === 'DES' && trLig(s, 'Especialista em Combate Aéreo')) L.push('vantagem (no ar)');
+  if (a === 'DES' && trT(s, 'Afinidade Cultural')) L.push('vantagem em alturas elevadas');
+  if ((a === 'CON' || a === 'VON') && trT(s, 'Leão da Lua')) L.push('vantagem (Leão da Lua)');
+  if ((a === 'FOR' || a === 'CON') && trKairo(s) === 1) L.push('desvantagem (kairoseki)');
+  if (trT(s, 'Algoz de Usuários de Akuma no Mi')) L.push(`contra Akuma no Mi: vantagem${prof ? '' : ` e ${sg(C.prof)}`}`);
+  return L;
+}
+const trPV = (s, C) => trT(s, 'Guerreiro Treinado') ? [pt('Guerreiro Treinado (3 × proficiência)', 3 * C.prof, 181)] : [];
+function trCR(s, C) {
+  const L = [];
+  if (trT(s, 'Pequeno Gigante') && C.pvAtual > C.pvMax / 2) L.push(pt('Pequeno Gigante (mais da metade dos PV)', 2, 187));
+  if (trLig(s, 'Espadachim Negro')) L.push(pt('Espadachim Negro (reação)', 3, 186));
+  return L;
+}
+// muda o deslocamento base {d, n} e devolve os recados; prevalece o maior
+function trDesl(s, de) {
+  const L = [], c = trEsc(s, 'Corredor');
+  if (c === 'longa' && de.d < 15) { de.d = 15; L.push('Corredor: 15 m (p177)'); }
+  if (c === 'obst') L.push('ignora terreno difícil (Corredor, p177)');
+  // quem comeu uma Akuma no Mi não nada: o livro troca o Bom Nadador por PT (p177)
+  if (trT(s, 'Bom Nadador') && !s.akuma.tem && (de.n || 0) < 15) { de.n = 15; L.push('nado do Bom Nadador (p177)'); }
+  return L;
+}
+// nível da conclusão + 2 por nível par seguinte, no máximo 10 (p188)
+function trPA(s, N) {
+  const t = trT(s, 'Iniciada em Haki'); if (!t) return 0;
+  const n = Math.max(1, Math.min(N, num(t.nv) || N)); return Math.min(10, n + 2 * Math.max(0, Math.floor(N / 2) - Math.floor(n / 2)));
+}
+const trProfArma = (s, w) => { const v = trT(s, 'Combatente Versátil') || {}; return [trEsc(s, 'Combatente Exótico'), v.esc, v.esc2].includes(w.nome); };
+// armas que os treinamentos deixam virar favorita
+const TR_FAV = {'Bombardeador': ['Canhão/Bazuca'], 'Combatente Exótico': ['Chicote', 'Mangual', 'Naginata', 'Zarabatana'], 'Combatente Versátil': ['Pistola', 'Mosquete'], 'Arqueiro Treinado': ['Arco/Estilingue'], 'Estilingueiro Treinado': ['Arco/Estilingue'], 'Gangster': ['Escopeta', 'Metralhadora'],
+  'Ceifador': ['Foice'], 'Guerreiro Atroz': ['Martelo de Guerra'], 'Lutar com Machado': ['Machado', 'Machado Grande'], 'Lanceiro Treinado': ['Lança', 'Tridente'], 'Combatente Ardiloso': ['Adaga'], 'Espadachim Negro': ['Espada Montante', 'Naginata']};
+function trFavs(s) {
+  const L = Object.entries(TR_FAV).filter(([n]) => trT(s, n)).flatMap(x => x[1]), v = trT(s, 'Combatente Versátil') || {};
+  if (trT(s, 'Espadachim Treinado')) L.push(...DATA.armas.filter(a => a.cat === 'Cortantes' && a.nome !== 'Machado Grande').map(a => a.nome));
+  return [...L, trEsc(s, 'Combatente Exótico'), v.esc, v.esc2].filter(n => DATA.armas.some(a => a.nome === n));
+}
+/* Técnicas ensinadas: as do Rokushiki (p102) e as das armas (p183–186) */
+const trTecDe = n => ((trInfo(n) || {}).g || []).map(g => (EST.Rokushiki.tecnicas || []).find(t => t.nome === g) || DATA.tecnicasTreino.find(t => t.nome === g)).filter(Boolean);
+const trTecs = s => s.treinos.filter(t => t.on !== false && trFeito(t)).flatMap(t => trTecDe(t.n).map(x => ({...x, de: 'Treinamento: ' + t.n}))).filter((x, i, L) => !s.tecnicas.some(t => t.n === x.nome) && L.findIndex(y => y.nome === x.nome) === i);
+// etiquetas nas Técnicas que o jogador já tem
+function trDadosTec(s, t) {
+  const L = [];
+  if (t.id && trEsc(s, 'Técnica Ás') === t.id) L.push('Ás: vantagem, role o dano 2 vezes');
+  if (t.tipo !== 'auxiliar' && (trT(s, 'Controle Corporal') || {}).forma === 'largo') L.push('Corpo Largo: +1 dado');
+  return L;
+}
+// Genialidade Inusitada comum: cada uma concluída vale mais uma Técnica
+const trGenios = (s, ak) => s.treinos.filter(t => !t.gi && t.on !== false && trFeito(t) && nrm(t.n) === 'genialidade inusitada' && (t.esc === 'akuma') === ak).length;
+
+function trLembretes(s, C, add) {
+  let tem = 0, dev = 0; const q = [];
+  s.treinos.filter(t => t.on !== false && trFeito(t)).forEach(t => ((trInfo(t.n) || {}).esc || []).forEach(([k]) => { dev++; if (t[k]) tem++; else q.push(t.n); }));
+  if (dev) add('trEsc', 'Escolhas dos treinamentos', tem, dev, 176, q.length ? 'falta escolher em ' + [...new Set(q)].join(', ') : 'todas feitas', {aba: 'inventario', sec: 'sec-treinos'});
+}
+const trReq = (t, C) => { const r = t.req || (trBase(t.n) || {}).req || ''; return !r || (/^Qualquer/.test(r) ? ATR.some(a => C.A[a].v >= num((r.match(/\d+/) || [])[0])) : requisitoAtr(r, C)); };
+function trAvisos(s, C) {
+  const A = C.avisos, n = {};
+  s.treinos.forEach(t => {
+    if (!trBase(t.n) || t.gi) return;
+    if (!trFeito(t) && !t.semReq && !trReq(t, C)) A.push(`Treinamento ${t.n} pede ${t.req || trBase(t.n).req} (p${trBase(t.n).p}).`);
+    const e = trEspecie(t.n); if (e && !ehEsp(s, e)) A.push(`Treinamento ${t.n} é só para ${e} e seus mestiços (p${trBase(t.n).p}).`);
+    const k = nrm(t.n); n[k] = (n[k] || 0) + 1; if (n[k] === 2 && !trRepete(t.n)) A.push(`${t.n} aparece duas vezes: este treinamento só pode ser feito uma vez (p176).`);
+  });
+  if (trT(s, 'Bom Nadador') && s.akuma.tem) A.push('Bom Nadador: quem comeu uma Akuma no Mi pode trocar este treinamento pelos mesmos PT (p177). O nado dele não entra na conta.');
+  if (trT(s, 'Resistência à Kairoseki Superior') && !s.treinos.some(t => nrm(t.n) === nrm('Resistência à Kairoseki') && trFeito(t))) A.push('Resistência à Kairoseki Superior pede a Resistência à Kairoseki antes (p182).');
+}
+// guarda o nível em que a Iniciada em Haki terminou; roda antes de cada desenho
+function trSinc() { if (!S || S._vazia) return; const t = S.treinos.find(x => trFeito(x) && trIgual(x, 'Iniciada em Haki')); if (t && !num(t.nv)) { t.nv = nivelTotal(S); queueSave(); } }
 /* ================= UTIL ================= */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const $ = q => document.querySelector(q);
@@ -2250,7 +2460,7 @@ function vSemFicha() {
     <div class="row" style="margin-top:10px"><button class="pri" data-act="hNova">Criar ficha</button><button class="ghost" data-act="hImp">Importar ficha</button></div></section></div>`;
 }
 function render_() {
-  wzSinc(); exSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
+  wzSinc(); exSinc(); trSinc(); C = calc(S); const r = route(); const mudouAba = document.body.dataset.route !== r; document.body.dataset.route = r;
   document.querySelectorAll('#nav a').forEach(a => { const on = a.getAttribute('href') === '#' + r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (mudouAba) menuNaAba();
   const daFicha = ['ficha', 'cartaz', 'habilidades', 'tecnicas', 'akuma', 'haki', 'companheiros', 'inventario'].includes(r);
@@ -2361,6 +2571,7 @@ function vFicha() {
   </section>
   ${exPainel()}
   ${indPainel()}
+  ${trPainel()}
   ${obrPainel()}
 
   <section class="p c12"><h2>Condições ${pg(269)} <small>toque para ligar; passe o mouse para ler</small></h2>
@@ -2382,7 +2593,7 @@ function vFicha() {
 
   <section class="c5" style="display:flex;flex-direction:column;gap:14px">
     <div class="p"><h2>Salvaguardas ${pg(11)}</h2><table><thead><tr><th>Atributo</th><th>Prof.</th><th class="n">Outros</th><th class="n">Total</th></tr></thead><tbody>
-      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
+      ${ATR.map(a => `<tr title="${esc(partsTxt(C.salv[a].parts))}"><td>${ATRN[a]}${C.salv[a].auto ? ' <span class="tag">estilo</span>' : ''}<small class="indfl" data-k="sf${a}">${esc(C.salv[a].fl)}</small></td><td><input type="checkbox" data-act="salvP" data-a="${a}" ${C.salv[a].prof ? 'checked' : ''} ${C.salv[a].resil ? 'disabled title="Vem do treinamento Resiliência"' : ''} aria-label="Proficiente em ${ATRN[a]}"></td><td class="n">${inp('salv.' + a + '.o', 'number', 'aria-label="Outros"')}</td><td class="tot">${cv('s' + a, sg(C.salv[a].t))}</td></tr>`).join('')}
     </tbody></table><p class="note">Multiestilo não dá salvaguardas novas: valem as do 1º Estilo ${pg(113)}.</p></div>
   </section>
 
@@ -2394,8 +2605,8 @@ function vFicha() {
       <div class="stat"><span>Ataque das Técnicas</span><b>${cv('atkTec', sg(C.atkTec))}</b>${inp('outros.atk', 'number', 'aria-label="Outros bônus de ataque"')}<small class="src">proficiência + mod. ${esc(C.cdAtr)}${C.exD20 ? ' · exaustão ' + C.exD20 : ''}${C.indAtk.length ? ' · ' + esc(partsTxt(C.indAtk)) : ''}</small></div>
       ${S.akuma.tem ? `<div class="stat"><span>CD da Akuma no Mi ${pg(192)}</span><b>${cv('cdAk', C.cdAk)}</b>${inp('outros.cdAk', 'number', 'aria-label="Outros bônus de CD da Akuma"')}<small class="src">8 + proficiência + mod. ${esc(C.akAtr)} · ataque ${cv('atkAk', sg(C.atkAk))}</small></div>` : ''}
       ${C.hakiDesperto ? `<div class="stat"><span>CD do Haki ${pg(233)}</span><b>${cv('cdHaki', C.cdHaki)}</b><small class="src">8 + proficiência + mod. VON</small></div>` : ''}
-      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
-      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small></div>
+      <div class="stat"><span>Iniciativa ${pg(289)}</span><b>${cv('ini', sg(C.ini))}</b>${inp('outros.ini', 'number', 'aria-label="Outros bônus de iniciativa"')}<small class="src">teste de Destreza${C.iniTr.length ? ' · ' + esc(partsTxt(C.iniTr)) : ''}</small>${C.iniFl ? `<small class="indfl">${esc(C.iniFl)}</small>` : ''}</div>
+      <div class="stat"><span>Deslocamento</span><b>${cv('desl', fmtM(C.desl))}</b>${inp('outros.desl', 'number', 'step="1.5" aria-label="Outros bônus de deslocamento"')}<small class="src">nado ${cv('nado', fmtM(C.nado))}${C.deslFonte ? ' · ' + esc(C.deslFonte.l) + ' (' + pgTx(C.deslFonte.p) + ')' : ''}</small>${C.deslNt.length ? `<small class="indfl">${esc(C.deslNt.join(' · '))}</small>` : ''}</div>
       <div class="stat"><span>Nado (outros)</span>${inp('outros.nado', 'number', 'step="1.5" aria-label="Outros bônus de nado"')}</div>
     </div></section>
 
@@ -2423,7 +2634,7 @@ function catalogo() {
   DATA.antecedentes.forEach(x => add('Antecedente', 'gen', x));
   DATA.profissoes.forEach(x => add('Profissão', 'apt', x));
   DATA.variacoesRaras.forEach(x => add('Variação Rara', 'cla', x));
-  DATA.treinamentos.forEach(x => add(x.cat, 'desp', x, {pt: x.pt, req: x.req, tempo: x.tempo, tutor: x.tutor}));
+  DATA.treinamentos.filter(x => x.pt != null).forEach(x => add(x.cat, 'desp', x, {pt: x.pt, req: x.req, tempo: x.tempo, tutor: x.tutor}));
   return CAT = L;
 }
 // automáticas: características do Estilo até o nível, espécie, variação, antecedente
@@ -2441,15 +2652,16 @@ function habCard(h, o = {}) {
   const chips = [`<span class="chip">${esc(h.cat || h.g || '')}</span>`];
   if (h.p) chips.push(`${ecChip(h.p)}<span class="chip plain">${esc(pgTx(h.p))}</span>`);
   if (h.nv) chips.push(`<span class="chip plain">nível ${h.nv}</span>`);
+  if (h.k === 'desp' && trEspecie(h.n)) chips.push(`<span class="chip plain">só ${esc(trEspecie(h.n))}</span>`);
   if (h.pt) chips.push(`<span class="chip plain">${h.pt} PT</span>`);
   if (h.req && h.req !== 'Nenhum') chips.push(`<span class="chip plain">${esc(h.req)}</span>`);
   if (o.usos) chips.push(`<span class="chip plain">usos ${esc(o.usos)}</span>`);
   const seal = h.nv ? `<span class="seal" aria-label="Nível ${h.nv}"><span><small>nv</small>${h.nv}</span></span>` : `<span class="seal" aria-hidden="true">${esc((h.n || '?').trim()[0] || '?')}</span>`;
   return `<details class="hab k-${h.k || 'gen'} ${o.ribbon ? 'has-ribbon' : ''} ${o.have ? 'have' : ''}"${o.open ? ' open' : ''}><summary>${o.ribbon ? `<span class="ribbon">${esc(o.ribbon)}</span>` : ''}${seal}
-    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || preview(h.d, h.n))}</span></span>
+    <span class="ht"><b>${esc(h.n)}</b><span class="hsub">${esc(resInd(h) || (h.k === 'desp' && (trInfo(h.n) || {}).r) || preview(h.d, h.n))}</span></span>
     <span class="hend">${o.end ? `<span data-stop>${o.end}</span>` : ''}<span class="chev" aria-hidden="true"></span></span>
     <span class="chips">${chips.join('')}</span></summary>
-    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : txt(h.d))}</div></details>`;
+    <div class="body">${o.ctl || ''}${o.custom || (resInd(h) ? `<p><b>Em resumo:</b> ${esc(resInd(h))}</p>` + txt(textoInd(h.d)) : (h.k === 'desp' ? trSobre(h.n) : '') + txt(h.d))}</div></details>`;
 }
 function usarBtn(n, l, extra = '') { n = parseInt(n, 10); if (!n) return ''; return `<button class="sm usar" data-act="usarPP" data-n="${n}" data-l="${esc(l || '')}" ${extra} title="Gastar ${n} PP">Usar · ${n}</button>`; }
 function habList(withAuto) {
@@ -2510,14 +2722,19 @@ function addDoCatalogo(id) {
     if (k == null) { toast(C.N < 3 ? `No nível ${C.N} você escolhe ${C.N} Habilidade${C.N > 1 ? 's Básicas' : ' Básica'} além da inata. Remova uma na aba Ficha para trocar.` : 'As três Habilidades Básicas de nível já estão escolhidas. Remova uma na aba Ficha para trocar.'); return; }
     S.hbs[k] = h.n; toast(h.n + ' entrou como Habilidade Básica do ' + (k + 1) + 'º nível.'); return;
   }
-  if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }
+  if (h.k === 'desp') {
+    const t = {n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}, atalho = {'Entusiasta de Plantas': 'Conexão com a Natureza', 'Conhecimento Celestial': 'Afinidade Cultural'}[h.n];
+    S.treinos.push(t);
+    if (atalho && trT(S, atalho)) { Object.assign(t, {pt: 1, feitas: t.etapas, semReq: true}); toast(`${h.n} entrou pronto por 1 PT, graças a ${atalho} (p187).`); return; }
+    toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return;
+  }
   if (h.cat === 'Antecedente') { S.antecedente = h.n; toast('Antecedente: ' + h.n); return; }
   S.habs.push({id: h.id, n: h.n, cat: h.cat, k: h.k, p: h.p, nv: h.nv || '', d: h.d, on: true, custo: ppDe(h.d), ua: '', um: ''});
   if (h.n === 'Ambição do Rei') S.haki.rei = true;   // libera o Haki do Rei (p231)
   toast('Adicionada: ' + h.n);
 }
-// treinamento: uma etapa por dia/semana do tempo do livro, até 10 caixas
-function etapasDe(h) { const m = String(h.tempo || '').match(/(\d+)/); return Math.max(1, Math.min(10, m ? +m[1] : 1)); }
+// treinamento: uma etapa por dia do tempo do livro
+function etapasDe(h) { const m = String(h.tempo || '').match(/(\d+)/); return Math.max(1, Math.min(20, m ? +m[1] : 1)); }
 /* ================= ESTILOS EXCLUSIVOS: TELA E BOTÕES ================= */
 let exLog = '';      // última rolagem feita no painel (não é salva)
 let exPaga = null;   // Selvageria: confirmação de pagar a Técnica com PV
@@ -2855,7 +3072,7 @@ function vTec() {
     ${exGenHtml()}
     ${!est.every(e => exGenio(S).includes(e)) ? `<div class="row" style="margin-top:10px"><button class="sm pri" data-act="novaTec" data-o="estilo" data-t="combate">+ Criar Técnica de Combate</button><button class="sm ghost" data-act="novaTec" data-o="estilo" data-t="auxiliar">+ Criar Técnica Auxiliar</button></div>` : ''}
     <p class="note" style="margin-top:6px">Criar no lugar da predefinida é permitido, com aprovação do Narrador: Combate tem redução igual à metade do grau e Auxiliar −1 PP, sempre no mínimo 1 PP ${pg(35)}. Grau máximo pelo seu nível: ${grauMax(Math.min(20, C.N))}º.</p></section>
-  ${exDadasHtml()}
+  ${exDadasHtml()}${trDadasHtml()}
   ${doEstilo.length ? `<section class="p c12"><h2>Técnicas do livro para ${esc(est.filter(e => !exGenio(S).includes(e)).join(' / '))}</h2>
     <div class="hlist">${doEstilo.map(t => { const nv = (S.classes.find(c => c.est === t.estilo) || {}).nivel || 0; const ok = grauMax(+nv) >= t.grau;
       return `<details class="hab k-esp ${tem.has(t.nome) ? 'have' : ''}"><summary><span class="seal" aria-label="Grau ${t.grau}"><span><small>gr</small>${t.grau}</span></span><span class="ht"><b>${esc(t.nome)}</b><span class="hsub">${esc([t.dano, t.alc].filter(Boolean).join(' · '))}</span></span>
@@ -3031,11 +3248,8 @@ function vInv() {
     <p class="note">Capacidade = 10 × Força, dobra a cada tamanho acima de Médio e cai à metade para Miúdo ${pg(265)}. Outros: ${inp('outros.carga', 'number', 'style="width:70px;display:inline-block" aria-label="Outros na carga"')}</p></section>
   <section class="p c4"><h2>Bellys</h2><div class="stat"><b>${fmtB(S.belly)}</b>${inp('belly', 'number', 'aria-label="Bellys" data-r')}</div>
     <div class="row" style="gap:6px;margin-top:8px"><input id="qB" type="number" inputmode="numeric" placeholder="valor" aria-label="Valor em Bellys" style="width:110px"><button class="sm" data-act="ganhaB">Ganhar</button><button class="sm ghost" data-act="gastaB">Gastar</button></div></section>
-  <section class="p c12"><h2>Treinamentos ${pg(176)} <small>PT ${cv('ptGasto', C.ptGasto)} / ${cv('ptTotal', C.ptTotal)} · ${esc(partsTxt(C.ptParts))}</small></h2>
-    <div class="hlist">${S.treinos.map((t, i) => `<details class="hab k-desp ${t.feitas >= t.etapas ? 'have' : ''}"><summary><span class="seal" aria-hidden="true">${t.pt ?? ''}</span><span class="ht"><b>${esc(t.n)}</b><span class="hsub">${t.feitas >= t.etapas ? 'concluído' : `${t.feitas || 0} de ${t.etapas} etapa(s) · ${esc(t.tempo || '')}`}</span></span>
-      <span class="hend"><span data-stop><span class="tsteps">${Array.from({length: t.etapas}, (_, k) => `<input type="checkbox" data-act="etapa" data-i="${i}" data-k="${k + 1}" ${(t.feitas || 0) > k ? 'checked' : ''} aria-label="Etapa ${k + 1}">`).join('')}</span><button class="del" data-act="rmTreino" data-i="${i}" aria-label="Remover treinamento">×</button></span><span class="chev" aria-hidden="true"></span></span>
-      <span class="chips"><span class="chip">${t.pt} PT</span>${t.req ? `<span class="chip plain">${esc(t.req)}</span>` : ''}${t.p ? `<span class="chip plain">${pgTx(t.p)}</span>` : ''}</span></summary>
-      <div class="body"><div class="row"><label style="flex:0 1 90px">PT${inp('treinos.' + i + '.pt', 'number', 'data-r')}</label><label style="flex:0 1 110px">Etapas${inp('treinos.' + i + '.etapas', 'number', 'min="1" max="20" data-r')}</label></div>${txt(t.d)}</div></details>`).join('') || '<p class="note">Nenhum treinamento. Adicione pelo catálogo da aba Habilidades.</p>'}</div>
+  <section class="p c12" id="sec-treinos"><h2>Treinamentos ${pg(176)} <small>PT ${cv('ptGasto', C.ptGasto)} / ${cv('ptTotal', C.ptTotal)} · ${esc(partsTxt(C.ptParts))}</small></h2>
+    <div class="hlist">${S.treinos.map(trCartao).join('') || '<p class="note">Nenhum treinamento. Adicione pelo catálogo da aba Habilidades.</p>'}</div>
     <div class="row" style="margin-top:8px"><button class="sm ghost" data-act="irHabs" data-c="Treinamentos Simples">Ver treinamentos no catálogo</button><label style="flex:0 1 160px">PT extras (Narrador)${inp('outros.pt', 'number', 'data-r')}</label></div></section>
   <section class="p c6"><h2>Armas do livro ${pg(251)}</h2><input id="aq" value="${esc(armQ)}" placeholder="buscar arma, ex.: katana" aria-label="Buscar arma" style="margin-bottom:8px">
     <div class="scroll" style="max-height:420px"><table><thead><tr><th>Arma</th><th>Dano</th><th>Propriedades</th><th></th></tr></thead><tbody>
@@ -3050,6 +3264,116 @@ function vInv() {
     <label style="margin-top:8px">História${ta('reg.historia', '', 'rows="6"')}</label></section></div>`;
 }
 const pesoNum = s => { const m = String(s || '').replace(',', '.').match(/[\d.]+/); return m ? +m[0] : 0; };
+/* ================= TREINAMENTOS: TELA E BOTÕES ================= */
+let trSorte = null;   // última rolagem do Apostador ou do Punho Bêbado (não é salva)
+const trBt = (a, l, i, d = '', cls = 'ghost') => `<button class="sm ${cls}" data-act="${a}" data-i="${i}" ${d}>${l}</button>`;
+const gnPg = p => `<span class="pg">Guia do Narrador p${p}</span>`;
+// o que o treinamento ensina ou libera, com a regra da própria coisa
+function trTecHtml(t, usar) {
+  return `<div class="exr trtec"><div class="exh"><b>${esc(t.nome)}</b> ${pg(t.p)}<span class="chip pe">${t.pp} PP</span><span class="chip plain">${t.tipo === 'auxiliar' ? 'Técnica Auxiliar' : `Técnica de ${t.grau}º grau`}</span></div>
+    <small>${txt(t.desc)}</small><small><b>Requisito:</b> ${esc(t.req)} · <b>Alcance:</b> ${esc(t.alc)} · <b>Duração:</b> ${esc(t.dur)}${t.dano ? ' · <b>Dano:</b> ' + esc(t.dano) : ''}</small>${usar ? `<div class="row" data-stop>${exUsar({...t, id: ''}, t.pp, t.nome)}</div>` : ''}</div>`;
+}
+function trSobre(n, usar) {
+  const x = trInfo(n); if (!x) return '';
+  return `<p><b>Em resumo:</b> ${esc(x.r)}</p>${trTecDe(n).map(t => trTecHtml(t, usar)).join('')}${(x.ex || []).map(([q, p, d]) => `<div class="exr trtec"><div class="exh"><b>O que é: ${esc(q)}</b> ${gnPg(p)}</div><small>${esc(d)}</small></div>`).join('')}`;
+}
+const trAplica = (t, x) => { const f = x && x.fx && x.fx(S, t, C); return f || ''; };
+// escolhas, situações e usos: a mesma parte aparece no Inventário e na aba Ficha
+function trControles(t, i) {
+  const x = trInfo(t.n); if (!x) return '';
+  const P = 'treinos.' + i, b = [], mx = x.u ? x.u[0] : 0, us = Math.min(mx, num(t.usd)), fim = trIgual.bind(null, t);
+  (x.esc || []).forEach(([k, rot, ops]) => b.push(`<label>${esc(rot)}${sel(P + '.' + k, [['', '— escolha —'], ...ops(t)], 'data-r')}</label>`));
+  if (x.lig) b.push(`<label class="tog chk ${t.lig ? 'on' : ''}">${inp(P + '.lig', 'checkbox', 'data-r')} ${esc(x.lig)}</label>`);
+  if (fim('Controle Corporal')) {
+    if (/Zoan/.test(S.akuma.tipo) && S.akuma.tem) { [['largo', 'Corpo Largo'], ['magro', 'Corpo Magro'], ['grande', 'Corpo Grande']].forEach(([k, l]) => b.push(trBt('trForma', l, i, `data-v="${k}" ${us < mx && t.forma !== k ? '' : 'disabled'}`, t.forma === k ? 'pri' : 'ghost'))); if (t.forma) b.push(trBt('trForma', 'Voltar ao normal', i, 'data-v=""')); }
+  } else if (mx) b.push(trBt('trUsa', esc(x.ub || 'Usar'), i, us < mx ? '' : 'disabled', 'pri'));
+  if (us) b.push(trBt('trDev', 'Devolver 1', i));
+  if (fim('Apostador')) b.push(trBt('trAposta', 'Apostar: rolar d6', i, '', 'pri'));
+  if (fim('Punho Bêbado')) { const on = S.conds.includes('Bêbado'); b.push(trBt('trBebado', on ? 'Encerrar a bebedeira' : 'Ficar bêbado', i, '', on ? 'ghost' : 'pri')); if (on) b.push(trBt('trTurno', 'Início do turno: rolar d12', i, '', 'pri')); }
+  if (fim('Resistência dos Gigantes') && S.pvModo !== 'media' && C.niveisSeg.length) b.push(trBt('trRolar', 'Apagar as rolagens de vida para rolar de novo com d12', i));
+  if (fim('Iniciada em Haki')) b.push(`<label>Nível em que terminou${inp(P + '.nv', 'number', 'min="1" max="20" data-r')}</label>`);
+  const cop = fim('Copiador') ? [0, 1, 2].map(j => `<div class="row"><label style="flex:2 1 130px">Técnica ${j + 1}${inp(`${P}.cop.${j}.n`)}</label><label style="flex:0 1 70px">PP${inp(`${P}.cop.${j}.pp`, 'number', 'min="0" data-r')}</label>${num(getP(t, `cop.${j}.pp`)) ? usarBtn(num(t.cop[j].pp) + 1, t.cop[j].n || 'Técnica copiada') : ''}</div>`).join('') : '';
+  const gs = trSorte && trSorte.n === t.n ? `<p class="exlog" role="status">${esc(trSorte.tx)}</p>${trSorte.pp ? `<div class="row">${trBt('trPP', `Recuperar ${trSorte.pp} PP`, i, '', 'pri')}</div>` : ''}` : '';
+  return (b.length ? `<div class="row">${b.join('')}</div>` : '') + cop + gs;
+}
+const trNum = t => { const x = trInfo(t.n), f = trAplica(t, x), m = x && x.nu ? x.nu(C) : ''; return (f ? `<small><b>Já aplicado:</b> ${esc(f)}.</small>` : '') + (m ? `<small>${esc(m)}</small>` : ''); };
+const trLivres = (t, x) => x && x.u ? `<span class="exn">${x.u[0] - Math.min(x.u[0], num(t.usd))} / ${x.u[0]} · volta no descanso ${x.u[1] === 'curto' ? 'curto' : 'longo'}</span>` : '';
+
+/* ---------- cartão no Inventário ---------- */
+function trCartao(t, i) {
+  const ok = trFeito(t), x = trInfo(t.n), b = trBase(t.n), id = 'tr' + i, req = t.req || (b || {}).req, atende = t.semReq || trReq(t, C), fora = t.on === false, P = 'treinos.' + i;
+  const gen = nrm(t.n) === 'genialidade inusitada' && !t.gi && !exGenio(S).length, esp = trEspecie(t.n);
+  return `<details class="hab k-desp ${ok ? 'have' : ''}" data-fid="${id}" ${openT === id ? 'open' : ''}><summary><span class="seal" aria-hidden="true">${t.pt ?? ''}</span><span class="ht"><b>${esc(t.n)}</b><span class="hsub">${esc((x && x.r) || preview(t.d))}</span></span>
+    <span class="hend"><span data-stop><button class="del" data-act="rmTreino" data-i="${i}" aria-label="Remover ${esc(t.n)}">×</button></span><span class="chev" aria-hidden="true"></span></span>
+    <span class="chips"><span class="chip ${ok ? 'okc' : ''}">${ok ? 'concluído' : `${num(t.feitas)} de ${num(t.etapas)} dia(s)`}</span><span class="chip">${num(t.pt)} PT</span>${req && !ok ? `<span class="chip ${atende ? 'plain' : 'noc'}">${esc(req)}${atende ? ' ✓' : ': falta'}</span>` : ''}${esp ? `<span class="chip plain">só ${esc(esp)}</span>` : ''}${fora ? '<span class="chip noc">fora da conta</span>' : ''}${t.p ? `<span class="chip plain">${pgTx(t.p)}</span>` : ''}</span></summary>
+    <div class="body" style="white-space:normal">
+      ${ok ? '' : `<div class="trdias"><span class="tsteps">${Array.from({length: Math.min(30, num(t.etapas))}, (_, k) => `<input type="checkbox" data-act="etapa" data-i="${i}" data-k="${k + 1}" ${num(t.feitas) > k ? 'checked' : ''} aria-label="Dia ${k + 1}">`).join('')}</span>${trBt('trConclui', 'Concluir agora', i, '', 'pri')}</div>
+      ${b && b.tutor === 'Sim' ? `<p class="note">Precisa de um tutor do começo ao fim ${pg(177)}.</p>` : b ? `<label class="chk"><input type="checkbox" data-act="trTutor" data-i="${i}" ${t.tut ? 'checked' : ''}> Com tutor: metade dos dias ${pg(177)}</label>` : ''}<p class="note">Os efeitos entram na ficha quando o treinamento terminar.</p>`}
+      ${gen ? `<div class="row"><label>Grau da Técnica ${pg(178)}<select data-act-sel="trGrau" data-i="${i}">${[1, 2, 3, 4, 5, 6, 7].filter(g => g <= Math.max(1, grauMax(Math.min(20, C.N))) || g === num(t.gr)).map(g => `<option value="${g}" ${g === (num(t.gr) || 1) ? 'selected' : ''}>${g}º grau · ${GI_PT[g]} PT · ${GI_DIAS[g]} dias</option>`).join('')}</select></label>${S.akuma.tem ? `<label>Técnica de${sel(P + '.esc', [['', 'Estilo de Combate'], ['akuma', 'Akuma no Mi']], 'data-r')}</label>` : ''}</div>${ok ? `<p class="note">Concluído: a contagem de Técnicas ${t.esc === 'akuma' ? 'da Akuma no Mi' : 'do Estilo'} já espera uma a mais.</p>` : ''}` : ''}
+      ${ok && !fora ? `<div class="exr trag">${trLivres(t, x)}${trNum(t)}${trControles(t, i)}</div>` : ''}
+      ${trSobre(t.n, ok && !fora)}
+      <details class="atqd"><summary>Texto do livro e ajustes</summary><p class="note">${txt(t.d || (b || {}).texto)}</p>
+        <div class="row"><label style="flex:0 1 90px">PT${inp(P + '.pt', 'number', 'data-r')}</label><label style="flex:0 1 110px">Dias${inp(P + '.etapas', 'number', 'min="1" max="30" data-r')}</label></div>
+        <div class="row" style="margin-top:8px">${ok ? trBt('trReabre', 'Marcar como não concluído', i) : ''}<label class="chk"><input type="checkbox" data-act="trOn" data-i="${i}" ${fora ? '' : 'checked'}> aplicar na ficha</label></div></details></div></details>`;
+}
+/* ---------- painel na aba Ficha: só os concluídos ---------- */
+function trPainel() {
+  const L = S.treinos.map((t, i) => [t, i]).filter(([t]) => t.on !== false && trFeito(t) && trInfo(t.n)); if (!L.length) return '';
+  return `<section class="p c12" id="sec-tr"><h2>Treinamentos concluídos ${pg(176)} <small>ligue a situação quando ela acontecer</small></h2><div class="exg">${L.map(([t, i]) => { const x = trInfo(t.n), T = trTecDe(t.n);
+    return `<div class="exr ${t.lig || t.forma ? 'on' : ''}"><div class="exh"><b>${esc(t.n)}</b> ${pg(t.p)}${trLivres(t, x)}</div><small>${esc(x.r)}</small>${trNum(t)}${trControles(t, i)}${T.length ? `<div class="row">${T.map(y => `<span class="trusa">${esc(y.nome)} ${exUsar({...y, id: ''}, y.pp, y.nome)}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div></section>`;
+}
+function trDadasHtml() {
+  const L = trTecs(S); if (!L.length) return '';
+  return `<section class="p c12"><h2>Aprendidas em treinamentos <small>não contam no total de Técnicas</small></h2><div class="hlist">${L.map(t => habCard({n: t.nome, d: [`Requisito: ${t.req} · Alcance: ${t.alc} · Duração: ${t.dur}${t.dano ? ' · Dano: ' + t.dano : ''}`, t.desc].join('\n'), p: t.p, k: 'esp', cat: t.de}, {have: true, end: exUsar({...t, id: ''}, t.pp, t.nome)})).join('')}</div></section>`;
+}
+
+/* ---------- ações ---------- */
+function trFim(t) {
+  if (!trFeito(t)) { delete t.nv; return; }
+  if (!num(t.nv)) t.nv = nivelTotal(S);
+  const x = trInfo(t.n), falta = x && (x.esc || []).some(([k]) => !t[k]); openT = 'tr' + S.treinos.indexOf(t);
+  toast(t.n + ' concluído!' + (falta ? ' Falta fazer a escolha dele.' : x && x.fx ? ' Os efeitos já estão na ficha.' : ''));
+}
+function trAct(a, t, b) {
+  if (!t) return;
+  const mx = ((trInfo(t.n) || {}).u || [0])[0], gasta = () => num(t.usd) < mx && !!(t.usd = num(t.usd) + 1);
+  const A = {
+    trConclui() { t.feitas = t.etapas = Math.max(1, num(t.etapas)); trFim(t); },
+    trReabre() { t.feitas = Math.max(0, num(t.etapas) - 1); t.lig = false; delete t.nv; trSaiForma(t); },
+    trOn() { if (t.on === false) delete t.on; else { t.on = false; t.lig = false; trSaiForma(t); } },
+    trTutor() { t.tut = !t.tut; const d = num(t.gr) ? GI_DIAS[t.gr] : trDias(t); t.etapas = t.tut ? Math.ceil(d / 2) : d; t.feitas = Math.min(num(t.feitas), t.etapas - 1); },
+    trUsa() { if (gasta()) toast(`${t.n}: restam ${mx - t.usd} de ${mx}.`); },
+    trDev() { t.usd = Math.max(0, num(t.usd) - 1); },
+    trForma() {
+      const v = b.dataset.v; if (!v) { trSaiForma(t); return; } if (!gasta()) return;
+      trSaiForma(t); t.forma = v; if (v === 'grande') { t.ptemp = Math.max(0, 20 - num(S.pv.temp)); S.pv.temp = num(S.pv.temp) + t.ptemp; }   // PV temporários não somam
+      toast(b.textContent + ' por até 1 minuto. Restam ' + (mx - t.usd) + ' usos.');
+    },
+    trAposta() {
+      const r = dado(6), n = r - 3; trSorte = {n: t.n, pp: n > 0 ? n : 0, tx: n > 0 ? `d6: ${r}. Escolha: +${n} dado(s) de dano na Técnica ou recuperar ${n} PP.` : `d6: ${r}. A Técnica erra o alvo.`}; toast(trSorte.tx);
+    },
+    trPP() { const n = (trSorte || {}).pp; if (!n) return; S.pp.gasto = Math.max(0, num(S.pp.gasto) - n); trSorte = null; toast(`+${n} PP.`); },
+    trBebado() { const k = S.conds.indexOf('Bêbado'); trSorte = null; if (k >= 0) S.conds.splice(k, 1); else { S.conds.push('Bêbado'); toast('Bêbado por até 1 minuto: o ataque desarmado já mudou.'); } },
+    trTurno() { const r = dado(12); trSorte = {n: t.n, tx: `d12: ${r}. ` + (r <= 4 ? 'Neste turno, sem ações, ações bônus nem movimento.' : r <= 8 ? 'Turno normal.' : 'Você ganha uma ação adicional: Atacar (um ataque desarmado), Disparada, Esconder ou Usar um Objeto.')}; toast(trSorte.tx); },
+    trRolar() { armDel(b, 'Toque de novo para apagar', () => { S.pvRol = []; toast('Role de novo os dados de vida com d12.'); queueSave(); keepScroll(render); }); return false; }
+  };
+  return A[a] ? A[a]() : undefined;
+}
+// ao sair do Corpo Grande, os PV temporários que ele deu somem
+function trSaiForma(t) { if (t.forma === 'grande') S.pv.temp = Math.max(0, num(S.pv.temp) - num(t.ptemp)); delete t.forma; delete t.ptemp; }
+// Guerreiro Nato (p187): golpe de 10 ou mais devolve 1d6 + CON, se ainda estiver consciente
+function trDano(v) {
+  if (v < 10 || !trT(S, 'Guerreiro Nato')) return '';
+  const c = calc(S); if (c.pvAtual <= 0) return '';
+  const r = dado(6), x = Math.max(0, r + c.A.CON.m); S.pv.dano = Math.max(0, num(S.pv.dano) - x); return ` Guerreiro Nato: d6 ${r} ${sg(c.A.CON.m)} CON = +${x} PV.`;
+}
+function trDescanso(s, longo) {
+  s.treinos.forEach(t => {
+    const u = (trInfo(t.n) || {}).u; if (t.usd && u && (longo || u[1] === 'curto')) t.usd = 0;
+    trSaiForma(t); if (['Espadachim Negro', 'Especialista em Combate Aéreo'].some(n => trIgual(t, n))) t.lig = false;
+  });
+  trSorte = null;
+}
 /* ================= GUIA ================= */
 const GF = {q: '', cap: ''};
 let gLim = 40;
@@ -4261,6 +4585,7 @@ main.addEventListener('change', e => {
     pegaPoint() { const m = DATA.akuma.pointsModelo[+val]; S.akuma.points.push({n: m.nome, d: ''}); },
     pegaTecEx() { const x = DATA.tecnicasExemplo[+val]; S.akuma.tecnicas.push({id: uid(), fixa: true, n: x.nome, grau: x.grau || 1, pp: x.pp, dano: x.dano, alc: x.alc, dur: x.dur, req: x.req, desc: x.desc, ac: x.ac, tipo: x.aux ? 'auxiliar' : 'combate', p: x.p}); toast(x.nome + ' copiada: troque o texto para o seu fruto com o Narrador.'); },
     talHaki() {},
+    trGrau() { const x = S.treinos[i], g = +val; Object.assign(x, {gr: g, pt: GI_PT[g], tempo: GI_DIAS[g] + ' dias', etapas: x.tut ? Math.ceil(GI_DIAS[g] / 2) : GI_DIAS[g]}); x.feitas = Math.min(num(x.feitas), x.etapas - 1); },
     treinoA() { S.comp[i].treinos.push(val); },
     animal() {}
   };
@@ -4293,6 +4618,7 @@ main.addEventListener('click', async e => {
   if (a === 'impExporta') { inimExportar(); return; }
   if (/^ex[A-Z]/.test(a)) { exAct(a, b); queueSave(); keepScroll(render); return; }
   if (/^ind[A-Z]/.test(a)) { indAct(a, S.habs[i]); queueSave(); keepScroll(render); return; }
+  if (/^tr[A-Z]/.test(a)) { if (trAct(a, S.treinos[i], b) === false) return; queueSave(); keepScroll(render); return; }
   if (a === 'rmTec') { armDel(b, 'Confirmar', () => { const [x] = getP(S, b.dataset.b).splice(i, 1); if (x && x.gi) S.treinos = S.treinos.filter(t => t.gi !== x.id); queueSave(); keepScroll(render); }); return; }
   if (a === 'rmComp') { armDel(b, 'Confirmar', () => { S.comp.splice(i, 1); queueSave(); keepScroll(render); }); return; }
   if (a === 'more') { lim += 60; renderCatalog(); return; }
@@ -4307,14 +4633,14 @@ main.addEventListener('click', async e => {
     quebrador() { const n = b.dataset.n; const k = S.quebrador.indexOf(n); if (k >= 0) S.quebrador.splice(k, 1); else S.quebrador.push(n); },
     rmHb() { const n = b.dataset.n; if (S.hbInata === n) S.hbInata = ''; S.hbs = S.hbs.map(h => h === n ? '' : h); toast(n + ' removida.'); },
     salvP() { const x = S.salv[b.dataset.a] = S.salv[b.dataset.a] || {}; x.p = !C.salv[b.dataset.a].prof; },
-    dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.`); },
+    dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.` + trDano(v)); },
     cura() { const v = num(($('#qPV') || {}).value); if (!v) return; S.pv.dano = Math.max(0, num(S.pv.dano) - v); toast(`+${v} PV.`); },
     gastaPP() { gastaPP(num(($('#qPP') || {}).value), 'gasto manual'); },
     recPP() { const v = num(($('#qPP') || {}).value); S.pp.gasto = Math.max(0, num(S.pp.gasto) - v); toast(`+${v} PP.`); },
     usarPP() { const n = +b.dataset.n, l = b.dataset.l || 'Técnica', id = b.dataset.t; if (exPagaPV(n, l, id)) return; if (gastaPP(n, l)) exPagou(id, n, l); },
     descCurto() { if (indQt(indDef(S, 'Vício')) >= 2) { toast('Vício: com 2 dias ou mais sem consumir, o descanso curto não dá benefício.'); return; }
-      exDescanso(false); const r = indDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
-    descLongo() { exDescanso(true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
+      exDescanso(false); const r = indDescanso(S, false); trDescanso(S, false); toast('Descanso curto: gaste dados de vida com os botões “Gastar dN” (cada um rola o dado + mod. CON).' + r.tx); },
+    descLongo() { exDescanso(true); trDescanso(S, true); const c = calc(S); S.pv.dano = 0; S.pv.temp = 0;
       S.pp.gasto = num(S.exaustao) > 0 ? Math.max(0, num(S.pp.gasto) - Math.floor(c.ppMax / 2)) : 0; S.pp.temp = 0;
       S.dvGastos = Math.max(0, num(S.dvGastos) - Math.max(1, Math.floor(c.N / 2)));
       const ex = num(S.exaustao) > 0, menos = Math.min(num(S.exaustao), 1 + indDescanso(S, true).ex); if (ex) S.exaustao = num(S.exaustao) - menos;
@@ -4329,7 +4655,7 @@ main.addEventListener('click', async e => {
       S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.cat === 'Munição' ? w.nome + ' foi para o inventário.' : w.nome + ' foi para o inventário, e o ataque já aparece na aba Ficha.'); },
     pegaEq() { const w = DATA.equipamentos[+b.dataset.k]; if (!w) return; S.inv.push({nome: w.nome, qtd: 1, peso: pesoNum(w.peso) || '', nota: fmtB(w.preco)}); toast(w.nome + ' foi para o inventário.'); },
     ganhaB() { S.belly = num(S.belly) + num(($('#qB') || {}).value); }, gastaB() { const v = num(($('#qB') || {}).value); if (v > num(S.belly)) { toast('Bellys insuficientes.'); return; } S.belly = num(S.belly) - v; },
-    etapa() { const x = S.treinos[i], k = +b.dataset.k; x.feitas = num(x.feitas) === k ? k - 1 : k; if (x.feitas >= x.etapas) toast(x.n + ' concluído!'); },
+    etapa() { const x = S.treinos[i], k = +b.dataset.k; x.feitas = num(x.feitas) === k ? k - 1 : k; trFim(x); },
     rmTreino() { S.treinos.splice(i, 1); },
     addHab() { addDoCatalogo(b.dataset.id); }, rmHab() { S.habs.splice(i, 1); },
     custom() { S.habs.push({id: 'custom-' + uid(), custom: true, n: 'Nova habilidade', cat: 'Personalizada', k: 'gen', d: '', on: true, custo: '', ua: '', um: ''}); },

@@ -1,0 +1,7 @@
+/* ===== Treinamentos ===== */
+.trtec{margin:8px 0;border-left:3px solid var(--red)}
+.trag{margin:0 0 10px}.trag:empty{display:none}
+.trdias{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.trdias .tsteps input{width:24px;height:24px}
+.trusa{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+#sec-treinos .body p{margin:0 0 8px}

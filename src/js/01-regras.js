@@ -51,6 +51,6 @@ const profDe = n => (XP_TAB().find(r => r.nivel === Math.min(20, Math.max(1, n))
 const estagioDe = n => (XP_TAB().find(r => r.nivel === Math.min(20, Math.max(1, n))) || {}).estagio || '';
 // dado de vida "D12" → 12
 // s: nos Estilos Exclusivos o dado muda com a escolha feita na ficha (exDv)
-const dvDe = (est, s) => { const d = (EST[est] && EST[est].dv) || 10; return s ? exDv(est, s, d) : d; };
+const dvDe = (est, s) => { if (s && trT(s, 'Resistência dos Gigantes')) return 12; const d = (EST[est] && EST[est].dv) || 10; return s ? exDv(est, s, d) : d; };
 const atrsPrimarios = est => (EST[est] && EST[est].primario.length ? EST[est].primario : ['FOR']);
 const atrsCD = est => (EST[est] && EST[est].cdAtr && EST[est].cdAtr.length ? EST[est].cdAtr : atrsPrimarios(est));
