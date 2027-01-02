@@ -94,8 +94,8 @@ function renderCatalog() {
 function addDoCatalogo(id) {
   const h = catalogo().find(x => x.id === id); if (!h) return;
   if (h.cat === 'Habilidade Básica') {
-    const k = [0, 1, 2].find(i => !S.hbs[i]);
-    if (k == null) { toast('As três Habilidades Básicas de nível já estão escolhidas. Troque uma na aba Ficha.'); return; }
+    const k = [0, 1, 2].find(i => i < C.N && !S.hbs[i]);   // só as vagas que o nível já abriu (p38)
+    if (k == null) { toast(C.N < 3 ? `No nível ${C.N} você escolhe ${C.N} Habilidade${C.N > 1 ? 's Básicas' : ' Básica'} além da inata. Remova uma na aba Ficha para trocar.` : 'As três Habilidades Básicas de nível já estão escolhidas. Remova uma na aba Ficha para trocar.'); return; }
     S.hbs[k] = h.n; toast(h.n + ' entrou como Habilidade Básica do ' + (k + 1) + 'º nível.'); return;
   }
   if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }

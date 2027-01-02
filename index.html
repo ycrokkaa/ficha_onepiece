@@ -2401,9 +2401,11 @@ function vFicha() {
 
   <section class="p c12" id="sec-hb"><h2>Habilidades Básicas ${pg(38)} <small>1 inata do Estilo + 1 no 1º, 2º e 3º nível</small></h2>
     <div class="row"><label>Inata do Estilo${sel('hbInata', [['', '— escolha —'], ...(e1.hbInata || [])], 'data-r')}</label>
-      ${[0, 1, 2].map(i => `<label>${i + 1}º nível${sel('hbs.' + i, [['', '— escolha —'], ...DATA.habilidadesBasicas.map(h => h.nome)], 'data-r' + (C.N < i + 1 ? ' disabled' : ''))}</label>`).join('')}</div>
+      ${[0, 1, 2].map(i => `<label>${i + 1}º nível${C.N > i ? sel('hbs.' + i, [['', '— escolha —'], ...DATA.habilidadesBasicas.map(h => h.nome)], 'data-r')
+        : sel('hbs.' + i, S.hbs[i] ? [['', '— remover —'], S.hbs[i]] : [['', '— escolha —']], 'data-r' + (S.hbs[i] ? '' : ' disabled'))}</label>`).join('')}</div>
+    ${[1, 2].filter(i => S.hbs[i] && C.N <= i).map(i => `<p class="note">${esc(S.hbs[i])} está na vaga do ${i + 1}º nível, mas o personagem está no ${C.N}º. Ela já conta na ficha; remova se ainda não deveria ter.</p>`).join('')}
     ${temHB(S, 'Quebrador de Regras') ? `<p class="note" style="margin-top:6px">Quebrador de Regras: <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Vitalidade Exuberante" ${(S.quebrador || []).includes('Vitalidade Exuberante') ? 'checked' : ''}> Vitalidade Exuberante (dado de vida sobe um passo)</label> <label class="chk"><input type="checkbox" data-act="quebrador" data-n="Força Magnífica" ${(S.quebrador || []).includes('Força Magnífica') ? 'checked' : ''}> Força Magnífica (dado do ataque sobe um passo; escolha a arma em Ataques)</label></p>` : ''}
-    <div class="hlist" style="margin-top:8px">${hbsDe(S).map(n => HB[n] ? `<details class="hab k-esp"><summary><span class="seal" aria-hidden="true">${esc(n[0])}</span><span class="ht"><b>${esc(n)}</b><span class="hsub">${esc(preview(HB[n].texto, n))}</span></span><span class="hend"><span class="chev" aria-hidden="true"></span></span><span class="chips"><span class="chip">Habilidade Básica</span><span class="chip plain">p${HB[n].p}</span></span></summary><div class="body">${txt(HB[n].texto)}</div></details>` : '').join('')}</div></section>
+    <div class="hlist" style="margin-top:8px">${hbsDe(S).map(n => HB[n] ? `<details class="hab k-esp"><summary><span class="seal" aria-hidden="true">${esc(n[0])}</span><span class="ht"><b>${esc(n)}</b><span class="hsub">${esc(preview(HB[n].texto, n))}</span></span><span class="hend"><span class="chev" aria-hidden="true"></span></span><span class="chips"><span class="chip">Habilidade Básica</span><span class="chip plain">p${HB[n].p}</span></span></summary><div class="body">${txt(HB[n].texto)}${S.hbInata === n || S.hbs.includes(n) ? `<p><button class="sm ghost" data-act="rmHb" data-n="${esc(n)}">Remover ${esc(n)}</button></p>` : ''}</div></details>` : '').join('')}</div></section>
 
   ${vAtaques()}
   </div>`;
@@ -2504,8 +2506,8 @@ function renderCatalog() {
 function addDoCatalogo(id) {
   const h = catalogo().find(x => x.id === id); if (!h) return;
   if (h.cat === 'Habilidade Básica') {
-    const k = [0, 1, 2].find(i => !S.hbs[i]);
-    if (k == null) { toast('As três Habilidades Básicas de nível já estão escolhidas. Troque uma na aba Ficha.'); return; }
+    const k = [0, 1, 2].find(i => i < C.N && !S.hbs[i]);   // só as vagas que o nível já abriu (p38)
+    if (k == null) { toast(C.N < 3 ? `No nível ${C.N} você escolhe ${C.N} Habilidade${C.N > 1 ? 's Básicas' : ' Básica'} além da inata. Remova uma na aba Ficha para trocar.` : 'As três Habilidades Básicas de nível já estão escolhidas. Remova uma na aba Ficha para trocar.'); return; }
     S.hbs[k] = h.n; toast(h.n + ' entrou como Habilidade Básica do ' + (k + 1) + 'º nível.'); return;
   }
   if (h.k === 'desp') { S.treinos.push({n: h.n, p: h.p, pt: h.pt || 0, req: h.req, tempo: h.tempo, d: h.d, etapas: etapasDe(h), feitas: 0}); toast(h.n + ' foi para os treinamentos (aba Inventário e registro).'); return; }
@@ -4303,6 +4305,7 @@ main.addEventListener('click', async e => {
     cond() { const n = b.dataset.n; const k = S.conds.indexOf(n); if (k >= 0) S.conds.splice(k, 1); else S.conds.push(n); },
     traco() { const n = b.dataset.n; const L = S.akuma.tracos; const k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else L.push(n); },
     quebrador() { const n = b.dataset.n; const k = S.quebrador.indexOf(n); if (k >= 0) S.quebrador.splice(k, 1); else S.quebrador.push(n); },
+    rmHb() { const n = b.dataset.n; if (S.hbInata === n) S.hbInata = ''; S.hbs = S.hbs.map(h => h === n ? '' : h); toast(n + ' removida.'); },
     salvP() { const x = S.salv[b.dataset.a] = S.salv[b.dataset.a] || {}; x.p = !C.salv[b.dataset.a].prof; },
     dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.`); },
     cura() { const v = num(($('#qPV') || {}).value); if (!v) return; S.pv.dano = Math.max(0, num(S.pv.dano) - v); toast(`+${v} PV.`); },
