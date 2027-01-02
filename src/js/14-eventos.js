@@ -108,6 +108,7 @@ main.addEventListener('click', async e => {
     cond() { const n = b.dataset.n; const k = S.conds.indexOf(n); if (k >= 0) S.conds.splice(k, 1); else S.conds.push(n); },
     traco() { const n = b.dataset.n; const L = S.akuma.tracos; const k = L.indexOf(n); if (k >= 0) L.splice(k, 1); else L.push(n); },
     quebrador() { const n = b.dataset.n; const k = S.quebrador.indexOf(n); if (k >= 0) S.quebrador.splice(k, 1); else S.quebrador.push(n); },
+    rmHb() { const n = b.dataset.n; if (S.hbInata === n) S.hbInata = ''; S.hbs = S.hbs.map(h => h === n ? '' : h); toast(n + ' removida.'); },
     salvP() { const x = S.salv[b.dataset.a] = S.salv[b.dataset.a] || {}; x.p = !C.salv[b.dataset.a].prof; },
     dano() { const v = num(($('#qPV') || {}).value); if (!v) return; const t = Math.min(num(S.pv.temp), v); S.pv.temp = num(S.pv.temp) - t; S.pv.dano = num(S.pv.dano) + v - t; toast(`−${v} PV${t ? ` (${t} no escudo)` : ''}.`); },
     cura() { const v = num(($('#qPV') || {}).value); if (!v) return; S.pv.dano = Math.max(0, num(S.pv.dano) - v); toast(`+${v} PV.`); },
