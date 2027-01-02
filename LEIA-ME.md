@@ -109,6 +109,22 @@ Leituras onde o livro deixa dúvida:
 
 Não entram na conta: modos de postura que só mudam alcance, vantagem ou ataques extras de ação bônus, Nindo Honrado, Impacto Puro (Hasshoken) e as outras Maestrias com dano próprio. Use os campos “outros”.
 
+## Treinamentos na conta
+
+`src/js/03e-treinos.js` tem a tabela `TREINO` (resumo, escolhas, usos, o que ensina) e as parcelas que entram em `calc()`. A tela fica em `src/js/10b-treinos-tela.js`. Um treinamento só mexe na ficha depois de concluído, e dá para tirar cada um da conta em *Texto do livro e ajustes*. As Técnicas dos treinamentos com arma (p183–186) vêm de `tecnicasTreino`, no `data.js`.
+
+Leituras onde o livro deixa dúvida:
+
+- **Corredor e Bom Nadador (p177):** “se torna 15 metros” não reduz quem já passa disso. O nado do Bom Nadador não conta para quem comeu uma Akuma no Mi.
+- **Autoaperfeiçoamento (p181):** o limite de 20 vale na hora da escolha. Um aumento posterior não tira o +1.
+- **Versatilidade Humana (p188):** entra também na iniciativa, que é um teste de Destreza (p289).
+- **Leão da Lua (p188):** a vantagem em Constituição e Vontade vale sempre, porque o texto não a limita à forma Sulong.
+- **Iniciada em Haki (p188):** os PA só contam depois que o Haki desperta. A ficha guarda o nível da conclusão; em ficha antiga, usa o nível atual, e dá para corrigir.
+- **My Little Friend (p184):** a caixa da Técnica está dentro do Gangster, mas o texto não diz “você recebe acesso”. A ficha dá a Técnica.
+- **Estrategista (p180):** o +2 é um botão, para quem está seguindo o plano.
+
+Não entram na conta: dano das Técnicas que pedem arco ou estilingue (o cartão mostra o bônus), redução de dano de queda e o que depende do Narrador.
+
 ## Testes antes de cada push
 
 Rodados num Chrome sem interface (Playwright): todas as abas sem erro no console; a Buffy do livro (p11–13: Lutador, FOR 17, CON 16) dá PV 25, CR 14, ataque desarmado +5 e dano 1d4+3; XP sobe o nível do Estilo principal; criar Técnica e “Usar · N” descontam PP; invocar companheiro; excluir ficha com dois toques; trocar tema; importar homebrew de texto e de PDF (p77 do livro); importar a planilha e desfazer; desenhar o cartaz de procurado e baixar o PNG. Estilos Exclusivos: os cinco no 1º, 7º, 11º e 20º nível em todas as abas, mais os usos, descansos, contadores e custos de cada um.

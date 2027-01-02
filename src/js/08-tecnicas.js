@@ -80,7 +80,7 @@ function vTec() {
     ${exGenHtml()}
     ${!est.every(e => exGenio(S).includes(e)) ? `<div class="row" style="margin-top:10px"><button class="sm pri" data-act="novaTec" data-o="estilo" data-t="combate">+ Criar Técnica de Combate</button><button class="sm ghost" data-act="novaTec" data-o="estilo" data-t="auxiliar">+ Criar Técnica Auxiliar</button></div>` : ''}
     <p class="note" style="margin-top:6px">Criar no lugar da predefinida é permitido, com aprovação do Narrador: Combate tem redução igual à metade do grau e Auxiliar −1 PP, sempre no mínimo 1 PP ${pg(35)}. Grau máximo pelo seu nível: ${grauMax(Math.min(20, C.N))}º.</p></section>
-  ${exDadasHtml()}
+  ${exDadasHtml()}${trDadasHtml()}
   ${doEstilo.length ? `<section class="p c12"><h2>Técnicas do livro para ${esc(est.filter(e => !exGenio(S).includes(e)).join(' / '))}</h2>
     <div class="hlist">${doEstilo.map(t => { const nv = (S.classes.find(c => c.est === t.estilo) || {}).nivel || 0; const ok = grauMax(+nv) >= t.grau;
       return `<details class="hab k-esp ${tem.has(t.nome) ? 'have' : ''}"><summary><span class="seal" aria-label="Grau ${t.grau}"><span><small>gr</small>${t.grau}</span></span><span class="ht"><b>${esc(t.nome)}</b><span class="hsub">${esc([t.dano, t.alc].filter(Boolean).join(' · '))}</span></span>

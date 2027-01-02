@@ -44,7 +44,7 @@ function calc(s) {
   C.A = {};
   for (const a of ATR) {
     const x = s.atr[a] || {};
-    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0) + indAtr(s, a);
+    const v = num(x.base) + num(x.bonus) + (a === 'CON' ? exCon(s) : 0) + indAtr(s, a) + trAtr(s, a);
     C.A[a] = {v, m: mod(v)};
     if (v > 30) C.avisos.push(`${ATRN[a]} ${v} passa de 30, o máximo das Bênçãos Épicas (p116).`);
     else if (v > 20 && N < 12 && !C.epico) C.avisos.push(`${ATRN[a]} ${v} passa de 20: o AVA só leva acima de 20 a partir do 12º nível (p41 e seguintes).`);
@@ -61,14 +61,15 @@ function calc(s) {
   for (const a of ATR) {
     const x = s.salv[a] || {};
     const mente = ['SAB', 'VON', 'PRE'].includes(a) && exNv(s, 'Solfista') >= 14;   // Mente Imprevisível (EC27)
-    const prof = x.p === undefined || x.p === null ? salvEst.includes(a) || mente : !!x.p;
+    const resil = trEsc(s, 'Resiliência') === a;
+    const prof = resil || (x.p === undefined || x.p === null ? salvEst.includes(a) || mente : !!x.p);
     const parts = [pt('mod. ' + a, M(a), 11)];
-    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : mente ? ' (Mente Imprevisível)' : ''), C.prof, mente && !salvEst.includes(a) ? 'EC27' : 11));
+    if (prof) parts.push(pt('proficiência' + (salvEst.includes(a) ? ' (' + c1.est + ')' : mente ? ' (Mente Imprevisível)' : resil ? ' (Resiliência)' : ''), C.prof, mente && !salvEst.includes(a) ? 'EC27' : 11));
     if (((varDe(s) || {}).salv || {})[a]) parts.push(pt(s.varEsp, varDe(s).salv[a], 22));
     if (num(x.o)) parts.push(pt('outros', num(x.o)));
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
-    parts.push(...indD20(s, 'salv'));
-    C.salv[a] = {fl: indSalv(s, a), t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente};
+    parts.push(...indD20(s, 'salv'), ...trSalv(s, a));
+    C.salv[a] = {fl: [indSalv(s, a), ...trSalvFl(s, C, a, prof)].filter(Boolean).join(' · '), t: soma(parts), parts, prof, auto: salvEst.includes(a) || mente, resil};
   }
   // ---------- perícias (p260) ----------
   C.per = {};
@@ -84,13 +85,13 @@ function calc(s) {
     if (C.exD20) parts.push(pt('exaustão', C.exD20, 37));
     if (x.p && !x.e && !som && (indHab(s, 'Estudioso') || {}).esc === n) parts.push(pt('Estudioso (proficiência em dobro)', C.prof, 164));
     if (n === 'Intimidação' && indHab(s, 'Aparência Inofensiva')) parts.push(pt('Aparência Inofensiva', -5, 164));
-    parts.push(...indD20(s, 'teste'));
+    parts.push(...indD20(s, 'teste'), ...trPer(s, C, n, atr, !!(x.p || x.e)));
     const t = soma(parts);
-    C.per[n] = {fl: indPer(s, n, atr, !!(x.p || x.e)), t, parts, atr, pas: 10 + t};
+    C.per[n] = {fl: [indPer(s, n, atr, !!(x.p || x.e)), ...trPerFl(s, n, atr)].filter(Boolean).join(' · '), t, parts, atr, pas: 10 + t};
   }
   // Treinado em Haki dá proficiência na perícia Haki (p232) — calculado depois do Haki
   // ---------- teste de profissão (p131/p132): atributo + proficiência ----------
-  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20 + soma(indD20(s, 'teste'));
+  C.oficio = M(s.oficio.atr || 'SAB') + C.prof + num(s.oficio.o) + C.exD20 + soma(indD20(s, 'teste')) + soma(trPlano(s));
   // ---------- Pontos de Vida ----------
   const pvp = [];
   const dv1 = Math.max(dvDe(c1.est, s), 0);
@@ -126,13 +127,13 @@ function calc(s) {
   if (C.epico) { const vig = DATA.epicos.linhas.filter(r => r.nivel <= C.epico && r.nivel % 2 === 1).length; if (vig) pvp.push(pt(`Vigor Lendário × ${vig}`, 20 * vig, 116)); }
   const tracoRob = (s.akuma.tracos || []).includes('Criatura Robusta');
   if (s.akuma.tem && tracoRob) pvp.push(pt('Criatura Robusta (Traço Ancestral)', 20, 219));
-  pvp.push(...exPVParts(s));
+  pvp.push(...exPVParts(s), ...trPV(s, C));
   for (const h of s.habs) if (h.on !== false && num(h.pv)) pvp.push(pt(h.n, num(h.pv), h.p));
   if (num(s.outros.pv)) pvp.push(pt('outros', num(s.outros.pv)));
   C.pvParts = pvp;
   C.pvMax = Math.max(1, soma(pvp));
   // Heavy Point (Físico Animalesco, p221): PV fixos pela tabela quando ativo
-  C.heavy = s.akuma.tem && (s.akuma.points || []).some(p => /heavy/i.test(p.n || p)) ? DATA.akuma.heavyPoint.pv[Math.min(20, N) - 1] : 0;
+  C.heavy = s.akuma.tem && (s.akuma.points || []).some(p => /heavy/i.test(p.n || p)) ? DATA.akuma.heavyPoint.pv[Math.min(20, N) - 1] + (trT(s, 'Resistência dos Gigantes') ? 3 * N : 0) : 0;   // +3 por nível (p187)
   C.pvAtual = Math.max(0, C.pvMax - num(s.pv.dano));
   C.pvNegMax = C.pvMax;
   // ---------- Pontos de Poder (p36; épicos p116) ----------
@@ -162,7 +163,7 @@ function calc(s) {
   } else crp.push(musc('DES') ? pt('mod. FOR no lugar de DES, Armadura de Músculos', M('FOR'), 162) : pt('mod. DES', M('DES'), 12));
   // Tanker (EC17): a até 3 m dele a CR se torna 10 + proficiência + VON
   if (exTipos(s).includes('harem') && exT(s).tanker && s.comp.some(x => x.tipo === 'heroi' && x.modelo === 'Tanker')) crp.splice(1, crp.length, pt('proficiência (perto do Tanker)', C.prof, 'EC17'), pt('mod. VON (perto do Tanker)', M('VON'), 'EC17'));
-  crp.push(...exCRParts(s));
+  crp.push(...exCRParts(s), ...trCR(s, C));
   for (const h of s.habs) if (h.on !== false && num(h.cr)) crp.push(pt(h.n, num(h.cr), h.p));
   if (num(s.outros.cr)) crp.push(pt('outros (escudo, armadura, efeitos)', num(s.outros.cr)));
   C.crParts = crp;
@@ -186,14 +187,18 @@ function calc(s) {
   // Haki do Rei (p233)
   C.cdHaki = 8 + C.prof + M('VON');
   // ---------- iniciativa (teste de Destreza, p289) e deslocamento ----------
-  C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste'));
+  C.iniTr = [...trMeia(s, C), ...trPlano(s)];
+  C.ini = M('DES') + num(s.outros.ini) + C.exD20 + soma(indD20(s, 'teste')) + soma(C.iniTr);
   C.iniFl = indIni(s);
   const de = deslEspecie(s), dx = exDesl(s);
   C.deslFonte = dx && dx.v > de.d ? dx : null;
   if (C.deslFonte) de.d = dx.v;
+  C.deslNt = trDesl(s, de);
   if (exNv(s, 'Black Leg') >= 5) de.n = Math.max(de.n || 0, de.d);   // Blue Walk (EC5)
   C.desl = Math.max(0, de.d + num(s.outros.desl) - C.exDesl);
   C.nado = Math.max(0, (de.n || 0) + num(s.outros.nado) - (de.n ? C.exDesl : 0));
+  const kai = trKairo(s);   // enfraquecido por kairoseki, com o treinamento (p180 e p182)
+  if (kai) { C.desl = Math.max(0, de.d + (kai === 1 ? Math.min(0, num(s.outros.desl)) : num(s.outros.desl)) - C.exDesl - (kai === 1 ? 3 : 1.5)); C.nado = 0; C.deslNt.push(kai === 1 ? 'kairoseki: −3 m' : 'kairoseki: −1,5 m'); }
   // ---------- carga (p265): 10 × FOR, dobra por categoria acima de Médio, metade se Miúdo ----------
   const ti = TAMANHOS.indexOf(s.tamanho || 'Médio');
   const multT = ti <= 0 ? 0.5 : ti <= 2 ? 1 : Math.pow(2, ti - 2);
@@ -213,16 +218,17 @@ function calc(s) {
   // ---------- Haki (p231–232) ----------
   const h = s.haki;
   const pap = [];
+  C.hakiDesperto = N >= 8 || !!h.prematuro;
   if (N >= 8) {
     pap.push(pt('5 PA no 8º nível', 5, 231));
     if (N > 8) pap.push(pt(`12 PA por nível após o 8º (${N - 8})`, 12 * (N - 8), 231));
   } else if (h.prematuro) pap.push(pt('Despertar Prematuro: 2 + 2 por nível', 2 + 2 * Math.max(0, N - num(h.premNivel || N)), 231));
   if ((N >= 8 || h.prematuro) && h.aptidao) pap.push(pt('Aptidão para Haki (' + h.aptidao + ')', 2, 232));
   if ((N >= 8 || h.prematuro) && indHab(s, 'Haki da Observação Inato')) pap.push(pt('Haki da Observação Inato', 5, 165));
+  if (C.hakiDesperto && trPA(s, N)) pap.push(pt('Iniciada em Haki', trPA(s, N), 188));
   if (num(h.extra)) pap.push(pt('recompensas do Narrador / outros', num(h.extra), 234));
   C.paParts = pap;
   C.paTotal = soma(pap);
-  C.hakiDesperto = N >= 8 || !!h.prematuro;
   const talPA = DATA.hakiTalentos.reduce((a, t) => {
     const f = (h.tal || {})[t.nome];
     return a + (f ? (t.pa || 0) * ({possui: 1, dominado: 2, avancado: 3}[f] || 0) : 0);
@@ -233,9 +239,9 @@ function calc(s) {
   if (C.paLivre < 0) C.avisos.push(`Talentos de Haki usam ${talPA} PA, mas você tem ${C.paTotal - num(h.usado)} (p231).`);
   if (C.paLivre > 20) C.avisos.push(`${C.paLivre} PA ociosos: o máximo guardado é 20, o excedente se perde (p231).`);
   if ((C.hakiEstagio === 'Treinado' || C.hakiEstagio === 'Perito') && !(s.per.Haki || {}).p) {
-    const x = C.per.Haki;
-    x.parts.push(pt('proficiência (Haki Treinado)', C.prof, 232));
-    x.t += C.prof; x.pas += C.prof;
+    const x = C.per.Haki, d = x.t;
+    x.parts = [...x.parts.filter(p => !/^Versatilidade Humana/.test(p.l)), pt('proficiência (Haki Treinado)', C.prof, 232)];
+    x.t = soma(x.parts); x.pas += x.t - d;
   }
   // ---------- dados de vida ----------
   const dvs = {};
@@ -250,7 +256,7 @@ function calc(s) {
     if (req && !requisitoAtr(req, C)) C.avisos.push(`Multiestilo em ${c.est} pede ${req} (p113).`);
   });
   calcAtaques(s, C);   // depois do Haki, que também entra nos ataques
-  exAvisos(s, C); indAvisos(s, C);
+  exAvisos(s, C); indAvisos(s, C); trAvisos(s, C);
   if (s.classes.length > 1 && new Set(s.classes.map(c => c.est)).size < s.classes.length) C.avisos.push('O mesmo Estilo aparece duas vezes na lista de Estilos.');
   if (num(s.pv.dano) > C.pvMax + C.pvNegMax) C.avisos.push('Dano acumulado passa dos PV negativos: pelas regras o personagem morreu (p293).');
   lembretes(s, C);
@@ -329,6 +335,7 @@ function lembretes(s, C) {
       tecDev += 1 + [1, 3, 6, 9, 12, 16, 20].filter(l => num(c.nivel) >= l).length;
       if (c.est === 'Rokushiki') tecDev += 2 * [1, 3, 6].filter(l => num(c.nivel) >= l).length;   // 6 Habilidades (p102)
     });
+    tecDev += trGenios(s, false);   // cada Genialidade Inusitada concluída (p178)
     const T = s.tecnicas.filter(t => t.fonte !== 'akuma' && !t.gi && !t.uc), aux = T.filter(t => t.tipo === 'auxiliar').length, tA = {passo: 'tecnicas', aba: 'tecnicas'};
     if (tecDev || T.length) add('tec', 'Técnicas do Estilo', T.length, tecDev, 35, 'Combate + Auxiliar no 1º; mais uma no 3º, 6º, 9º, 12º, 16º e 20º nível do Estilo' + (s.classes.some(c => c.est === 'Rokushiki') ? '; Rokushiki ganha mais 2 no 1º, 3º e 6º (p102)' : ''), tA);
     if (tecDev && T.length >= tecDev && !aux) add('tecAux', 'Técnica Auxiliar', 0, 1, 35, 'uma das Técnicas do 1º nível é Auxiliar', tA);
@@ -340,7 +347,7 @@ function lembretes(s, C) {
   if (s.akuma.tem) {
     const ak = akumaGanhos(s, C);
     add('akNome', 'Nome da Akuma no Mi', sim((s.akuma.nome || '').trim()), 1, 191, 'combine o fruto com o Narrador', {aba: 'akuma'});
-    if (ak.tecnicas || !exGenio(s).length) add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas, 211, ak.dica, {aba: 'akuma'});
+    if (ak.tecnicas || !exGenio(s).length) add('akTec', 'Técnicas de Akuma no Mi', s.akuma.tecnicas.length + (/Zoan/.test(s.akuma.tipo) ? s.akuma.points.length : 0), ak.tecnicas + trGenios(s, true), 211, ak.dica, {aba: 'akuma'});
     add('akMp', 'Manifestações de Poder', s.akuma.mps.length, ak.mps, 208, 'pela tabela do tipo de usuário', {aba: 'akuma'});
   }
   // ---------- equipamento inicial: só em ficha criada pelo guia, porque depois os itens são gastos em jogo ----------
@@ -352,6 +359,7 @@ function lembretes(s, C) {
   // ---------- pontos que podem ficar guardados ----------
   if (C.ptTotal) add('pt', 'PT gastos', C.ptGasto, C.ptTotal, 176, 'podem ficar guardados', {aba: 'inventario', livre: true});
   if (C.hakiDesperto && C.paTotal) add('pa', 'PA de Haki gastos', C.paGasto + num(s.haki.usado), C.paTotal, 231, 'até 20 podem ficar guardados', {aba: 'haki', livre: true});
+  trLembretes(s, C, add);
   C.pend = L.filter(x => x.st !== 'ok' && !x.ign);
 }
 // ganhos da Akuma no Mi pelo tipo de usuário (tabelas p211, p217, p225)
